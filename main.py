@@ -59,7 +59,7 @@ class CommitGraph:
             self.children[parent].append(commit.hash)
 
     def topological_order(self) -> Iterator[Commit]:
-        """Yield all commits parent-first using Kahn's queue algorithm."""
+        """Yield Commit records parent-first from this graph, with FIFO ties."""
         remaining = {
             commit_hash: len(commit.parents)
             for commit_hash, commit in self.commits.items()
@@ -74,7 +74,7 @@ class CommitGraph:
                     ready.append(child)
 
     def ancestors(self, commit_hash: str) -> list[str]:
-        """Visit parent links with iterative DFS, excluding the start node."""
+        """Return DFS-ordered ancestor hashes for commit_hash, or [] for a root."""
         self.get(commit_hash)
         stack = [commit_hash]
         visited = {commit_hash}
@@ -92,7 +92,7 @@ class CommitGraph:
         return chain(self.commits[commit_hash].parents, self.children[commit_hash])
 
     def shortest_path(self, start: str, target: str) -> list[str] | None:
-        """Use BFS distances and a greedy tie break on shortest paths."""
+        """Return the least lexical shortest path from start to target, or None if disconnected."""
         self.get(start)
         self.get(target)
         if start == target:
@@ -140,7 +140,7 @@ class InvertedIndex:
         return iter(self.authors.get(author, {}))
 
     def by_keyword(self, query: str, graph: CommitGraph) -> Iterator[str]:
-        """Use postings to select candidates, then verify multiword phrases."""
+        """Yield hashes matching query in graph, e.g. 'login feature' as consecutive tokens."""
         phrase = query.lower().split()
         if not phrase:
             return
@@ -166,7 +166,7 @@ class InvertedIndex:
 
 
 def merge_sort(items: Iterable[T], *, key: Callable[[T], Any]) -> list[T]:
-    """Return a stably sorted copy using bottom-up merge sort."""
+    """Return items stably ordered by key, e.g. merge_sort([3, 1], key=int) gives [1, 3]."""
     source = list(items)
     destination = source.copy()
     length = len(source)
