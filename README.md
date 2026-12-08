@@ -1,48 +1,68 @@
 # Mini Git
 
-커밋 메시지, 작성자, 생성 시각, 부모 관계를 메모리에 기록하고 브랜치와 이력을 탐색하는 CLI입니다. 한 세션에서 저장소를 만들고 분기와 병합을 재현할 수 있습니다. `DIFF`는 지정한 텍스트 파일 두 개를 비교합니다.
+커밋 그래프를 직접 만들고 탐색하는 Python CLI입니다. 커밋마다 메시지, 작성자, UTC 생성 시각, 부모를 기록합니다. 브랜치를 두 갈래로 나누고 합친 뒤, 같은 그래프에서 부모 우선 로그, 최단 경로, 전체 조상, 역색인 검색이 어떻게 동작하는지 확인할 수 있습니다. 저장소 상태는 실행 중인 프로세스의 메모리에 유지합니다.
+
+[실행 방법](#실행) · [요구사항별 평가 기준](#요구사항별-평가-기준) · [전체 재현 예제](#재현-예제) · [구현과 복잡도](#구현과-복잡도) · [보너스 검증](#보너스-검증) · [테스트 및 개발 이력](#테스트-및-개발-이력)
 
 ## 실행
 
-Python 3.10 이상에서 `main.py`가 있는 폴더를 열고 실행합니다. 추가 패키지는 필요 없습니다.
+Python **3.10 이상**이 필요합니다. Python 표준 라이브러리만 사용합니다.
 
-```text
+```sh
+git clone https://github.com/hollith7-web/mini-git.git
+cd mini-git
 python main.py
 ```
 
-`mini-git>` 뒤에 명령을 한 줄씩 입력합니다. 명령어의 대소문자는 자유입니다. 공백이 있는 인자는 큰따옴표 또는 작은따옴표로 감쌉니다. 명령의 옵션 이름과 값, 브랜치명, 작성자명, 해시는 입력된 대소문자를 사용합니다. 작성자명과 브랜치명에 큰따옴표를 넣으려면 작은따옴표로 감쌀 수 있습니다. Windows 경로의 역슬래시는 그대로 입력합니다. `EXIT`, `QUIT`, EOF 또는 Ctrl+C로 종료하면 세션 데이터가 사라집니다.
+파일을 이미 받았다면 `main.py`가 있는 폴더에서 `python main.py`를 실행합니다. `mini-git>` 뒤에 한 줄씩 명령을 입력합니다. `QUIT`, `EXIT`, EOF, Ctrl+C로 종료할 수 있습니다. 다시 실행하면 빈 세션에서 시작합니다.
 
-## 명령
+### 명령과 입력 문법
 
-| 입력 | 동작 |
+| 명령 | 결과 |
 | --- | --- |
-| `INIT <user_name>` | 첫 실행에서 `main`과 HEAD를 설정합니다. 두 번째 호출부터 이후 커밋의 작성자를 바꿉니다. |
-| `BRANCH <branch_name>` | 현재 HEAD를 가리키는 브랜치를 생성합니다. 브랜치 전환은 `SWITCH`로 합니다. |
-| `SWITCH <branch_name>` | HEAD를 지정한 브랜치로 전환합니다. |
-| `COMMIT <message>` | 현재 브랜치의 끝에 커밋을 추가하고 해시를 출력합니다. 끝 커밋이 없는 브랜치에서는 루트가 생깁니다. |
-| `LOG` | 저장소 전체의 커밋을 부모 우선 위상 순서로 출력합니다. |
-| `LOG --sort-by=date` | 전체 커밋을 UTC 타임스탬프 오름차순으로 출력합니다. |
-| `LOG --sort-by=author` | 전체 커밋을 작성자명 오름차순(Python 문자열 비교)으로 출력합니다. |
-| `PATH <commit1> <commit2>` | 부모와 자식 양방향으로 탐색해 간선 수가 가장 적은 경로를 출력합니다. 동률이면 `hash1->hash2->...`의 사전순 최솟값을 고릅니다. |
-| `ANCESTORS <commit_hash>` | 시작 커밋에서 부모 방향으로 도달할 수 있는 모든 커밋의 해시를 한 번씩 출력합니다. |
-| `SEARCH <keyword>` | 메시지의 공백 단위 토큰을 소문자로 바꿔 일치하는 커밋을 찾습니다. 여러 단어는 원래 순서대로 연속해 있어야 합니다. |
-| `SEARCH --author=<name>` | 작성자명이 정확히 일치하는 커밋을 찾습니다. 예를 들어 `SEARCH --author="Alice Kim"`입니다. |
-| `MERGE <branch_name>` | 현재 브랜치와 대상 브랜치의 두 끝 커밋을 이 순서대로 부모로 둔 커밋을 추가합니다. |
-| `DIFF <file1> <file2>` | UTF-8 텍스트 두 개를 줄 단위로 비교합니다. 두 칸으로 시작하는 줄은 공통, `- `는 삭제, `+ `는 추가입니다. |
-| `BENCHMARK [n ...]` | 양의 정수 크기별로 병합 정렬과 삽입 정렬의 실행 시간을 비교합니다. 기본 크기는 250, 1000, 2500입니다. |
+| `INIT <user_name>` | 첫 호출에서 `main`과 HEAD를 설정합니다. 두 번째부터는 이후 커밋의 작성자를 바꿉니다. |
+| `BRANCH <branch_name>` | 현재 브랜치와 같은 끝 커밋을 가리키는 브랜치를 만듭니다. |
+| `SWITCH <branch_name>` | HEAD가 선택하는 브랜치를 전환합니다. |
+| `COMMIT <message>` | 현재 브랜치의 끝을 부모로 새 커밋을 만들고, 생성된 해시를 출력합니다. 현재 끝이 비어 있으면 부모가 없는 루트가 생깁니다. |
+| `LOG` | 저장소 전체 커밋의 해시, 작성자, UTC 시각, 메시지를 부모 우선 순서로 출력합니다. |
+| `LOG --sort-by=date` | 전체 로그를 UTC 타임스탬프 오름차순으로 출력합니다. |
+| `LOG --sort-by=author` | 전체 로그를 작성자명 오름차순으로 출력합니다. |
+| `PATH <commit1> <commit2>` | 부모 연결을 양방향으로 탐색합니다. 최소 간선 수가 같으면 해시 경로 문자열의 사전순 최솟값을 출력합니다. |
+| `ANCESTORS <commit_hash>` | 부모 방향으로 도달할 수 있는 모든 조상을 한 번씩 출력합니다. |
+| `SEARCH <keyword>` | 커밋 메시지의 토큰으로 검색합니다. 여러 단어는 주어진 순서대로 연속해서 일치해야 합니다. |
+| `SEARCH --author=<name>` | 작성자명이 정확히 일치하는 커밋을 출력합니다. |
+| `MERGE <branch_name>` | 현재 끝과 대상 끝을 두 부모로 둔 병합 커밋을 만들고 현재 브랜치를 옮깁니다. |
+| `DIFF <file1> <file2>` | 두 UTF-8 텍스트 파일에서 공통, 삭제, 추가 줄을 구분해 출력합니다. |
+| `BENCHMARK [n ...]` | 양의 정수 크기별로 직접 구현한 병합 정렬과 삽입 정렬을 비교합니다. 기본값은 250, 1,000, 2,500입니다. |
+| `EXIT` / `QUIT` | 현재 세션을 종료합니다. |
 
-- 커밋 ID는 1부터 증가하는 값을 최소 8자리 16진수로 표시합니다. 예제의 ID는 새 프로세스에서 재현됩니다. 함수 `Repository.init`은 재호출 시 기존 이력, 현재 브랜치, ID 카운터를 유지합니다.
-- 작성자 검색과 키워드 검색은 생성 순서로 출력합니다. `login` 검색은 `Login`과 일치하고, 구두점이 토큰에 남으므로 `login,`은 별도로 검색합니다. 옵션 형태의 일반 토큰은 `SEARCH "--quiet"`처럼 검색할 수 있습니다.
-- 옵션을 준 `LOG`는 선택한 비교 기준이 출력 순서를 결정합니다. 정렬 키가 같으면 커밋 생성 순서를 유지합니다.
-- 두 끝이 같거나 어느 쪽이든 끝 커밋이 비어 있으면 `MERGE`는 오류를 출력합니다. 두 끝이 서로 다르면 한쪽이 조상인 경우에도 새 병합 커밋을 만듭니다. 병합 후에는 현재 브랜치의 포인터만 새 커밋을 가리킵니다.
-- `DIFF`와 `BENCHMARK`는 저장소 초기화 없이 실행할 수 있습니다. Diff는 UTF-8 BOM을 허용하고 CRLF와 LF, 마지막 줄바꿈 유무를 같은 줄 내용으로 취급합니다.
+- 명령어 자체의 대소문자는 자유입니다. 옵션 이름과 값, 브랜치명, 해시, 작성자 검색은 대소문자를 구분합니다. 메시지 토큰 검색은 소문자로 정규화합니다.
+- 공백이 있는 인자는 큰따옴표 또는 작은따옴표로 묶습니다. 예를 들어 `COMMIT "Add login feature"`, `SEARCH --author="Alice Kim"`입니다. Windows 경로의 역슬래시는 그대로 입력합니다.
+- `DIFF`와 `BENCHMARK`는 초기화 전에도 실행할 수 있습니다. 파일 경로는 프로그램을 실행한 폴더를 기준으로 해석됩니다.
+
+## 요구사항별 평가 기준
+
+| 구분 | 무엇을 확인하는가 | 합격 기준 |
+| --- | --- | --- |
+| 필수 · REPL | 대소문자가 섞인 `iNiT`, 따옴표가 있는 메시지, 잘못된 명령 뒤의 정상 명령, `quit` | 한 세션에서 계속 동작하고 잘못된 인자는 표준 오류 메시지로 처리합니다. 종료 명령에서 루프가 끝납니다. |
+| 필수 · 저장소와 그래프 | 루트, 일반 커밋, 병합 커밋을 차례로 생성 | 부모 수가 0개, 1개, 2개인 사례가 확인되고 세션 안에서 커밋 해시가 중복되지 않습니다. |
+| 필수 · 기본 로그 | 재현 예제의 `LOG`와 부모 관계 표 비교 | 각 부모가 모든 자식보다 먼저 출력됩니다. 각 레코드에서 해시, 작성자, 타임스탬프, 메시지를 읽을 수 있습니다. |
+| 필수 · 최단 경로 | 길이가 같은 경로 두 개, 끊긴 이력, 동일 시작점과 목적지 | 각각 사전순 최솟값, `No path`, 해시 하나를 출력합니다. |
+| 필수 · 조상 | 두 갈래가 루트를 공유하는 병합 커밋과 루트 조회 | 병합의 조상 세 개가 중복 없이 나오고, 루트는 `No ancestors`를 출력합니다. |
+| 필수 · 역색인 | `SEARCH "LOGIN FEATURE"`, `SEARCH --author="Ada Lee"` | 키워드는 1건, 작성자는 2건을 찾습니다. 두 검색은 각각 토큰·작성자 색인의 해시 목록으로 후보를 얻습니다. |
+| 필수 · 직접 정렬 | 날짜와 작성자 로그 결과 비교 | 비교 키가 바뀌면 순서가 바뀝니다. 작성자가 같은 두 커밋은 생성 순서를 유지합니다. |
+| 보너스 · 병합 | `MERGE feature` 이후 두 브랜치와 `ANCESTORS` 비교 | 병합의 두 부모가 모두 조상에 들어가고 `main` 포인터가 새 커밋으로 이동합니다. |
+| 보너스 · 줄 비교 | 공통 줄 한 개와 달라진 줄 한 개가 있는 파일 비교 | 공통, 삭제, 추가를 각각 `  `, `- `, `+ `로 구분합니다. |
+| 보너스 · 성능 비교 | `BENCHMARK 250 1000 2500` | 크기별로 두 알고리즘의 5회 실행 시간 중앙값을 밀리초로 출력합니다. |
 
 ## 재현 예제
 
-새 세션에서 다음 명령을 차례로 입력합니다.
+### 복사해 실행할 명령
+
+새로 실행한 `python main.py`에 다음을 그대로 입력합니다. `island`는 첫 커밋 전에 만들기 때문에 나중에 독립 루트가 생깁니다. `INIT` 재호출로 작성자를 바꾸면서 같은 저장소에서 날짜 정렬과 작성자 정렬을 비교합니다.
 
 ```text
-init "Alice Kim"
+iNiT "Alice Kim"
 branch island
 commit "Initial commit"
 branch feature
@@ -55,33 +75,253 @@ commit "Add payment feature"
 merge feature
 log
 path 00000001 00000004
+path 00000002 00000003
 ancestors 00000004
+ancestors 00000001
 search "LOGIN FEATURE"
 search --author="Ada Lee"
+search "feature login"
 log --sort-by=date
 log --sort-by=author
 switch island
 commit "Independent root"
 path 00000001 00000005
+path 00000005 00000005
 quit
 ```
 
-| 확인할 명령 | 예상 결과 |
+### 생성된 커밋 이력
+
+실선은 자식에서 부모로 향하는 간선입니다. 점선은 예제 종료 직전의 브랜치 포인터입니다. 마지막에 선택된 브랜치는 `island`입니다.
+
+```mermaid
+flowchart LR
+    main["main"] -.-> c4["00000004 · Merge feature"]
+    feature["feature"] -.-> c2["00000002 · Add login feature"]
+    island["island"] -.-> c5["00000005 · Independent root"]
+    c4 --> c3["00000003 · Add payment feature"]
+    c4 --> c2
+    c3 --> c1["00000001 · Initial commit"]
+    c2 --> c1
+```
+
+| 해시 | 작성자 | 부모 목록 | 메시지 |
+| --- | --- | --- | --- |
+| `00000001` | Alice Kim | 빈 목록 | Initial commit |
+| `00000002` | Bora Park | `00000001` | Add login feature |
+| `00000003` | Ada Lee | `00000001` | Add payment feature |
+| `00000004` | Ada Lee | `00000003`, `00000002` | Merge branch 'feature' |
+| `00000005` | Ada Lee | 빈 목록 | Independent root |
+
+### 핵심 출력 대조
+
+| 명령 | 확인할 결과 |
 | --- | --- |
-| `LOG` | `00000001`, `00000002`, `00000003`, `00000004` 순서. 각 항목에 해시, 작성자, 시각, 메시지가 표시됩니다. |
-| 첫 번째 `PATH` | `Path: 00000001 -> 00000002 -> 00000004` |
-| `ANCESTORS` | `Ancestors: 00000003, 00000001, 00000002` |
-| 키워드 검색 | `00000002` 한 건 |
-| 작성자 검색 | `00000003`, `00000004` 두 건 |
-| 날짜 정렬 | 정상적으로 시간이 진행하는 세션에서 `00000001`부터 `00000004`까지 생성 순서 |
-| 작성자 정렬 | `00000003`, `00000004`, `00000001`, `00000002` 순서 |
-| 마지막 `PATH` | `No path` |
+| `LOG` (병합 직후) | `00000001 → 00000002 → 00000003 → 00000004` 순서로 커밋 4개 |
+| `PATH 00000001 00000004` | 두 경로 모두 2간선입니다. `00000002`와 `00000003` 중 `00000002`가 앞서므로 `1 → 2 → 4` |
+| `PATH 00000002 00000003` | 루트 1 또는 병합 커밋 4를 거칠 수 있습니다. 사전순으로 앞서는 `2 → 1 → 3` |
+| `ANCESTORS 00000004` | `00000003, 00000001, 00000002`. 두 갈래가 공유하는 루트는 1회만 표시 |
+| `SEARCH "LOGIN FEATURE"` | `00000002` |
+| `SEARCH --author="Ada Lee"` | `00000003, 00000004`. 이 명령 시점의 Ada Lee 커밋 두 건 |
+| `SEARCH "feature login"` | `No matches`. 메시지 속 토큰 순서와 다름 |
+| `LOG --sort-by=date` | 이 실행에서 `00000001, 00000002, 00000003, 00000004` |
+| `LOG --sort-by=author` | `00000003, 00000004, 00000001, 00000002`. 먼저 표시되는 Ada Lee의 두 커밋은 생성 순서 |
+| `PATH 00000001 00000005` | `No path`. 두 해시가 모두 존재하고 그래프는 서로 끊겨 있음 |
+| `PATH 00000005 00000005` | `Path: 00000005`. 간선 0개 |
 
-준비된 세션에서 `LOG --sort-by=message`나 `COMMIT "닫히지 않은 메시지`를 입력하면 `Invalid args`, `SWITCH missing`은 `Unknown branch: missing`, `ANCESTORS deadbeef`는 `Unknown commit: deadbeef`를 출력합니다. 초기화 전 저장소 명령에는 `Repository not initialized`가 표시됩니다. 연결되지 않은 두 커밋은 `No path`, 두 인자로 동일한 커밋을 주면 그 해시 하나가 표시됩니다.
+<details>
+<summary>실제 CLI 실행 기록 전체 보기</summary>
 
-### Diff 재현
+실행 시점마다 달라지는 UTC 타임스탬프만 `<UTC 시각>`으로 표시했습니다. 실제 출력은 `2026-12-08 09:00:00.123456+00:00`과 같은 형식입니다.
 
-현재 폴더에 UTF-8로 `before file.txt`와 `after file.txt`를 만들고, 전자에는 `keep`, `old`를 한 줄씩 입력합니다. 후자에는 `keep`, `new`를 한 줄씩 입력합니다.
+```text
+mini-git> iNiT "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+mini-git> branch island
+Created branch: island
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+mini-git> branch feature
+Created branch: feature
+mini-git> switch feature
+Switched to branch: feature
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+mini-git> switch main
+Switched to branch: main
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+mini-git> log
+commit 00000001 (Alice Kim, <UTC 시각>)
+Initial commit
+commit 00000002 (Bora Park, <UTC 시각>)
+Add login feature
+commit 00000003 (Ada Lee, <UTC 시각>)
+Add payment feature
+commit 00000004 (Ada Lee, <UTC 시각>)
+Merge branch 'feature'
+mini-git> path 00000001 00000004
+Path: 00000001 -> 00000002 -> 00000004
+mini-git> path 00000002 00000003
+Path: 00000002 -> 00000001 -> 00000003
+mini-git> ancestors 00000004
+Ancestors: 00000003, 00000001, 00000002
+mini-git> ancestors 00000001
+No ancestors
+mini-git> search "LOGIN FEATURE"
+commit 00000002 (Bora Park, <UTC 시각>)
+Add login feature
+mini-git> search --author="Ada Lee"
+commit 00000003 (Ada Lee, <UTC 시각>)
+Add payment feature
+commit 00000004 (Ada Lee, <UTC 시각>)
+Merge branch 'feature'
+mini-git> search "feature login"
+No matches
+mini-git> log --sort-by=date
+commit 00000001 (Alice Kim, <UTC 시각>)
+Initial commit
+commit 00000002 (Bora Park, <UTC 시각>)
+Add login feature
+commit 00000003 (Ada Lee, <UTC 시각>)
+Add payment feature
+commit 00000004 (Ada Lee, <UTC 시각>)
+Merge branch 'feature'
+mini-git> log --sort-by=author
+commit 00000003 (Ada Lee, <UTC 시각>)
+Add payment feature
+commit 00000004 (Ada Lee, <UTC 시각>)
+Merge branch 'feature'
+commit 00000001 (Alice Kim, <UTC 시각>)
+Initial commit
+commit 00000002 (Bora Park, <UTC 시각>)
+Add login feature
+mini-git> switch island
+Switched to branch: island
+mini-git> commit "Independent root"
+[island 00000005] Independent root
+mini-git> path 00000001 00000005
+No path
+mini-git> path 00000005 00000005
+Path: 00000005
+mini-git> quit
+```
+
+</details>
+
+### 오류와 빈 결과
+
+아래 기록은 새 세션에서 실행했습니다. 닫히지 않은 따옴표 다음의 정상 커밋이 `00000001`인 것으로 오류 복구를 확인할 수 있습니다.
+
+<details>
+<summary>오류 처리 실행 기록 보기</summary>
+
+```text
+mini-git> log
+Repository not initialized
+mini-git> init "Reviewer"
+Initialized repository.
+Current branch: main
+Current user: Reviewer
+mini-git> log
+No commits
+mini-git> commit "unterminated
+Invalid args
+mini-git> commit "first"
+[main 00000001] first
+mini-git> branch main
+Branch already exists: main
+mini-git> switch missing
+Unknown branch: missing
+mini-git> path 00000001 deadbeef
+Unknown commit: deadbeef
+mini-git> ancestors deadbeef
+Unknown commit: deadbeef
+mini-git> search --author=
+Invalid args
+mini-git> log --sort-by=message
+Invalid args
+mini-git> merge main
+Cannot merge identical tips
+mini-git> exit
+```
+
+</details>
+
+## 구현과 복잡도
+
+### 커밋 레코드와 DAG
+
+| 상태 | 표현 | 의미 |
+| --- | --- | --- |
+| 커밋 레코드 | `Commit(hash, message, author, timestamp, parents)` | 생성 후 필드가 고정되는 메타데이터입니다. 부모는 해시의 튜플입니다. |
+| 정점 조회 | `dict[hash, Commit]` | 주어진 해시의 커밋을 평균 `O(1)`에 찾습니다. |
+| 역방향 간선 | `dict[parent_hash, list[child_hash]]` | 자식을 찾을 때 모든 커밋을 검사하는 대신 인접 자식 목록을 읽습니다. |
+| 브랜치와 HEAD | `dict[branch_name, hash 또는 None]`과 현재 브랜치명 | 브랜치는 끝 커밋의 포인터입니다. `SWITCH`는 선택된 브랜치를 바꾸며 `COMMIT`은 해당 브랜치의 포인터를 옮깁니다. |
+| 해시 발급 | 1부터 증가하는 카운터를 최소 8자리 16진수로 표현 | 메시지와 작성자가 같아도 ID가 다릅니다. 해시의 유일성 범위는 실행 세션입니다. |
+
+`CommitGraph.add`는 부모가 이미 존재하는지 확인한 뒤 새 노드를 추가합니다. 모든 부모 방향 간선이 생성 순서상 더 앞선 정점으로 향하고, 이미 기록한 부모는 고정됩니다. 그러므로 부모를 따라가면서 시작점에 되돌아올 수 없어 **DAG(방향성 비순환 그래프)**가 유지됩니다. UTC 시각이 겹치거나 시스템 시계가 조정되어도 이 성질은 생성 순서를 기준으로 성립합니다. [그래프와 커밋 정의](main.py#L25) · [저장소 구현](main.py#L205)
+
+### 부모 우선 로그, 최단 경로, 조상
+
+**기본 로그는 Kahn 위상 정렬을 사용합니다.** 커밋마다 아직 출력하지 않은 부모 수를 기록합니다. 부모 수가 0인 커밋을 큐에서 꺼내고, 각 자식의 남은 부모 수를 1 줄입니다. 자식은 남은 부모 수가 0일 때 큐에 들어갑니다. 예제의 병합 커밋은 `00000003`과 `00000002`가 모두 출력된 후에 후보가 됩니다. [위상 순서 구현](main.py#L61)
+
+**최단 경로는 목적지에서 BFS로 계산합니다.** 부모와 자식 양쪽을 이웃으로 두면 모든 간선 비용이 1입니다. BFS가 이웃을 처음 방문해 기록한 거리는 곧 목적지까지의 최소 간선 수입니다. 출발점부터 이 거리를 정확히 1 줄이는 이웃 중 `해시 + "->"`가 가장 작은 쪽을 고릅니다. 같은 접두사를 공유하는 최단 경로는 처음 갈라지는 해시 조각에서 사전순이 결정됩니다. 전체 경로를 열거하지 않고도 동률 조건을 충족합니다. [최단 경로 구현](main.py#L94)
+
+**조상은 반복형 DFS로 탐색합니다.** 시작 커밋에서 부모 방향만 따라갑니다. 스택에 넣는 순간 방문 집합에 기록해, 두 경로가 같은 조상에 합류해도 한 번만 방문합니다. 시작점은 조상 출력에서 제외합니다. [조상 탐색 구현](main.py#L76)
+
+| 연산 | 시간 | 그래프 외 추가 공간 |
+| --- | --- | --- |
+| 기본 `LOG` | `O(V + E)` | `O(V)` |
+| `PATH` | `O(V_c + E_c)` | `O(V_c)` |
+| `ANCESTORS` | `O(V_r + E_r)` | `O(V_r)` |
+
+`V`, `E`는 전체 정점과 부모 간선 수입니다. 아래 첨자 `c`는 목적지와 연결된 성분, `r`은 시작점에서 부모 방향으로 도달하는 범위를 가리킵니다. 정점과 부모·자식 목록을 담는 연결 구조는 `O(V + E)` 공간을 사용합니다.
+
+### 역색인으로 조회 범위 줄이기
+
+`InvertedIndex`는 커밋을 기록할 때 메시지에 `lower().split()`을 적용하고, 각 토큰과 작성자에 커밋 해시를 등록합니다. 내부 딕셔너리는 해시 중복을 제거하고 삽입 순서대로 결과를 제공합니다. 구두점은 토큰에 남으므로 `login`과 `login,`은 각각 조회합니다.
+
+```text
+토큰  add      -> [00000002, 00000003]
+토큰  login    -> [00000002]
+작성자 Ada Lee  -> [00000003, 00000004]
+```
+
+단일 토큰이나 정확한 작성자명은 결과가 `k`건일 때 평균 `O(1 + k)`에 조회하고 출력합니다. 메시지 순회 검색은 요청마다 모든 커밋의 메시지를 읽습니다. 구문 검색은 가장 짧은 해시 목록부터 다른 목록에 공통으로 들어 있는 후보만 골라 원문 토큰의 순서와 연속성을 검사합니다. 서로 다른 질의 토큰 수가 `r`, 가장 짧은 목록의 길이가 `s`이면 후보 교집합 비용은 평균 `O(r × s)`이며 후보의 토큰 분해·구문 검사 비용이 추가됩니다. [역색인 구현](main.py#L127)
+
+### 날짜·작성자 정렬과 안정성
+
+옵션을 붙인 `LOG`는 날짜 또는 작성자라는 단일 키의 오름차순을 따릅니다. 예제에서 Ada Lee의 자식 커밋이 Alice Kim의 부모 커밋보다 앞서는 것은 작성자 키를 우선하기 때문입니다. 작성자 비교에는 Python의 문자열 순서를 적용합니다.
+
+| 직접 구현한 정렬 | 안정성 근거 | 최선 | 평균·최악 | 추가 공간 |
+| --- | --- | --- | --- | --- |
+| 병합 정렬 | 폭 1인 구간부터 둘씩 합칩니다. 키가 같으면 왼쪽 원소를 먼저 가져옵니다. | `O(n log n)` | `O(n log n)` | `O(n)` |
+| 삽입 정렬 | 정렬된 앞부분에서 현재 키보다 큰 원소만 오른쪽으로 이동시킵니다. | `O(n)` | `O(n²)` | 결과 복사본 `O(n)`, 이동에 필요한 공간 `O(1)` |
+
+두 정렬 함수에 비교 키를 전달합니다. 정렬은 직접 작성한 함수에서 수행하고, 그래프 탐색은 표준 자료형과 큐로 수행합니다. [병합 정렬](main.py#L168) · [삽입 정렬](main.py#L191)
+
+## 보너스 검증
+
+### MERGE의 부모 순서와 브랜치 상태
+
+재현 예제의 `MERGE feature` 직전에는 `main → 00000003`, `feature → 00000002`입니다. 병합 커밋 `00000004`의 부모 목록은 `(00000003, 00000002)`이고, 이후 `main → 00000004`, `feature → 00000002`입니다. 두 끝이 서로 다르면 한쪽이 다른 쪽의 조상인 경우에도 두 부모로 된 커밋을 생성합니다. 어느 쪽의 끝 커밋이 비어 있으면 `Cannot merge without two commits`, 양쪽이 같으면 `Cannot merge identical tips`가 표시됩니다.
+
+### DIFF의 줄 단위 비교
+
+프로그램을 실행할 폴더에 UTF-8 파일 두 개를 만듭니다. `before file.txt`에는 `keep`과 `old`를 각각 한 줄에 씁니다. `after file.txt`에는 `keep`과 `new`를 씁니다.
 
 ```text
 mini-git> diff "before file.txt" "after file.txt"
@@ -90,18 +330,55 @@ mini-git> diff "before file.txt" "after file.txt"
 + new
 ```
 
-### 정렬 성능 비교
+**최장 공통 부분 수열(LCS)**의 동적 계획법을 사용합니다. 두 위치의 줄이 같으면 그 줄을 공통으로 두고, 다르면 어느 쪽 줄을 건너뛸 때 남은 공통 줄을 더 많이 살리는지 표에서 확인합니다. 최적의 길이가 같은 두 선택에서는 삭제를 먼저 출력합니다. 두 입력의 줄 수가 `m`, `n`이면 시간과 표의 공간은 `O((m + 1)(n + 1))`입니다. UTF-8 BOM을 허용하며 CRLF·LF와 마지막 줄바꿈 유무는 줄 내용 비교에서 동일하게 처리합니다. [줄 비교 구현](main.py#L275)
 
-`BENCHMARK 250 1000 2500`은 각 크기에서 고정 시드로 생성한 동일한 난수 목록을 두 알고리즘에 각각 주고, 5회 시간의 중앙값을 밀리초로 출력합니다. 각 호출은 원본을 복사해 정렬하며 복사 시간도 포함합니다. 아래는 Windows에서 Python 3.12.10으로 실행한 예입니다. 측정값은 시스템과 실행 시점에 따라 달라집니다.
+### 입력 크기별 정렬 성능
 
-| 입력 크기 | 병합 정렬 (ms) | 삽입 정렬 (ms) |
+`BENCHMARK 250 1000 2500`은 고정 시드로 정수 목록을 생성합니다. 같은 입력을 각 정렬에 주고, 복사본 생성 시간을 포함해 5회 측정한 중앙값을 출력합니다. 두 정렬 결과가 서로 같은지도 확인합니다.
+
+| 입력 크기 (개) | 병합 정렬 (ms) | 삽입 정렬 (ms) |
 | ---: | ---: | ---: |
-| 250 | 0.842 | 2.958 |
-| 1,000 | 3.082 | 48.290 |
-| 2,500 | 6.422 | 217.046 |
+| 250 | 0.274 | 1.093 |
+| 1,000 | 1.551 | 22.548 |
+| 2,500 | 4.407 | 132.973 |
 
-병합 정렬은 평균과 최악 모두 `O(n log n)`입니다. 삽입 정렬은 평균·최악 `O(n²)`, 이미 정렬된 경우 `O(n)`입니다. 두 구현 모두 동률인 원소의 입력 순서를 보존합니다.
+Windows, Python 3.12.10에서 얻은 한 번의 측정입니다. 이 입력에서 크기가 10배일 때 병합 정렬은 약 16배, 삽입 정렬은 약 122배의 시간이 들었습니다. 거의 정렬된 입력에서는 삽입 정렬의 이동 횟수가 줄 수 있으며, 측정값은 환경에 따라 달라집니다. [측정 구현](main.py#L311)
 
-## 코드와 동료평가 자료
+## 테스트 및 개발 이력
 
-`main.py`의 `CommitGraph`가 위상 순서, 최단 경로, 조상을 계산합니다. `InvertedIndex`는 메시지 토큰과 작성자를 색인합니다. 정렬과 줄 비교는 각각 독립 함수에 있고 `execute`가 명령을 연결합니다. 복잡도, 동작 근거, 시연 흐름과 예상 질문은 [동료평가 가이드](docs/peer-review.md)에 정리했습니다.
+### 검증 결과
+
+Windows와 Python **3.12.10**에서 자동 검증 **12개**가 모두 통과했습니다. Python 3.10은 문법 호환성을 검사했습니다. 아래 자동 검증이 확인한 대표 항목을 README의 명령과 소스에서 대조할 수 있습니다.
+
+| 확인 범위 | 확인한 조건 |
+| --- | --- |
+| 정상 CLI 흐름과 오류 복구 | 대소문자·따옴표 파싱, 한글 이름, 브랜치 전환, 검색과 두 정렬, 오류 후 다음 커밋, 종료를 엔트리 포인트에서 검사 |
+| 그래프와 병합 | 부모가 0·1·2개인 사례, 대상 브랜치의 포인터 유지, 부모 우선 순서, 반복 `INIT` 후 이력과 작성자 색인 검사 |
+| 최단 경로의 동률 | 10개 정점으로 구성한 그래프 40개에서 모든 출발·도착 조합 4,000건을 별도로 열거한 최단 경로와 대조 |
+| 긴 이력 | 1,301개 커밋의 로그, 최단 경로, 전체 조상 계산 |
+| 검색과 정렬 | 문구 순서와 반복 토큰, 후보 해시만 조회하는지, 키가 같은 항목의 안정성과 원본 유지 검사 |
+| Diff와 벤치마크 | 파일 예제와 줄 목록 60쌍에서 입력 양쪽 복원·최소 편집 수를 확인, 벤치마크 크기별 출력 확인 |
+| 구현 제약 | Python 3.10 문법 및 금지된 표준 정렬 API 호출 여부 검사 |
+
+### GitHub 저장소 변경 이력
+
+이 표는 제출 저장소의 변경 이력입니다. 시연에서 나오는 `00000001` 등의 ID는 Mini Git 세션에서 발급된 값입니다.
+
+| 날짜 | 단계 | 변경 내용 | 확인 위치 |
+| --- | --- | --- | --- |
+| 2026-12-08 | 최초 제출 | 단일 Python 엔트리 포인트, 초기 실행 가이드, 동료평가 Markdown을 추가했습니다. 필수 기능과 병합·Diff·성능 비교를 포함합니다. | [커밋 `22b4117`](https://github.com/hollith7-web/mini-git/commit/22b41170b87f7384e51e81e1bf9e7f850a4df130) |
+| 2026-12-08 | 평가용 README 개정 | 요구사항과 확인 기준을 연결하고, 분기부터 끊긴 이력까지의 CLI 실행 기록, 설계 근거, 복잡도, 테스트 결과를 보강했습니다. | [`main` 커밋 이력](https://github.com/hollith7-web/mini-git/commits/main/) |
+
+로컬 저장소에서 이력을 순서대로 확인할 수 있습니다.
+
+```sh
+git log --reverse --date=short --format="%h %ad %s"
+```
+
+### 제출 파일
+
+| 파일 | 역할 |
+| --- | --- |
+| [main.py](main.py) | 실행 엔트리 포인트, 저장소 상태, 그래프 탐색, 역색인, 정렬, Diff |
+| [README.md](README.md) | 실행과 제출 평가 기준, 재현 기록, 구현 분석, 결과와 이력 |
+| [docs/peer-review.md](docs/peer-review.md) | 동료평가 발표 준비용 상세 개념과 예상 질문·답변 14개 |
