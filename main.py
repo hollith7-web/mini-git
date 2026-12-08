@@ -415,7 +415,7 @@ def execute(repo: Repository, line: str) -> bool:
         case "SEARCH":
             query = args[0]
             raw_query = line.lstrip().split(maxsplit=1)[1]
-            if query.startswith("--author="):
+            if raw_query.startswith("--author="):
                 author = query.removeprefix("--author=")
                 if not author.strip():
                     raise CommandError("Invalid args")
