@@ -1,14 +1,82 @@
 # Mini Git 동료평가 문항별 상세 답변
 
-## PowerShell에서 시연하기
+## 동료평가 시작하기
 
-저장소를 받은 뒤 `main.py`와 [demo.py](../demo.py)가 함께 있는 폴더에서 PowerShell을 엽니다. 아래 명령 하나로 기능 6개와 보너스 3개를 순서대로 실행합니다. `mini-git>` 안에서 작업 중이면 `quit`으로 PowerShell에 돌아오세요.
+**추천 진행 순서**는 PowerShell에서 `python demo.py --step`으로 기능 6개와 보너스 3개를 보여 주고, 평가자가 요청한 입력은 `python main.py`에서 직접 실행한 뒤, 마지막에 자동 테스트 결과를 확인하는 것입니다. 화면 왼쪽에는 이 답변서를, 오른쪽에는 PowerShell을 열어 두면 문항과 출력을 함께 볼 수 있습니다.
+
+### 1. 실행할 폴더에서 PowerShell 열기
+
+**이미 파일을 받았다면** Windows 파일 탐색기에서 `main.py`, `demo.py`, `README.md`, `docs`, `tests`가 함께 보이는 폴더를 엽니다. 탐색기 주소 표시줄에 `powershell`을 입력하고 Enter를 누르면 그 폴더에서 PowerShell이 열립니다. 이 문서가 들어 있는 `docs` 폴더를 열었다면 한 단계 위로 올라가세요.
+
+**처음 받는다면** [GitHub 저장소](https://github.com/hollith7-web/mini-git)에서 **Code → Download ZIP**을 누르고 압축을 푼 뒤 위 방법으로 엽니다. Git이 설치돼 있다면 원하는 상위 폴더에서 PowerShell을 열고 아래 두 줄로 받을 수도 있습니다.
 
 ```powershell
-python .\demo.py --step
+git clone https://github.com/hollith7-web/mini-git.git
+Set-Location .\mini-git
 ```
 
-**Enter**를 누르면 다음 문항으로 이동합니다. **q**를 입력하고 Enter를 누르면 종료합니다. 문항별 명령은 각각 새 세션을 만들고 필요한 이력을 자동으로 준비합니다. 화면의 `mini-git>` 뒤에는 시연 도구가 보낸 명령이, 다음 줄에는 `main.py`의 실제 출력이 표시됩니다.
+다음 두 명령으로 Python **3.10 이상**과 파일 위치를 확인합니다. 추가 패키지 설치는 필요 없습니다.
+
+```powershell
+python --version
+Get-ChildItem -Name
+```
+
+### 2. 전체 시연을 문항마다 멈춰서 진행하기
+
+PowerShell의 `PS ...>`에 아래 한 줄을 입력합니다.
+
+```powershell
+python demo.py --step
+```
+
+첫 화면에 `=== 1-1  초기화와 첫 커밋 ===`이 보입니다. 맨 처음 `log`에서 나오는 `Repository not initialized`는 초기화 전 동작을 보여 주는 의도된 결과입니다. 이어서 `init`이 main과 Alice Kim을 설정하고 첫 커밋을 만듭니다.
+
+각 문항의 `mini-git>` 뒤에는 시연 도구가 보낸 명령이, 다음 줄에는 `main.py`의 실제 출력이 표시됩니다. 문항이 끝나면 결과를 설명하고 **Enter**로 넘어갑니다. 중간에 끝내려면 **q → Enter**를 누릅니다. 각 시연은 새 세션에서 필요한 이력을 자동으로 만듭니다.
+
+| 보여 줄 내용 | PowerShell에서 따로 실행할 명령 |
+| --- | --- |
+| 9개 시연을 멈춤 없이 한 번에 실행 | `python demo.py` |
+| 초기화와 브랜치 전환 | `python demo.py 1-1`, `python demo.py 1-2` |
+| 부모 우선 로그, 최단 경로, 조상 | `python demo.py 1-3`, `python demo.py 1-4`, `python demo.py 1-5` |
+| 키워드·작성자 검색과 정렬 | `python demo.py 1-6` |
+| 파일 비교, 병합, 정렬 성능 측정 | `python demo.py diff`, `python demo.py merge`, `python demo.py benchmark` |
+
+### 3. 평가자가 요청한 명령 직접 입력하기
+
+자동 시연을 끝내고 `PS ...>`가 보이면 다음 명령으로 빈 저장소에서 시작합니다.
+
+```powershell
+python main.py
+```
+
+프롬프트가 `mini-git>`로 바뀌면 아래 명령을 한 줄씩 입력합니다. 직접 실행하는 세션에서는 앞서 시연한 커밋을 새로 만들어야 합니다.
+
+```text
+init "Alice Kim"
+commit "Initial commit"
+branch feature
+switch feature
+commit "Add login feature"
+log
+path 00000001 00000002
+search login
+quit
+```
+
+로그에서 1이 2보다 먼저 나오고, 경로는 `00000001 -> 00000002`, 검색 결과는 두 번째 커밋 한 건입니다. `quit`을 입력하면 PowerShell로 돌아옵니다. 병합과 경로 동률까지 직접 보여 주려면 새로 `python main.py`를 실행하고 [전체 재현 예제](../README.md#재현-예제)를 사용하세요.
+
+### 4. 자동 테스트 결과 확인하기
+
+같은 폴더의 `PS ...>`에서 실행합니다.
+
+```powershell
+python -B -m unittest discover -s tests -v
+```
+
+마지막에 `Ran 13 tests`와 `OK`가 표시되면 13개 테스트가 모두 통과한 것입니다. `Unknown command: PYTHON`이 뜨면 `mini-git>`에서 `quit`으로 나온 뒤 다시 실행하세요. `can't open file`이 뜨면 1단계의 파일 목록을 확인하세요.
+
+## 문항별 답변 활용법
 
 구현 설명 중에는 저장소와 색인에 `1-2`와 `1-6`, 위상 정렬에 `1-3`, BFS에 `1-4`, 조상 탐색에 `1-5`를 다시 실행하면 됩니다. 항목 4는 현재 실행 결과를 기준으로 제안한 변경의 예상 결과를 설명합니다.
 
