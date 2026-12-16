@@ -95,6 +95,8 @@ python -B -m unittest discover -s tests -v
 
 ## 문항별 답변 활용법
 
+**실행 기록 읽는 법** — 2026년 12월 16일 실행한 예시입니다. 커밋 시각은 UTC로 표시되고 정렬 측정값은 실행마다 달라집니다. 항목 1과 보너스는 실제 시연 화면을, 항목 2~4는 같은 구현을 PowerShell에서 직접 호출해 얻은 관찰값을 실었습니다. 각 명령은 저장소 루트에서 독립적으로 실행할 수 있습니다. 항목 4의 가정에 따른 변화는 예상 결과로 표시했습니다.
+
 구현 설명 중에는 저장소와 색인에 `1-2`와 `1-6`, 위상 정렬에 `1-3`, BFS에 `1-4`, 조상 탐색에 `1-5`를 다시 실행하면 됩니다. 항목 4는 현재 실행 결과를 기준으로 제안한 변경의 예상 결과를 설명합니다.
 
 평가표의 10~11쪽 순서에 맞춰 질문의 요지를 옮겼습니다. 항목 1~4는 각각 6·5·5·4문항이고, 항목 5는 보너스 크레딧입니다. 답변의 숫자 1~5는 CLI 해시에서 앞의 0을 뺀 값입니다. 명령에는 전체 해시를 입력합니다. 실습은 [README의 복사용 명령과 전체 출력](../README.md#재현-예제)을 사용합니다.
@@ -138,6 +140,28 @@ merge feature
 python .\demo.py 1-1
 ```
 
+**실행 결과**
+
+```text
+=== 1-1  초기화와 첫 커밋 ===
+mini-git> log
+Repository not initialized
+mini-git> iNiT "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+mini-git> log
+No commits
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+mini-git> log
+commit 00000001 (Alice Kim, 2026-12-16 04:52:28.844697+00:00)
+Initial commit
+mini-git> quit
+```
+
+첫 log의 오류는 초기화 전 상태를 보여 줍니다. 같은 명령이 초기화 직후에는 No commits로, 첫 커밋 뒤에는 Alice Kim의 기록 한 건으로 바뀝니다.
+
 초기화 전 오류 → main과 Alice Kim 설정 → 빈 로그 → 첫 커밋 순서로 확인합니다.
 
 [구현 코드 L216–226](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L216-L226) · [테스트 L74–92](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L74-L92)
@@ -173,6 +197,62 @@ def head(self) -> str | None:
 python .\demo.py 1-2
 ```
 
+**실행 결과 발췌**
+
+```text
+mini-git> ancestors 00000002
+Ancestors: 00000001
+mini-git> ancestors 00000003
+Ancestors: 00000001
+mini-git> path 00000002 00000003
+Path: 00000002 -> 00000001 -> 00000003
+mini-git> quit
+```
+
+두 커밋의 출력 앞부분이 각각 [feature 00000002]와 [main 00000003]입니다. 두 ANCESTORS 결과가 모두 1이므로 3은 2에서 이어진 커밋이 아니라 1에서 갈라진 커밋입니다.
+
+<details>
+<summary>저장소 준비부터 종료까지 전체 출력 보기</summary>
+
+```text
+=== 1-2  브랜치 전환과 분기 ===
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+mini-git> branch island
+Created branch: island
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+mini-git> branch feature
+Created branch: feature
+mini-git> switch feature
+Switched to branch: feature
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+mini-git> switch main
+Switched to branch: main
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+mini-git> ancestors 00000002
+Ancestors: 00000001
+mini-git> ancestors 00000003
+Ancestors: 00000001
+mini-git> path 00000002 00000003
+Path: 00000002 -> 00000001 -> 00000003
+mini-git> quit
+```
+
+</details>
+
 두 커밋의 조상이 모두 1이고 경로가 2 → 1 → 3인지 확인합니다.
 
 [구현 코드 L233–255](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L233-L255) · [테스트 L93–112](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L93-L112)
@@ -204,6 +284,90 @@ def switch(self, name: str) -> None:
 ```powershell
 python .\demo.py 1-3
 ```
+
+**실행 결과 발췌**
+
+```text
+mini-git> log
+commit 00000001 (Alice Kim, 2026-12-16 04:52:29.186519+00:00)
+Initial commit
+commit 00000002 (Bora Park, 2026-12-16 04:52:29.186519+00:00)
+Add login feature
+commit 00000003 (Ada Lee, 2026-12-16 04:52:29.186519+00:00)
+Add payment feature
+commit 00000005 (Ada Lee, 2026-12-16 04:52:29.186519+00:00)
+Update login
+commit 00000004 (Ada Lee, 2026-12-16 04:52:29.186519+00:00)
+Merge branch 'feature'
+commit 00000006 (Ada Lee, 2026-12-16 04:52:29.186519+00:00)
+Merge branch 'feature'
+mini-git> ancestors 00000006
+Ancestors: 00000004, 00000003, 00000001, 00000002, 00000005
+mini-git> quit
+```
+
+LOG에서 Update login(5)이 첫 병합(4)보다 앞에 나옵니다. 2를 출력한 뒤 5는 준비되지만 4는 아직 3을 기다립니다. 마지막 6의 조상은 4, 3, 1, 2, 5로 총 다섯 개입니다.
+
+<details>
+<summary>저장소 준비부터 종료까지 전체 출력 보기</summary>
+
+```text
+=== 1-3  연속 병합과 부모 우선 로그 ===
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+mini-git> branch island
+Created branch: island
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+mini-git> branch feature
+Created branch: feature
+mini-git> switch feature
+Switched to branch: feature
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+mini-git> switch main
+Switched to branch: main
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+mini-git> switch feature
+Switched to branch: feature
+mini-git> commit "Update login"
+[feature 00000005] Update login
+mini-git> switch main
+Switched to branch: main
+mini-git> merge feature
+[main 00000006] Merge branch 'feature'
+mini-git> log
+commit 00000001 (Alice Kim, 2026-12-16 04:52:29.186519+00:00)
+Initial commit
+commit 00000002 (Bora Park, 2026-12-16 04:52:29.186519+00:00)
+Add login feature
+commit 00000003 (Ada Lee, 2026-12-16 04:52:29.186519+00:00)
+Add payment feature
+commit 00000005 (Ada Lee, 2026-12-16 04:52:29.186519+00:00)
+Update login
+commit 00000004 (Ada Lee, 2026-12-16 04:52:29.186519+00:00)
+Merge branch 'feature'
+commit 00000006 (Ada Lee, 2026-12-16 04:52:29.186519+00:00)
+Merge branch 'feature'
+mini-git> ancestors 00000006
+Ancestors: 00000004, 00000003, 00000001, 00000002, 00000005
+mini-git> quit
+```
+
+</details>
 
 두 번 병합한 예제에서 로그 순서가 1, 2, 3, 5, 4, 6인지 확인합니다. 아래 기본 예제는 첫 병합까지의 순서입니다.
 
@@ -243,6 +407,84 @@ def topological_order(self) -> Iterator[Commit]:
 python .\demo.py 1-4
 ```
 
+**실행 결과 발췌**
+
+```text
+mini-git> path 00000001 00000004
+Path: 00000001 -> 00000002 -> 00000004
+mini-git> path 00000002 00000003
+Path: 00000002 -> 00000001 -> 00000003
+mini-git> path 00000004 00000001
+Path: 00000004 -> 00000002 -> 00000001
+mini-git> switch island
+Switched to branch: island
+mini-git> commit "Independent root"
+[island 00000005] Independent root
+mini-git> path 00000001 00000005
+No path
+mini-git> path 00000005 00000005
+Path: 00000005
+mini-git> path 00000001 deadbeef
+Unknown commit: deadbeef
+mini-git> quit
+```
+
+첫 세 줄은 두 간선짜리 최단 경로입니다. 마지막 세 결과는 차례대로 연결 단절, 자기 자신까지의 0간선 경로, 미등록 해시 오류입니다. No path와 Unknown commit을 구별해 보여 주세요.
+
+<details>
+<summary>저장소 준비부터 종료까지 전체 출력 보기</summary>
+
+```text
+=== 1-4  최단 경로, 동률, 연결 단절 ===
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+mini-git> branch island
+Created branch: island
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+mini-git> branch feature
+Created branch: feature
+mini-git> switch feature
+Switched to branch: feature
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+mini-git> switch main
+Switched to branch: main
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+mini-git> path 00000001 00000004
+Path: 00000001 -> 00000002 -> 00000004
+mini-git> path 00000002 00000003
+Path: 00000002 -> 00000001 -> 00000003
+mini-git> path 00000004 00000001
+Path: 00000004 -> 00000002 -> 00000001
+mini-git> switch island
+Switched to branch: island
+mini-git> commit "Independent root"
+[island 00000005] Independent root
+mini-git> path 00000001 00000005
+No path
+mini-git> path 00000005 00000005
+Path: 00000005
+mini-git> path 00000001 deadbeef
+Unknown commit: deadbeef
+mini-git> quit
+```
+
+</details>
+
 1 → 2 → 4와 4 → 2 → 1을 확인하고, 마지막 세 조회에서 단절·동일 해시·없는 해시를 구분합니다.
 
 [구현 코드 L91–124](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L91-L124) · [테스트 L155–184](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L155-L184)
@@ -276,6 +518,60 @@ if start not in distance:
 ```powershell
 python .\demo.py 1-5
 ```
+
+**실행 결과 발췌**
+
+```text
+mini-git> ancestors 00000004
+Ancestors: 00000003, 00000001, 00000002
+mini-git> ancestors 00000001
+No ancestors
+mini-git> quit
+```
+
+4의 조상 목록에는 부모 3과 2, 공통 루트 1이 한 번씩 나옵니다. 1은 존재하는 커밋이지만 부모가 없어 No ancestors가 나옵니다.
+
+<details>
+<summary>저장소 준비부터 종료까지 전체 출력 보기</summary>
+
+```text
+=== 1-5  병합 조상과 공통 루트 ===
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+mini-git> branch island
+Created branch: island
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+mini-git> branch feature
+Created branch: feature
+mini-git> switch feature
+Switched to branch: feature
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+mini-git> switch main
+Switched to branch: main
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+mini-git> ancestors 00000004
+Ancestors: 00000003, 00000001, 00000002
+mini-git> ancestors 00000001
+No ancestors
+mini-git> quit
+```
+
+</details>
 
 공통 루트가 한 번만 표시되는지, 루트 조회에 No ancestors가 나오는지 확인합니다.
 
@@ -314,6 +610,114 @@ def ancestors(self, commit_hash: str) -> list[str]:
 ```powershell
 python .\demo.py 1-6
 ```
+
+**실행 결과 발췌**
+
+```text
+mini-git> search login
+commit 00000002 (Bora Park, 2026-12-16 04:52:29.631265+00:00)
+Add login feature
+mini-git> search "LOGIN FEATURE"
+commit 00000002 (Bora Park, 2026-12-16 04:52:29.631265+00:00)
+Add login feature
+mini-git> search "feature login"
+No matches
+mini-git> search --author="Ada Lee"
+commit 00000003 (Ada Lee, 2026-12-16 04:52:29.632265+00:00)
+Add payment feature
+commit 00000004 (Ada Lee, 2026-12-16 04:52:29.632265+00:00)
+Merge branch 'feature'
+mini-git> log --sort-by=date
+commit 00000001 (Alice Kim, 2026-12-16 04:52:29.631265+00:00)
+Initial commit
+commit 00000002 (Bora Park, 2026-12-16 04:52:29.631265+00:00)
+Add login feature
+commit 00000003 (Ada Lee, 2026-12-16 04:52:29.632265+00:00)
+Add payment feature
+commit 00000004 (Ada Lee, 2026-12-16 04:52:29.632265+00:00)
+Merge branch 'feature'
+mini-git> log --sort-by=author
+commit 00000003 (Ada Lee, 2026-12-16 04:52:29.632265+00:00)
+Add payment feature
+commit 00000004 (Ada Lee, 2026-12-16 04:52:29.632265+00:00)
+Merge branch 'feature'
+commit 00000001 (Alice Kim, 2026-12-16 04:52:29.631265+00:00)
+Initial commit
+commit 00000002 (Bora Park, 2026-12-16 04:52:29.631265+00:00)
+Add login feature
+mini-git> quit
+```
+
+검색 네 건의 결과 수를 순서대로 세면 1, 1, 0, 2건입니다. 마지막 두 로그의 순서는 날짜 기준 1·2·3·4, 작성자 기준 3·4·1·2입니다. Ada Lee의 두 기록은 3이 4보다 먼저입니다.
+
+<details>
+<summary>저장소 준비부터 종료까지 전체 출력 보기</summary>
+
+```text
+=== 1-6  키워드와 작성자 검색, 두 가지 정렬 ===
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+mini-git> branch island
+Created branch: island
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+mini-git> branch feature
+Created branch: feature
+mini-git> switch feature
+Switched to branch: feature
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+mini-git> switch main
+Switched to branch: main
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+mini-git> search login
+commit 00000002 (Bora Park, 2026-12-16 04:52:29.631265+00:00)
+Add login feature
+mini-git> search "LOGIN FEATURE"
+commit 00000002 (Bora Park, 2026-12-16 04:52:29.631265+00:00)
+Add login feature
+mini-git> search "feature login"
+No matches
+mini-git> search --author="Ada Lee"
+commit 00000003 (Ada Lee, 2026-12-16 04:52:29.632265+00:00)
+Add payment feature
+commit 00000004 (Ada Lee, 2026-12-16 04:52:29.632265+00:00)
+Merge branch 'feature'
+mini-git> log --sort-by=date
+commit 00000001 (Alice Kim, 2026-12-16 04:52:29.631265+00:00)
+Initial commit
+commit 00000002 (Bora Park, 2026-12-16 04:52:29.631265+00:00)
+Add login feature
+commit 00000003 (Ada Lee, 2026-12-16 04:52:29.632265+00:00)
+Add payment feature
+commit 00000004 (Ada Lee, 2026-12-16 04:52:29.632265+00:00)
+Merge branch 'feature'
+mini-git> log --sort-by=author
+commit 00000003 (Ada Lee, 2026-12-16 04:52:29.632265+00:00)
+Add payment feature
+commit 00000004 (Ada Lee, 2026-12-16 04:52:29.632265+00:00)
+Merge branch 'feature'
+commit 00000001 (Alice Kim, 2026-12-16 04:52:29.631265+00:00)
+Initial commit
+commit 00000002 (Bora Park, 2026-12-16 04:52:29.631265+00:00)
+Add login feature
+mini-git> quit
+```
+
+</details>
 
 검색 결과와 두 로그를 비교합니다. 작성자 정렬에서 Ada Lee의 3과 4가 이 순서를 유지합니다.
 
@@ -357,6 +761,44 @@ case "SEARCH":
 
 ### 2-1. 커밋 저장소, 브랜치, HEAD, 사용자를 어떻게 분리했는가?
 
+**현재 구현의 실행 결과**
+
+```text
+{'main': '00000004', 'feature': '00000002'}
+main 00000004 Ada Lee
+feature 00000002 Ada Lee Bora Park
+```
+
+첫 줄은 브랜치별 끝 해시입니다. 전환 후 세 번째 줄의 Ada Lee는 현재 사용자, Bora Park는 2를 만들었던 작성자입니다.
+
+<details>
+<summary>PowerShell에서 같은 결과 확인하기 · 블록 전체를 복사해 실행</summary>
+
+```powershell
+@'
+from main import Repository
+r = Repository()
+r.init('Alice Kim')
+r.commit('Initial commit')
+r.branch('feature')
+r.switch('feature')
+r.init('Bora Park')
+r.commit('Add login feature')
+r.switch('main')
+r.init('Ada Lee')
+r.commit('Add payment feature')
+r.merge('feature')
+g = r.graph
+a, b, c, d = g.commits
+print(r.branches)
+print(r.current_branch, r.head, r.author)
+r.switch('feature')
+print(r.current_branch, r.head, r.author, g.get(r.head).author)
+'@ | python -B -
+```
+
+</details>
+
 [구현 코드 L205–240](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L205-L240) · [테스트 L93–112](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L93-L112)
 
 **답변.** `Commit`은 해시, 메시지, 작성자, 시각, 부모 튜플을 가진 불변 레코드입니다. `CommitGraph`가 이 레코드와 자식 인접 목록을 소유합니다. `Repository.branches`는 브랜치 이름을 끝 해시에 연결하고 `current_branch`는 선택한 이름을 저장합니다. `head` 속성은 그 이름으로 현재 끝을 읽습니다. `Repository.author`는 다음 커밋에 복사할 작성자명입니다.
@@ -381,6 +823,46 @@ def __init__(self) -> None:
 </details>
 
 ### 2-2. 해시로 어떻게 빠르게 찾고 중복·충돌을 막는가?
+
+**현재 구현의 실행 결과**
+
+```text
+Add login feature
+ValueError Duplicate commit: 00000002
+4 5
+```
+
+같은 레코드를 다시 넣으면 중복 예외가 발생합니다. 마지막 4와 5는 각각 저장된 커밋 수와 다음 발급 번호입니다.
+
+<details>
+<summary>PowerShell에서 같은 결과 확인하기 · 블록 전체를 복사해 실행</summary>
+
+```powershell
+@'
+from main import Repository
+r = Repository()
+r.init('Alice Kim')
+r.commit('Initial commit')
+r.branch('feature')
+r.switch('feature')
+r.init('Bora Park')
+r.commit('Add login feature')
+r.switch('main')
+r.init('Ada Lee')
+r.commit('Add payment feature')
+r.merge('feature')
+g = r.graph
+a, b, c, d = g.commits
+print(g.get(b).message)
+try:
+    g.add(g.get(b))
+except ValueError as error:
+    print(type(error).__name__, error)
+print(len(g.commits), r.next_id)
+'@ | python -B -
+```
+
+</details>
 
 [구현 코드 L42–59](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L42-L59) · [관련 구현 L242–251](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L242-L251)
 
@@ -412,6 +894,43 @@ def add(self, commit: Commit) -> None:
 
 ### 2-3. 커밋 추가 시 역색인을 언제, 어떻게 갱신하는가?
 
+**현재 구현의 실행 결과**
+
+```text
+['00000002', '00000003']
+['00000003', '00000004']
+['00000004']
+```
+
+첫 줄의 add는 2·3에, 둘째 줄의 작성자 Ada Lee는 3·4에 연결됩니다. 마지막 줄에서 방금 만든 병합 기록도 검색됩니다.
+
+<details>
+<summary>PowerShell에서 같은 결과 확인하기 · 블록 전체를 복사해 실행</summary>
+
+```powershell
+@'
+from main import Repository
+r = Repository()
+r.init('Alice Kim')
+r.commit('Initial commit')
+r.branch('feature')
+r.switch('feature')
+r.init('Bora Park')
+r.commit('Add login feature')
+r.switch('main')
+r.init('Ada Lee')
+r.commit('Add payment feature')
+r.merge('feature')
+g = r.graph
+a, b, c, d = g.commits
+print(list(r.index.keywords['add']))
+print(list(r.index.by_author('Ada Lee')))
+print(list(r.index.by_keyword('merge', g)))
+'@ | python -B -
+```
+
+</details>
+
 [구현 코드 L134–165](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L134-L165) · [테스트 L125–138](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L125-L138)
 
 **답변.** `Repository._record`가 레코드를 생성하고 그래프에 추가한 직후 `index.add(commit)`을 호출합니다. 이후 브랜치 끝과 다음 ID를 갱신합니다. 일반 커밋과 병합 커밋이 같은 기록 경로를 사용하므로 병합 직후에도 작성자와 메시지로 검색할 수 있습니다.
@@ -440,6 +959,43 @@ def _record(self, message: str, parents: tuple[str, ...]) -> Commit:
 
 ### 2-4. LOG, PATH, ANCESTORS의 탐색을 어떻게 재사용하는가?
 
+**현재 구현의 실행 결과**
+
+```text
+['00000001', '00000002', '00000003', '00000004']
+['00000002', '00000001', '00000003']
+['00000003', '00000001', '00000002']
+```
+
+한 그래프를 세 번 읽어도 결과가 다릅니다. 전체 로그는 네 정점, 형제 사이 경로는 세 정점, 조상은 시작점 4를 뺀 세 정점입니다.
+
+<details>
+<summary>PowerShell에서 같은 결과 확인하기 · 블록 전체를 복사해 실행</summary>
+
+```powershell
+@'
+from main import Repository
+r = Repository()
+r.init('Alice Kim')
+r.commit('Initial commit')
+r.branch('feature')
+r.switch('feature')
+r.init('Bora Park')
+r.commit('Add login feature')
+r.switch('main')
+r.init('Ada Lee')
+r.commit('Add payment feature')
+r.merge('feature')
+g = r.graph
+a, b, c, d = g.commits
+print([x.hash for x in g.topological_order()])
+print(g.shortest_path(b, c))
+print(g.ancestors(d))
+'@ | python -B -
+```
+
+</details>
+
 [구현 코드 L61–124](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L61-L124) · [테스트 L155–184](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L155-L184)
 
 **답변.** 명령 파서는 입력과 출력을 맡고, `CommitGraph`는 `topological_order`, `shortest_path`, `ancestors`로 결과를 돌려줍니다. 같은 부모 튜플과 자식 목록을 읽되 LOG는 준비된 자식으로 진행하고 ANCESTORS는 부모만 따릅니다. PATH의 거리 계산과 경로 복원은 모두 `_neighbors`로 양방향 이웃을 얻습니다.
@@ -459,6 +1015,46 @@ def _neighbors(self, commit_hash: str) -> Iterator[str]:
 </details>
 
 ### 2-5. docstring과 주석은 어떤 기준으로 작성했는가?
+
+**현재 구현의 실행 결과**
+
+```text
+None
+['00000001']
+[]
+```
+
+반환값 None, 원소 하나인 목록, 빈 목록이 CLI에서는 각각 No path, Path: 00000001, No ancestors로 표시됩니다.
+
+<details>
+<summary>PowerShell에서 같은 결과 확인하기 · 블록 전체를 복사해 실행</summary>
+
+```powershell
+@'
+from main import Repository
+r = Repository()
+r.init('Alice Kim')
+r.branch('island')
+r.commit('Initial commit')
+r.branch('feature')
+r.switch('feature')
+r.init('Bora Park')
+r.commit('Add login feature')
+r.switch('main')
+r.init('Ada Lee')
+r.commit('Add payment feature')
+r.merge('feature')
+g = r.graph
+a, b, c, d = g.commits
+r.switch('island')
+e = r.commit('Independent root').hash
+print(g.shortest_path(a, e))
+print(g.shortest_path(a, a))
+print(g.ancestors(a))
+'@ | python -B -
+```
+
+</details>
 
 [구현 코드 L94–114](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L94-L114) · [테스트 L45–72](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L45-L72)
 
@@ -501,6 +1097,45 @@ def shortest_path(self, start: str, target: str) -> list[str] | None:
 
 ### 3-1. 커밋 그래프는 왜 DAG여야 하며 순환이 생기면 어떻게 되는가?
 
+**현재 구현의 실행 결과**
+
+```text
+CommandError Unknown commit: X
+False
+```
+
+자기 자신을 부모로 둔 X를 시도합니다. 부모 조회 시점에 X가 아직 등록되지 않아 예외가 나고, False로 삽입 전 상태가 유지됨을 확인합니다.
+
+<details>
+<summary>PowerShell에서 같은 결과 확인하기 · 블록 전체를 복사해 실행</summary>
+
+```powershell
+@'
+from main import Repository
+r = Repository()
+r.init('Alice Kim')
+r.commit('Initial commit')
+r.branch('feature')
+r.switch('feature')
+r.init('Bora Park')
+r.commit('Add login feature')
+r.switch('main')
+r.init('Ada Lee')
+r.commit('Add payment feature')
+r.merge('feature')
+g = r.graph
+a, b, c, d = g.commits
+from dataclasses import replace
+try:
+    g.add(replace(g.get(a), hash='X', parents=('X',)))
+except ValueError as error:
+    print(type(error).__name__, error)
+print('X' in g.commits)
+'@ | python -B -
+```
+
+</details>
+
 [구현 코드 L48–59](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L48-L59) · [테스트 L152–153](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L152-L153)
 
 **답변.** 부모는 커밋을 만들 때 이미 존재하는 과거 상태입니다. 새 노드에서 부모로 갈 때마다 생성 순서가 줄고 부모 목록이 고정되므로 시작점으로 돌아올 수 없습니다. 자기 자신을 부모로 지정한 새 해시는 기존 부모 조회에 실패합니다.
@@ -530,6 +1165,49 @@ def add(self, commit: Commit) -> None:
 </details>
 
 ### 3-2. LOG의 부모 우선 순서를 어떻게 보장하는가?
+
+**현재 구현의 실행 결과**
+
+```text
+00000001 ()
+00000002 ('00000001',)
+00000003 ('00000001',)
+00000005 ('00000002',)
+00000004 ('00000003', '00000002')
+00000006 ('00000004', '00000005')
+```
+
+각 줄 왼쪽은 출력된 해시, 오른쪽은 모든 부모입니다. 4의 부모 3·2와 6의 부모 4·5가 각각 자식보다 앞선 줄에 있는지 확인합니다.
+
+<details>
+<summary>PowerShell에서 같은 결과 확인하기 · 블록 전체를 복사해 실행</summary>
+
+```powershell
+@'
+from main import Repository
+r = Repository()
+r.init('Alice Kim')
+r.commit('Initial commit')
+r.branch('feature')
+r.switch('feature')
+r.init('Bora Park')
+r.commit('Add login feature')
+r.switch('main')
+r.init('Ada Lee')
+r.commit('Add payment feature')
+r.merge('feature')
+g = r.graph
+a, b, c, d = g.commits
+r.switch('feature')
+r.commit('Update login')
+r.switch('main')
+r.merge('feature')
+for x in g.topological_order():
+    print(x.hash, x.parents)
+'@ | python -B -
+```
+
+</details>
 
 [구현 코드 L61–74](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L61-L74) · [테스트 L155–175](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L155-L175)
 
@@ -563,6 +1241,43 @@ def topological_order(self) -> Iterator[Commit]:
 
 ### 3-3. PATH에서 BFS를 쓰고 연결을 무방향으로 보는 이유는?
 
+**현재 구현의 실행 결과**
+
+```text
+['00000003', '00000002']
+['00000001', '00000002', '00000004']
+['00000002', '00000001', '00000003']
+```
+
+4의 이웃 목록에는 3이 먼저 나오지만 1→4 경로는 2를 거칩니다. 발견 순서와 사전순 동률 처리가 독립적이라는 증거입니다.
+
+<details>
+<summary>PowerShell에서 같은 결과 확인하기 · 블록 전체를 복사해 실행</summary>
+
+```powershell
+@'
+from main import Repository
+r = Repository()
+r.init('Alice Kim')
+r.commit('Initial commit')
+r.branch('feature')
+r.switch('feature')
+r.init('Bora Park')
+r.commit('Add login feature')
+r.switch('main')
+r.init('Ada Lee')
+r.commit('Add payment feature')
+r.merge('feature')
+g = r.graph
+a, b, c, d = g.commits
+print(list(g._neighbors(d)))
+print(g.shortest_path(a, d))
+print(g.shortest_path(b, c))
+'@ | python -B -
+```
+
+</details>
+
 [구현 코드 L94–124](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L94-L124) · [테스트 L155–184](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L155-L184)
 
 **답변.** 명세의 거리는 부모 연결을 몇 번 거치는지이며 모든 간선 비용이 1입니다. 부모와 자식을 모두 이웃으로 보면 형제 커밋도 공통 부모를 거쳐 이동할 수 있습니다. BFS는 거리별로 정점을 방문하므로 최초 방문 거리가 최단 거리입니다.
@@ -591,6 +1306,45 @@ return path
 </details>
 
 ### 3-4. 직접 구현한 정렬의 평균·최악 복잡도와 안정성은?
+
+**현재 구현의 실행 결과**
+
+```text
+merge_sort [('A', 2), ('A', 3), ('B', 1)]
+insertion_sort [('A', 2), ('A', 3), ('B', 1)]
+original [('B', 1), ('A', 2), ('A', 3)]
+```
+
+두 결과에서 A의 번호가 모두 2, 3입니다. 마지막 줄은 두 정렬이 입력 목록을 보존했음을 보여 줍니다.
+
+<details>
+<summary>PowerShell에서 같은 결과 확인하기 · 블록 전체를 복사해 실행</summary>
+
+```powershell
+@'
+from main import Repository
+r = Repository()
+r.init('Alice Kim')
+r.commit('Initial commit')
+r.branch('feature')
+r.switch('feature')
+r.init('Bora Park')
+r.commit('Add login feature')
+r.switch('main')
+r.init('Ada Lee')
+r.commit('Add payment feature')
+r.merge('feature')
+g = r.graph
+a, b, c, d = g.commits
+from main import merge_sort, insertion_sort
+items = [('B', 1), ('A', 2), ('A', 3)]
+for sort in (merge_sort, insertion_sort):
+    print(sort.__name__, sort(items, key=lambda x: x[0]))
+print('original', items)
+'@ | python -B -
+```
+
+</details>
 
 [구현 코드 L168–203](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L168-L203) · [테스트 L195–203](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L195-L203)
 
@@ -630,6 +1384,44 @@ def merge_sort(items: Iterable[T], *, key: Callable[[T], Any]) -> list[T]:
 </details>
 
 ### 3-5. 역색인은 순회 검색보다 왜 빠른가?
+
+**현재 구현의 실행 결과**
+
+```text
+add ['00000002', '00000003']
+login ['00000002']
+feature ['00000002', '00000003']
+['00000002']
+```
+
+feature는 두 건이고 login은 한 건이므로 마지막 구문 검색에서 원문을 확인할 후보는 2 한 건입니다. 병합 메시지의 'feature'에는 작은따옴표가 남아 별도 토큰입니다.
+
+<details>
+<summary>PowerShell에서 같은 결과 확인하기 · 블록 전체를 복사해 실행</summary>
+
+```powershell
+@'
+from main import Repository
+r = Repository()
+r.init('Alice Kim')
+r.commit('Initial commit')
+r.branch('feature')
+r.switch('feature')
+r.init('Bora Park')
+r.commit('Add login feature')
+r.switch('main')
+r.init('Ada Lee')
+r.commit('Add payment feature')
+r.merge('feature')
+g = r.graph
+a, b, c, d = g.commits
+for word in ('add', 'login', 'feature'):
+    print(word, list(r.index.keywords[word]))
+print(list(r.index.by_keyword('login feature', g)))
+'@ | python -B -
+```
+
+</details>
 
 [구현 코드 L127–165](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L127-L165) · [테스트 L125–138](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L125-L138)
 
@@ -672,6 +1464,33 @@ for commit_hash in smallest:
 
 ### 4-1. 커밋 수가 10배 늘면 어디가 병목이고 어떻게 개선하는가?
 
+**현재 구현의 실행 결과**
+
+```text
+100 100 99 100
+1000 1000 999 1000
+```
+
+실측한 네 열은 입력 개수, 정점 수, 간선 수, 경로에 포함된 정점 수입니다. 선형 이력에서 100→1,000개로 늘리면 간선은 99→999개가 됩니다. **예상** — 같은 형태에서 전체 순회량은 약 10배로 증가합니다. 이 예제는 개수를 측정합니다.
+
+<details>
+<summary>PowerShell에서 같은 결과 확인하기 · 블록 전체를 복사해 실행</summary>
+
+```powershell
+@'
+from main import Repository
+for size in (100, 1000):
+    repo = Repository()
+    repo.init('A')
+    for i in range(size):
+        repo.commit('item')
+    graph = repo.graph
+    print(size, len(graph.commits), sum(map(len, graph.children.values())), len(graph.shortest_path('00000001', repo.head)))
+'@ | python -B -
+```
+
+</details>
+
 [현재 구현 L101–124](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L101-L124) · [테스트 L185–194](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L185-L194)
 
 **답변.** 부모 수와 평균 메시지 길이가 비슷하면 그래프와 역색인의 항목 수도 대략 10배가 됩니다. 전체 LOG는 출력만으로도 전체 커밋 수에 비례합니다. 한 성분 전체를 훑는 PATH에서는 거리 표와 큐가 커집니다. 날짜·작성자 로그를 반복하면 매번 전체 병합 정렬을 수행합니다. 어느 비용이 지배적인지는 조회 종류, 연결 성분 크기와 결과 건수에 달려 있습니다.
@@ -699,6 +1518,43 @@ if start not in distance:
 </details>
 
 ### 4-2. PATH를 부모 방향으로만 허용하면 결과와 구현은 어떻게 달라지는가?
+
+**현재 구현의 실행 결과**
+
+```text
+00000001 00000004 ['00000001', '00000002', '00000004']
+00000004 00000001 ['00000004', '00000002', '00000001']
+00000002 00000003 ['00000002', '00000001', '00000003']
+00000004 00000004 ['00000004']
+```
+
+**부모 방향만 허용할 때의 예상 결과** — 위 네 행을 차례로 읽으면 1→4는 No path, 4→1은 4→2→1, 2→3은 No path, 4→4는 4 하나입니다.
+
+<details>
+<summary>PowerShell에서 같은 결과 확인하기 · 블록 전체를 복사해 실행</summary>
+
+```powershell
+@'
+from main import Repository
+r = Repository()
+r.init('Alice Kim')
+r.commit('Initial commit')
+r.branch('feature')
+r.switch('feature')
+r.init('Bora Park')
+r.commit('Add login feature')
+r.switch('main')
+r.init('Ada Lee')
+r.commit('Add payment feature')
+r.merge('feature')
+g = r.graph
+a, b, c, d = g.commits
+for start, end in ((a,d), (d,a), (b,c), (d,d)):
+    print(start, end, g.shortest_path(start, end))
+'@ | python -B -
+```
+
+</details>
 
 [현재 구현 L91–124](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L91-L124) · [테스트 L155–184](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L155-L184)
 
@@ -740,6 +1596,41 @@ def shortest_path(self, start: str, target: str) -> list[str] | None:
 
 ### 4-3. 작성자 정렬에도 부모 우선 조건을 추가하면 어떻게 해결하는가?
 
+**현재 구현의 실행 결과**
+
+```text
+None [('00000001', 'Alice Kim'), ('00000002', 'Bora Park'), ('00000003', 'Ada Lee'), ('00000004', 'Ada Lee')]
+author [('00000003', 'Ada Lee'), ('00000004', 'Ada Lee'), ('00000001', 'Alice Kim'), ('00000002', 'Bora Park')]
+```
+
+**부모 우선 조건 추가 시 예상 결과** — 기본 로그 1·2·3·4, 현재 작성자순 3·4·1·2와 달리 준비된 후보만 작성자순으로 고르면 1·3·2·4가 됩니다.
+
+<details>
+<summary>PowerShell에서 같은 결과 확인하기 · 블록 전체를 복사해 실행</summary>
+
+```powershell
+@'
+from main import Repository
+r = Repository()
+r.init('Alice Kim')
+r.commit('Initial commit')
+r.branch('feature')
+r.switch('feature')
+r.init('Bora Park')
+r.commit('Add login feature')
+r.switch('main')
+r.init('Ada Lee')
+r.commit('Add payment feature')
+r.merge('feature')
+g = r.graph
+a, b, c, d = g.commits
+for order in (None, 'author'):
+    print(order, [(x.hash, x.author) for x in r.log(order)])
+'@ | python -B -
+```
+
+</details>
+
 [현재 구현 L61–74](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L61-L74) · [관련 구현 L267–272](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L267-L272)
 
 **답변.** 위상 정렬의 준비 큐에서 다음 정점을 고르는 규칙을 바꿉니다. 남은 부모 수가 0인 커밋만 후보에 넣고 그중 작성자명이 가장 앞선 커밋을 꺼냅니다. 작성자가 같을 때 생성 순서를 보존하려면 비교 키를 (작성자명, 생성 순번)으로 둡니다. 수행 효율을 위해 이 키를 비교하는 최소 힙을 직접 구현할 수 있습니다.
@@ -763,6 +1654,30 @@ def log(self, order: str | None = None) -> Iterable[Commit]:
 </details>
 
 ### 4-4. 카운터와 난수 ID를 교체하면 테스트·재현성·디버깅은 어떻게 변하는가?
+
+**현재 구현의 실행 결과**
+
+```text
+A 00000001 00000002
+B 00000001 00000002
+```
+
+두 저장소 모두 1, 2가 나옵니다. **난수 방식의 예상 결과** — 실행마다 ID와 사전순 경로 선택이 달라질 수 있습니다. 같은 세션의 두 ID가 다르고 두 번째의 부모가 첫 번째 ID인지 검증하는 방식으로 바꿉니다.
+
+<details>
+<summary>PowerShell에서 같은 결과 확인하기 · 블록 전체를 복사해 실행</summary>
+
+```powershell
+@'
+from main import Repository
+for user in ('A', 'B'):
+    repo = Repository()
+    repo.init(user)
+    print(user, repo.commit('same').hash, repo.commit('same').hash)
+'@ | python -B -
+```
+
+</details>
 
 [현재 구현 L242–251](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L242-L251) · [관련 구현 L48–59](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L48-L59)
 
@@ -809,6 +1724,27 @@ def _record(self, message: str, parents: tuple[str, ...]) -> Commit:
 python .\demo.py diff
 ```
 
+**실행 결과**
+
+```text
+=== diff  보너스 · 두 파일의 줄 비교 ===
+[before file.txt]
+keep
+old
+
+[after file.txt]
+keep
+new
+
+mini-git> diff "before file.txt" "after file.txt"
+  keep
+- old
++ new
+mini-git> quit
+```
+
+대괄호 아래 두 묶음은 입력 파일입니다. diff 명령 아래에서 공백 두 칸으로 시작하는 keep는 공통, - old는 첫 파일에서 삭제, + new는 둘째 파일에 추가된 줄입니다.
+
 임시 폴더에 파일 두 개를 만들고 원문과 실제 비교 결과를 표시합니다. 시연이 끝나면 임시 폴더를 정리합니다.
 
 표의 각 칸에는 두 위치에서 시작하는 공통 부분 수열의 최대 길이를 저장합니다. 줄이 다르면 한쪽을 건너뛴 두 칸을 비교하고 동률이면 삭제를 먼저 출력합니다. 공통 길이가 L이면 삭제 m−L개와 추가 n−L개가 필요합니다. 테스트는 결과에서 추가 줄을 빼면 첫 입력이, 삭제 줄을 빼면 둘째 입력이 복원되는지도 확인합니다.
@@ -819,6 +1755,70 @@ python .\demo.py diff
 python .\demo.py merge
 ```
 
+**실행 결과 발췌**
+
+```text
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+mini-git> ancestors 00000004
+Ancestors: 00000003, 00000001, 00000002
+mini-git> switch feature
+Switched to branch: feature
+mini-git> commit "Continue feature"
+[feature 00000005] Continue feature
+mini-git> ancestors 00000005
+Ancestors: 00000002, 00000001
+mini-git> quit
+```
+
+4를 만든 뒤 feature로 돌아가 5를 새로 만들었습니다. 5의 조상이 2, 1뿐이므로 병합 당시 feature의 끝은 2였음을 확인할 수 있습니다. 이 시연의 5는 1-4에서 만든 독립 루트와 다른 세션의 커밋입니다.
+
+<details>
+<summary>저장소 준비부터 종료까지 전체 출력 보기</summary>
+
+```text
+=== merge  보너스 · 두 부모와 브랜치 포인터 ===
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+mini-git> branch island
+Created branch: island
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+mini-git> branch feature
+Created branch: feature
+mini-git> switch feature
+Switched to branch: feature
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+mini-git> switch main
+Switched to branch: main
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+mini-git> ancestors 00000004
+Ancestors: 00000003, 00000001, 00000002
+mini-git> switch feature
+Switched to branch: feature
+mini-git> commit "Continue feature"
+[feature 00000005] Continue feature
+mini-git> ancestors 00000005
+Ancestors: 00000002, 00000001
+mini-git> quit
+```
+
+</details>
+
 병합 후 feature에서 새 커밋 5를 만듭니다. 조상은 2와 1입니다. 이 시연에서는 5가 feature의 후속 커밋입니다.
 
 부모 순서는 현재 끝, 대상 끝입니다. 두 끝이 같거나 하나라도 비어 있으면 기록 전에 오류를 반환합니다. 서로 다른 두 끝이면 한쪽이 다른 쪽의 조상이어도 병합 커밋을 만듭니다. 테스트는 부모 튜플과 양쪽 브랜치 포인터를 직접 확인합니다.
@@ -828,6 +1828,21 @@ python .\demo.py merge
 ```powershell
 python .\demo.py benchmark
 ```
+
+**실행 결과**
+
+```text
+=== benchmark  보너스 · 정렬 시간 비교 ===
+mini-git> benchmark 250 1000 2500
+Median of 5 runs per sort (ms)
+     Size     Merge sort   Insertion sort
+      250          0.347            1.333
+     1000          1.479           22.938
+     2500          4.298          136.884
+mini-git> quit
+```
+
+각 열은 5회 측정의 중앙값(ms)입니다. 이 실행에서 입력이 250개에서 2,500개로 10배 늘 때 병합 정렬은 약 12.4배, 삽입 정렬은 약 102.7배 걸렸습니다. 재실행할 때는 수치 자체보다 같은 입력에서 두 열의 증가 폭을 비교하세요.
 
 시간은 실행할 때마다 달라집니다. 크기별로 두 정렬의 중앙값을 비교하세요.
 
