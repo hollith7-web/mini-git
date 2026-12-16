@@ -16,6 +16,28 @@ python main.py
 
 파일을 이미 받았다면 `main.py`가 있는 폴더에서 `python main.py`를 실행합니다. `mini-git>` 뒤에 한 줄씩 명령을 입력합니다. `QUIT`, `EXIT`, EOF, Ctrl+C로 종료할 수 있습니다. 다시 실행하면 빈 세션에서 시작합니다.
 
+### PowerShell 동료평가 시연
+
+`main.py`가 있는 폴더에서 **PowerShell 프롬프트**에 아래 명령을 입력합니다. 이미 `mini-git>`가 보이면 먼저 `quit`으로 나옵니다. [시연 파일](demo.py)은 문항마다 새 `main.py` 프로세스를 실행하고, 입력한 명령과 그 실행에서 나온 출력을 함께 표시합니다.
+
+```powershell
+python -X utf8 .\demo.py --step
+```
+
+Enter를 누르면 다음 문항으로 넘어가고, `q`를 입력하면 중간에 종료합니다. `--step`을 생략하면 9개 시연이 연속 실행됩니다. 특정 문항만 보려면 아래 명령 중 하나를 실행합니다.
+
+| PowerShell 명령 | 화면에서 확인할 내용 |
+| --- | --- |
+| `python -X utf8 .\demo.py 1-1` | 초기화 전 오류, main과 사용자, 빈 로그, 첫 커밋 |
+| `python -X utf8 .\demo.py 1-2` | feature와 main의 두 커밋이 공유하는 부모 1 |
+| `python -X utf8 .\demo.py 1-3` | 연속 병합 후 5가 4보다 먼저 나오는 로그 |
+| `python -X utf8 .\demo.py 1-4` | 최단 경로 동률, 역방향, 단절, 동일 해시, 없는 해시 |
+| `python -X utf8 .\demo.py 1-5` | 병합 조상 3, 1, 2와 루트의 빈 결과 |
+| `python -X utf8 .\demo.py 1-6` | 키워드와 작성자 검색, 날짜와 작성자 정렬 |
+| `python -X utf8 .\demo.py diff` | 임시 파일 두 개의 원문과 공통·삭제·추가 줄 |
+| `python -X utf8 .\demo.py merge` | 병합 후 feature에서 이어 쓴 커밋의 조상 |
+| `python -X utf8 .\demo.py benchmark` | 입력 세 크기에서 두 정렬을 각각 5회 실행한 중앙값 |
+
 ### 명령과 입력 문법
 
 | 명령 | 결과 |
@@ -477,6 +499,7 @@ git log --reverse --date=short --format="%h %ad %s"
 | 파일 | 역할 |
 | --- | --- |
 | [main.py](main.py) | 실행 엔트리 포인트, 저장소 상태, 그래프 탐색, 역색인, 정렬, Diff |
+| [demo.py](demo.py) | PowerShell에서 문항별 실제 실행을 재현하는 시연 도구 |
 | [README.md](README.md) | 실행과 제출 평가 기준, 재현 기록, 구현 분석, 결과와 이력 |
 | [docs/peer-review.md](docs/peer-review.md) | 동료평가 발표 준비용 상세 개념과 예상 질문·답변 14개 |
 | [tests/test_mini_git.py](tests/test_mini_git.py) | CLI, 그래프, 역색인, 정렬, Diff, 구현 제약을 검증하는 테스트 13개 |

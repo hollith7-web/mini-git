@@ -1,5 +1,17 @@
 # Mini Git 동료평가 문항별 상세 답변
 
+## PowerShell에서 시연하기
+
+저장소를 받은 뒤 `main.py`와 [demo.py](../demo.py)가 함께 있는 폴더에서 PowerShell을 엽니다. 아래 명령 하나로 기능 6개와 보너스 3개를 순서대로 실행합니다. `mini-git>` 안에서 작업 중이면 `quit`으로 PowerShell에 돌아오세요.
+
+```powershell
+python -X utf8 .\demo.py --step
+```
+
+**Enter**를 누르면 다음 문항으로 이동합니다. **q**를 입력하고 Enter를 누르면 종료합니다. 문항별 명령은 각각 새 세션을 만들고 필요한 이력을 자동으로 준비합니다. 화면의 `mini-git>` 뒤에는 시연 도구가 보낸 명령이, 다음 줄에는 `main.py`의 실제 출력이 표시됩니다.
+
+구현 설명 중에는 저장소와 색인에 `1-2`와 `1-6`, 위상 정렬에 `1-3`, BFS에 `1-4`, 조상 탐색에 `1-5`를 다시 실행하면 됩니다. 항목 4는 현재 실행 결과를 기준으로 제안한 변경의 예상 결과를 설명합니다.
+
 평가표의 10~11쪽 순서에 맞춰 질문의 요지를 옮겼습니다. 항목 1~4는 각각 6·5·5·4문항이고, 항목 5는 보너스 크레딧입니다. 답변의 숫자 1~5는 CLI 해시에서 앞의 0을 뺀 값입니다. 명령에는 전체 해시를 입력합니다. 실습은 [README의 복사용 명령과 전체 출력](../README.md#재현-예제)을 사용합니다.
 
 **공통 사례.** Alice가 루트 1을 만들고, Bora가 feature에서 2를, Ada가 main에서 3을 만듭니다. 2와 3의 부모는 1입니다. main에서 feature를 병합해 만든 4의 부모는 순서대로 3과 2입니다. 첫 커밋 전에 분기한 island에서는 독립 루트 5가 생깁니다. 검색과 정렬 시연은 4를 만든 직후에 합니다.
@@ -37,6 +49,12 @@ merge feature
 
 ### 1-1. INIT 후 main, HEAD, 작성자가 올바르게 설정되는가?
 
+```powershell
+python -X utf8 .\demo.py 1-1
+```
+
+초기화 전 오류 → main과 Alice Kim 설정 → 빈 로그 → 첫 커밋 순서로 확인합니다.
+
 [구현 코드 L216–226](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L216-L226) · [테스트 L74–92](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L74-L92)
 
 **답변.** 새 세션에서 `init "Alice Kim"`을 실행하면 `Current branch: main`, `Current user: Alice Kim`이 표시됩니다. 내부 상태는 `current_branch == "main"`, `branches["main"] is None`입니다. 브랜치는 이미 선택돼 있고 첫 커밋을 기다리는 상태입니다. 이때 `log`는 `No commits`입니다.
@@ -66,6 +84,12 @@ def head(self) -> str | None:
 
 ### 1-2. BRANCH, SWITCH 후 COMMIT은 선택한 브랜치에 반영되는가?
 
+```powershell
+python -X utf8 .\demo.py 1-2
+```
+
+두 커밋의 조상이 모두 1이고 경로가 2 → 1 → 3인지 확인합니다.
+
 [구현 코드 L233–255](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L233-L255) · [테스트 L93–112](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L93-L112)
 
 **답변.** 1에서 `branch feature`를 실행하면 main과 feature가 모두 1을 가리킵니다. HEAD는 main입니다. `switch feature` 후 커밋하면 출력은 `[feature 00000002] Add login feature`이고 feature만 2로 이동합니다. main으로 돌아와 만든 3의 부모가 여전히 1이라는 점이 두 포인터의 독립성을 보여줍니다.
@@ -91,6 +115,12 @@ def switch(self, name: str) -> None:
 </details>
 
 ### 1-3. LOG에서 부모가 항상 자식보다 먼저 나오는가?
+
+```powershell
+python -X utf8 .\demo.py 1-3
+```
+
+두 번 병합한 예제에서 로그 순서가 1, 2, 3, 5, 4, 6인지 확인합니다. 아래 기본 예제는 첫 병합까지의 순서입니다.
 
 [구현 코드 L61–74](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L61-L74) · [테스트 L139–151](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L139-L151)
 
@@ -124,6 +154,12 @@ def topological_order(self) -> Iterator[Commit]:
 
 ### 1-4. PATH가 최소 간선 경로와 No path를 출력하는가?
 
+```powershell
+python -X utf8 .\demo.py 1-4
+```
+
+1 → 2 → 4와 4 → 2 → 1을 확인하고, 마지막 세 조회에서 단절·동일 해시·없는 해시를 구분합니다.
+
 [구현 코드 L91–124](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L91-L124) · [테스트 L155–184](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L155-L184)
 
 **답변.** `path 00000001 00000004`에는 1→2→4, 1→3→4라는 2간선 경로가 있습니다. 1과 4 사이에 직접 연결이 없으므로 2가 최소입니다. 두 문자열이 처음 달라지는 자리에서 2가 앞서므로 결과는 `00000001 -> 00000002 -> 00000004`입니다.
@@ -151,6 +187,12 @@ if start not in distance:
 </details>
 
 ### 1-5. ANCESTORS는 모든 조상을 빠짐없이 출력하는가?
+
+```powershell
+python -X utf8 .\demo.py 1-5
+```
+
+공통 루트가 한 번만 표시되는지, 루트 조회에 No ancestors가 나오는지 확인합니다.
 
 [구현 코드 L76–89](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L76-L89) · [테스트 L185–194](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L185-L194)
 
@@ -183,6 +225,12 @@ def ancestors(self, commit_hash: str) -> list[str]:
 </details>
 
 ### 1-6. 키워드·작성자 검색과 날짜·작성자 정렬이 동작하는가?
+
+```powershell
+python -X utf8 .\demo.py 1-6
+```
+
+검색 결과와 두 로그를 비교합니다. 작성자 정렬에서 Ada Lee의 3과 4가 이 순서를 유지합니다.
 
 [구현 코드 L415–426](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L415-L427) · [테스트 L38–72](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L38-L72)
 
@@ -672,12 +720,30 @@ def _record(self, message: str, parents: tuple[str, ...]) -> Commit:
 
 **Diff** · [구현 코드 L275–309](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L275-L309) · [테스트 L204–240](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L204-L240)
 
+```powershell
+python -X utf8 .\demo.py diff
+```
+
+임시 폴더에 파일 두 개를 만들고 원문과 실제 비교 결과를 표시합니다. 시연이 끝나면 임시 폴더를 정리합니다.
+
 표의 각 칸에는 두 위치에서 시작하는 공통 부분 수열의 최대 길이를 저장합니다. 줄이 다르면 한쪽을 건너뛴 두 칸을 비교하고 동률이면 삭제를 먼저 출력합니다. 공통 길이가 L이면 삭제 m−L개와 추가 n−L개가 필요합니다. 테스트는 결과에서 추가 줄을 빼면 첫 입력이, 삭제 줄을 빼면 둘째 입력이 복원되는지도 확인합니다.
 
 **Merge** · [구현 코드 L257–265](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L257-L265) · [테스트 L93–112](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L93-L112)
 
+```powershell
+python -X utf8 .\demo.py merge
+```
+
+병합 후 feature에서 새 커밋 5를 만듭니다. 조상은 2와 1입니다. 이 시연에서는 5가 feature의 후속 커밋입니다.
+
 부모 순서는 현재 끝, 대상 끝입니다. 두 끝이 같거나 하나라도 비어 있으면 기록 전에 오류를 반환합니다. 서로 다른 두 끝이면 한쪽이 다른 쪽의 조상이어도 병합 커밋을 만듭니다. 테스트는 부모 튜플과 양쪽 브랜치 포인터를 직접 확인합니다.
 
 **Benchmark** · [구현 코드 L311–333](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L311-L333) · [테스트 L223–240](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L223-L240)
+
+```powershell
+python -X utf8 .\demo.py benchmark
+```
+
+시간은 실행할 때마다 달라집니다. 크기별로 두 정렬의 중앙값을 비교하세요.
 
 입력 생성과 결과 비교는 측정 구간 밖에서 수행합니다. 두 정렬 함수의 원본 복사 시간은 포함됩니다. 측정값 다섯 개를 직접 구현한 삽입 정렬로 정렬해 가운데 값을 사용합니다. 실행 시간이 매번 달라지므로 테스트에서는 특정 밀리초 값 대신 요청한 크기와 결과 형식을 검사합니다.
