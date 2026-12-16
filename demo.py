@@ -82,6 +82,9 @@ def run_case(case: str, directory: Path) -> None:
 
 
 def main() -> None:
+    # Windows may default to a legacy code page when PowerShell captures output.
+    if not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Mini Git 동료평가 시연")
     parser.add_argument("case", nargs="?", default="all", choices=["all", *CASES])
     parser.add_argument("--step", action="store_true", help="각 시연 후 Enter로 진행")

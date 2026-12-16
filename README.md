@@ -21,22 +21,22 @@ python main.py
 `main.py`가 있는 폴더에서 **PowerShell 프롬프트**에 아래 명령을 입력합니다. 이미 `mini-git>`가 보이면 먼저 `quit`으로 나옵니다. [시연 파일](demo.py)은 문항마다 새 `main.py` 프로세스를 실행하고, 입력한 명령과 그 실행에서 나온 출력을 함께 표시합니다.
 
 ```powershell
-python -X utf8 .\demo.py --step
+python .\demo.py --step
 ```
 
 Enter를 누르면 다음 문항으로 넘어가고, `q`를 입력하면 중간에 종료합니다. `--step`을 생략하면 9개 시연이 연속 실행됩니다. 특정 문항만 보려면 아래 명령 중 하나를 실행합니다.
 
 | PowerShell 명령 | 화면에서 확인할 내용 |
 | --- | --- |
-| `python -X utf8 .\demo.py 1-1` | 초기화 전 오류, main과 사용자, 빈 로그, 첫 커밋 |
-| `python -X utf8 .\demo.py 1-2` | feature와 main의 두 커밋이 공유하는 부모 1 |
-| `python -X utf8 .\demo.py 1-3` | 연속 병합 후 5가 4보다 먼저 나오는 로그 |
-| `python -X utf8 .\demo.py 1-4` | 최단 경로 동률, 역방향, 단절, 동일 해시, 없는 해시 |
-| `python -X utf8 .\demo.py 1-5` | 병합 조상 3, 1, 2와 루트의 빈 결과 |
-| `python -X utf8 .\demo.py 1-6` | 키워드와 작성자 검색, 날짜와 작성자 정렬 |
-| `python -X utf8 .\demo.py diff` | 임시 파일 두 개의 원문과 공통·삭제·추가 줄 |
-| `python -X utf8 .\demo.py merge` | 병합 후 feature에서 이어 쓴 커밋의 조상 |
-| `python -X utf8 .\demo.py benchmark` | 입력 세 크기에서 두 정렬을 각각 5회 실행한 중앙값 |
+| `python .\demo.py 1-1` | 초기화 전 오류, main과 사용자, 빈 로그, 첫 커밋 |
+| `python .\demo.py 1-2` | feature와 main의 두 커밋이 공유하는 부모 1 |
+| `python .\demo.py 1-3` | 연속 병합 후 5가 4보다 먼저 나오는 로그 |
+| `python .\demo.py 1-4` | 최단 경로 동률, 역방향, 단절, 동일 해시, 없는 해시 |
+| `python .\demo.py 1-5` | 병합 조상 3, 1, 2와 루트의 빈 결과 |
+| `python .\demo.py 1-6` | 키워드와 작성자 검색, 날짜와 작성자 정렬 |
+| `python .\demo.py diff` | 임시 파일 두 개의 원문과 공통·삭제·추가 줄 |
+| `python .\demo.py merge` | 병합 후 feature에서 이어 쓴 커밋의 조상 |
+| `python .\demo.py benchmark` | 입력 세 크기에서 두 정렬을 각각 5회 실행한 중앙값 |
 
 ### 명령과 입력 문법
 

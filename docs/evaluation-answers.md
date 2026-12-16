@@ -5,7 +5,7 @@
 저장소를 받은 뒤 `main.py`와 [demo.py](../demo.py)가 함께 있는 폴더에서 PowerShell을 엽니다. 아래 명령 하나로 기능 6개와 보너스 3개를 순서대로 실행합니다. `mini-git>` 안에서 작업 중이면 `quit`으로 PowerShell에 돌아오세요.
 
 ```powershell
-python -X utf8 .\demo.py --step
+python .\demo.py --step
 ```
 
 **Enter**를 누르면 다음 문항으로 이동합니다. **q**를 입력하고 Enter를 누르면 종료합니다. 문항별 명령은 각각 새 세션을 만들고 필요한 이력을 자동으로 준비합니다. 화면의 `mini-git>` 뒤에는 시연 도구가 보낸 명령이, 다음 줄에는 `main.py`의 실제 출력이 표시됩니다.
@@ -50,7 +50,7 @@ merge feature
 ### 1-1. INIT 후 main, HEAD, 작성자가 올바르게 설정되는가?
 
 ```powershell
-python -X utf8 .\demo.py 1-1
+python .\demo.py 1-1
 ```
 
 초기화 전 오류 → main과 Alice Kim 설정 → 빈 로그 → 첫 커밋 순서로 확인합니다.
@@ -85,7 +85,7 @@ def head(self) -> str | None:
 ### 1-2. BRANCH, SWITCH 후 COMMIT은 선택한 브랜치에 반영되는가?
 
 ```powershell
-python -X utf8 .\demo.py 1-2
+python .\demo.py 1-2
 ```
 
 두 커밋의 조상이 모두 1이고 경로가 2 → 1 → 3인지 확인합니다.
@@ -117,7 +117,7 @@ def switch(self, name: str) -> None:
 ### 1-3. LOG에서 부모가 항상 자식보다 먼저 나오는가?
 
 ```powershell
-python -X utf8 .\demo.py 1-3
+python .\demo.py 1-3
 ```
 
 두 번 병합한 예제에서 로그 순서가 1, 2, 3, 5, 4, 6인지 확인합니다. 아래 기본 예제는 첫 병합까지의 순서입니다.
@@ -155,7 +155,7 @@ def topological_order(self) -> Iterator[Commit]:
 ### 1-4. PATH가 최소 간선 경로와 No path를 출력하는가?
 
 ```powershell
-python -X utf8 .\demo.py 1-4
+python .\demo.py 1-4
 ```
 
 1 → 2 → 4와 4 → 2 → 1을 확인하고, 마지막 세 조회에서 단절·동일 해시·없는 해시를 구분합니다.
@@ -189,7 +189,7 @@ if start not in distance:
 ### 1-5. ANCESTORS는 모든 조상을 빠짐없이 출력하는가?
 
 ```powershell
-python -X utf8 .\demo.py 1-5
+python .\demo.py 1-5
 ```
 
 공통 루트가 한 번만 표시되는지, 루트 조회에 No ancestors가 나오는지 확인합니다.
@@ -227,7 +227,7 @@ def ancestors(self, commit_hash: str) -> list[str]:
 ### 1-6. 키워드·작성자 검색과 날짜·작성자 정렬이 동작하는가?
 
 ```powershell
-python -X utf8 .\demo.py 1-6
+python .\demo.py 1-6
 ```
 
 검색 결과와 두 로그를 비교합니다. 작성자 정렬에서 Ada Lee의 3과 4가 이 순서를 유지합니다.
@@ -721,7 +721,7 @@ def _record(self, message: str, parents: tuple[str, ...]) -> Commit:
 **Diff** · [구현 코드 L275–309](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L275-L309) · [테스트 L204–240](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L204-L240)
 
 ```powershell
-python -X utf8 .\demo.py diff
+python .\demo.py diff
 ```
 
 임시 폴더에 파일 두 개를 만들고 원문과 실제 비교 결과를 표시합니다. 시연이 끝나면 임시 폴더를 정리합니다.
@@ -731,7 +731,7 @@ python -X utf8 .\demo.py diff
 **Merge** · [구현 코드 L257–265](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L257-L265) · [테스트 L93–112](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L93-L112)
 
 ```powershell
-python -X utf8 .\demo.py merge
+python .\demo.py merge
 ```
 
 병합 후 feature에서 새 커밋 5를 만듭니다. 조상은 2와 1입니다. 이 시연에서는 5가 feature의 후속 커밋입니다.
@@ -741,7 +741,7 @@ python -X utf8 .\demo.py merge
 **Benchmark** · [구현 코드 L311–333](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L311-L333) · [테스트 L223–240](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L223-L240)
 
 ```powershell
-python -X utf8 .\demo.py benchmark
+python .\demo.py benchmark
 ```
 
 시간은 실행할 때마다 달라집니다. 크기별로 두 정렬의 중앙값을 비교하세요.
