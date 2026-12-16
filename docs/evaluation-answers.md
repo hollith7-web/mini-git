@@ -1,42 +1,190 @@
 # Mini Git 동료평가 문항별 상세 답변
 
-평가표의 10~11쪽 순서에 맞춰 질문의 요지를 옮겼습니다. 항목 1~4는 각각 6·5·5·4문항이고, 항목 5는 보너스 크레딧입니다. 답변의 숫자 1~5는 CLI 해시의 끝자리입니다. 명령에는 전체 해시를 입력합니다. 실습은 [README의 복사용 명령과 전체 출력](../README.md#재현-예제)을 사용합니다.
+평가표의 10~11쪽 순서에 맞춰 질문의 요지를 옮겼습니다. 항목 1~4는 각각 6·5·5·4문항이고, 항목 5는 보너스 크레딧입니다. 답변의 숫자 1~5는 CLI 해시에서 앞의 0을 뺀 값입니다. 명령에는 전체 해시를 입력합니다. 실습은 [README의 복사용 명령과 전체 출력](../README.md#재현-예제)을 사용합니다.
 
 **공통 사례.** Alice가 루트 1을 만들고, Bora가 feature에서 2를, Ada가 main에서 3을 만듭니다. 2와 3의 부모는 1입니다. main에서 feature를 병합해 만든 4의 부모는 순서대로 3과 2입니다. 첫 커밋 전에 분기한 island에서는 독립 루트 5가 생깁니다. 검색과 정렬 시연은 4를 만든 직후에 합니다.
+
+각 질문 아래의 **구현 코드**와 **테스트** 링크를 누르면 GitHub에서 해당 줄이 강조됩니다. 링크는 검토한 소스 버전으로 고정했습니다. 접힌 코드 블록을 열면 이 페이지에서도 핵심 구문을 볼 수 있습니다.
+
+[기능 시연](#part1) · [구조와 책임](#part2) · [알고리즘](#part3) · [설계 변경](#part4) · [보너스](#part5)
+
+```text
+main ────→ 4 ──→ 3 ──→ 1
+           └───→ 2 ──→ 1  (같은 루트)
+feature ───────→ 2
+island ────────→ 5         (독립 루트)
+```
+
+아래 명령을 새 세션에서 한 줄씩 실행하면 1~4가 만들어집니다. 1-6의 검색·정렬을 마친 뒤 `switch island`와 `commit "Independent root"`를 실행하면 5가 생깁니다.
+
+```text
+init "Alice Kim"
+branch island
+commit "Initial commit"
+branch feature
+switch feature
+init "Bora Park"
+commit "Add login feature"
+switch main
+init "Ada Lee"
+commit "Add payment feature"
+merge feature
+```
+
+<a id="part1"></a>
 
 ## 항목 1. CLI 기능 시연
 
 ### 1-1. INIT 후 main, HEAD, 작성자가 올바르게 설정되는가?
 
+[구현 코드 L216–226](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L216-L226) · [테스트 L74–92](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L74-L92)
+
 **답변.** 새 세션에서 `init "Alice Kim"`을 실행하면 `Current branch: main`, `Current user: Alice Kim`이 표시됩니다. 내부 상태는 `current_branch == "main"`, `branches["main"] is None`입니다. 브랜치는 이미 선택돼 있고 첫 커밋을 기다리는 상태입니다. 이때 `log`는 `No commits`입니다.
 
 **후속 확인.** 첫 커밋의 부모 튜플은 비어 있고 작성자는 Alice Kim입니다. 이후 `init "Ada Lee"`를 실행하면 다음 커밋부터 작성자가 바뀝니다. 기존 커밋의 작성자는 생성 당시 값으로 유지됩니다.
 
+**추가 설명.** 초기화 전후에 같은 LOG를 실행해 보세요. 처음에는 `Repository not initialized`, 초기화 직후에는 `No commits`가 나옵니다. 첫 상태는 저장소 명령을 실행할 수 없고, 둘째 상태는 유효한 저장소에 기록이 0건인 상태입니다. `init`의 반환값은 첫 호출이면 True, 재호출이면 False여서 CLI가 초기화와 작성자 변경을 구분합니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 216–226행</summary>
+
+```python
+def init(self, author: str) -> bool:
+    """Create main on first use and set the author for future commits."""
+    first_init = self.author is None
+    if first_init:
+        self.branches["main"] = None
+    self.author = author
+    return first_init
+
+@property
+def head(self) -> str | None:
+    return self.branches[self.current_branch]
+```
+
+</details>
+
 ### 1-2. BRANCH, SWITCH 후 COMMIT은 선택한 브랜치에 반영되는가?
+
+[구현 코드 L233–255](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L233-L255) · [테스트 L93–112](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L93-L112)
 
 **답변.** 1에서 `branch feature`를 실행하면 main과 feature가 모두 1을 가리킵니다. HEAD는 main입니다. `switch feature` 후 커밋하면 출력은 `[feature 00000002] Add login feature`이고 feature만 2로 이동합니다. main으로 돌아와 만든 3의 부모가 여전히 1이라는 점이 두 포인터의 독립성을 보여줍니다.
 
 **판정 포인트.** 2와 3 사이의 경로는 `2 → 1 → 3`입니다. 브랜치를 만들 때 커밋을 복제했다면 이 공통 부모 관계를 그대로 설명할 수 없습니다.
 
+**추가 설명.** 브랜치별 끝을 차례로 적으면 `(main, feature) = (1, 1) → (1, 2) → (3, 2) → (4, 2)`입니다. SWITCH 자체는 두 값 모두 보존합니다. 존재하지 않는 이름으로 전환을 시도하면 이름 확인 단계에서 예외가 발생하므로 다음 커밋은 직전 브랜치에 기록됩니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 233–240행</summary>
+
+```python
+def branch(self, name: str) -> None:
+    if name in self.branches:
+        raise CommandError(f"Branch already exists: {name}")
+    self.branches[name] = self.head
+
+def switch(self, name: str) -> None:
+    self._branch_tip(name)
+    self.current_branch = name
+```
+
+</details>
+
 ### 1-3. LOG에서 부모가 항상 자식보다 먼저 나오는가?
+
+[구현 코드 L61–74](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L61-L74) · [테스트 L139–151](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L139-L151)
 
 **답변.** 병합 직후 `log`의 해시 순서는 1, 2, 3, 4입니다. 부모 관계마다 위치를 대조합니다. 1이 2와 3보다 앞서고, 2와 3이 모두 4보다 앞섭니다. 각 커밋의 작성자·시각·메시지도 함께 출력됩니다.
 
 **추가 확인.** 번호 증가순 출력과 구분하려면 README의 연속 병합 예제를 씁니다. 여기서는 5가 4보다 먼저 준비되어 `1, 2, 3, 5, 4, 6`이 나옵니다. 그래도 모든 부모 우선 조건을 만족합니다.
 
+**추가 설명.** 출력에서 각 해시의 위치를 기록한 뒤, 모든 부모 p와 자식 c에 대해 `position[p] < position[c]`인지 확인하면 됩니다. 2와 3 사이에는 선후 제약이 없습니다. 로그의 개수와 서로 다른 해시 수도 함께 확인해야 부모 조건만 만족한 채 일부 커밋이 누락되는 경우를 잡을 수 있습니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 61–74행</summary>
+
+```python
+def topological_order(self) -> Iterator[Commit]:
+    """Yield Commit records parent-first from this graph, with FIFO ties."""
+    remaining = {
+        commit_hash: len(commit.parents)
+        for commit_hash, commit in self.commits.items()
+    }
+    ready = deque(commit_hash for commit_hash, count in remaining.items() if count == 0)
+    while ready:
+        commit_hash = ready.popleft()
+        yield self.commits[commit_hash]
+        for child in self.children[commit_hash]:
+            remaining[child] -= 1
+            if remaining[child] == 0:
+                ready.append(child)
+```
+
+</details>
+
 ### 1-4. PATH가 최소 간선 경로와 No path를 출력하는가?
+
+[구현 코드 L91–124](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L91-L124) · [테스트 L155–184](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L155-L184)
 
 **답변.** `path 00000001 00000004`에는 1→2→4, 1→3→4라는 2간선 경로가 있습니다. 1과 4 사이에 직접 연결이 없으므로 2가 최소입니다. 두 문자열이 처음 달라지는 자리에서 2가 앞서므로 결과는 `00000001 -> 00000002 -> 00000004`입니다.
 
 **경계 사례.** 5까지 만든 뒤 1→5는 `No path`, 5→5는 해시 5 하나입니다. 존재하지 않는 해시를 넣으면 `Unknown commit` 오류가 나므로 유효한 두 정점이 끊긴 경우와 구별할 수 있습니다.
 
+**추가 설명.** `path 00000002 00000003`도 확인합니다. 2→1→3과 2→4→3 모두 두 간선입니다. 첫 번째는 부모에서 자식으로 방향을 바꾸고, 두 번째는 자식에서 부모로 방향을 바꿉니다. 이 중 1이 4보다 앞서므로 전자가 선택됩니다. 형제 사이를 이동할 수 있다는 점과 동률 규칙을 한 번에 확인합니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 103–112행</summary>
+
+```python
+distance = {target: 0}
+queue = deque([target])
+while queue:
+    current = queue.popleft()
+    for neighbor in self._neighbors(current):
+        if neighbor not in distance:
+            distance[neighbor] = distance[current] + 1
+            queue.append(neighbor)
+if start not in distance:
+    return None
+```
+
+</details>
+
 ### 1-5. ANCESTORS는 모든 조상을 빠짐없이 출력하는가?
+
+[구현 코드 L76–89](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L76-L89) · [테스트 L185–194](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L185-L194)
 
 **답변.** `ancestors 00000004`의 결과는 3, 1, 2입니다. 직접 부모 3·2뿐 아니라 그 부모 1도 포함합니다. 스택에 넣을 때 방문 표시를 하므로 공통 조상 1은 한 번만 나옵니다. 시작점 4와 다른 연결 성분의 5는 조상에 포함되지 않습니다.
 
 **확인 방법.** 출력 순서는 DFS 방문 순서이고 정답 집합은 {1, 2, 3}입니다. 루트 1에 같은 명령을 주면 `No ancestors`입니다.
 
+**추가 설명.** 스택의 오른쪽을 꺼내는 방향으로 쓰면 `[4] → [2, 3] → [2, 1] → [2] → []`입니다. 2를 꺼냈을 때 부모 1은 이미 방문했습니다. 방문 집합이 없으면 병합이 반복되는 그래프에서 같은 조상으로 이어지는 경로마다 탐색을 되풀이하게 됩니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 76–89행</summary>
+
+```python
+def ancestors(self, commit_hash: str) -> list[str]:
+    """Return DFS-ordered ancestor hashes for commit_hash, or [] for a root."""
+    self.get(commit_hash)
+    stack = [commit_hash]
+    visited = {commit_hash}
+    order = []
+    while stack:
+        current = stack.pop()
+        order.append(current)
+        for parent in reversed(self.commits[current].parents):
+            if parent not in visited:
+                visited.add(parent)
+                stack.append(parent)
+    return order[1:]
+```
+
+</details>
+
 ### 1-6. 키워드·작성자 검색과 날짜·작성자 정렬이 동작하는가?
+
+[구현 코드 L415–426](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L415-L427) · [테스트 L38–72](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L38-L72)
 
 | 입력 | 병합 직후의 결과 | 확인 의미 |
 | --- | --- | --- |
@@ -47,95 +195,469 @@
 
 **꼬리질문.** `login,`의 쉼표는 토큰에 남습니다. `search "feature login"`은 예제에서 순서가 달라 `No matches`입니다. 작성자명은 대소문자를 구분합니다.
 
+**추가 설명.** `search "--author=Bob"`은 메시지에 등장한 토큰을 찾고 `search --author="Bob"`은 작성자명을 찾습니다. 따옴표를 해석한 결과가 같아도 원래 입력의 옵션 위치가 다릅니다. 날짜 정렬은 실제 생성 순서와 우연히 같을 수 있어, 시각을 5초·10초·1초·10초로 주입한 테스트로도 비교합니다. 기대 순서는 03, 01, 02, 04입니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 415–427행</summary>
+
+```python
+case "SEARCH":
+    query = args[0]
+    raw_query = line.lstrip().split(maxsplit=1)[1]
+    if raw_query.startswith("--author="):
+        author = query.removeprefix("--author=")
+        if not author.strip():
+            raise CommandError("Invalid args")
+        hashes = repo.index.by_author(author)
+    elif query.startswith("--") and raw_query.startswith("--"):
+        raise CommandError("Invalid args")
+    else:
+        hashes = repo.index.by_keyword(query, repo.graph)
+    print_commits((repo.graph.get(commit_hash) for commit_hash in hashes), "No matches")
+```
+
+</details>
+
+<a id="part2"></a>
+
 ## 항목 2. 코드 구조와 책임
 
 ### 2-1. 커밋 저장소, 브랜치, HEAD, 사용자를 어떻게 분리했는가?
 
+[구현 코드 L205–240](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L205-L240) · [테스트 L93–112](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L93-L112)
+
 **답변.** `Commit`은 해시, 메시지, 작성자, 시각, 부모 튜플을 가진 불변 레코드입니다. `CommitGraph`가 이 레코드와 자식 인접 목록을 소유합니다. `Repository.branches`는 브랜치 이름을 끝 해시에 연결하고 `current_branch`는 선택한 이름을 저장합니다. `head` 속성은 그 이름으로 현재 끝을 읽습니다. `Repository.author`는 다음 커밋에 복사할 작성자명입니다.
 
-**이 분리가 필요한 이유.** SWITCH 한 번은 선택된 이름만 바꿉니다. 기존 그래프와 작성자를 바꿀 필요가 없습니다. 같은 커밋을 여러 브랜치가 가리켜도 레코드는 하나입니다. [저장소 코드](../main.py#L205)
+**이 분리가 필요한 이유.** SWITCH 한 번은 선택된 이름만 바꿉니다. 기존 그래프와 작성자를 바꿀 필요가 없습니다. 같은 커밋을 여러 브랜치가 가리켜도 레코드는 하나입니다.
+
+**추가 설명.** 같은 커밋을 두 브랜치에서 공유하는 동안에도 작성자는 그 커밋에 저장된 값입니다. 예를 들어 Ada가 feature로 전환하면 HEAD가 가리키는 2의 작성자는 Bora이고, 지금 새로 만드는 커밋의 작성자는 Ada입니다. 이전 기록과 현재 사용자 상태를 분리해야 이 차이를 보존할 수 있습니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 208–214행</summary>
+
+```python
+def __init__(self) -> None:
+    self.graph = CommitGraph()
+    self.index = InvertedIndex()
+    self.branches: dict[str, str | None] = {}
+    self.current_branch = "main"
+    self.author: str | None = None
+    self.next_id = 1
+```
+
+</details>
 
 ### 2-2. 해시로 어떻게 빠르게 찾고 중복·충돌을 막는가?
+
+[구현 코드 L42–59](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L42-L59) · [관련 구현 L242–251](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L242-L251)
 
 **답변.** `graph.commits[commit_hash]`의 키는 해시 문자열, 값은 커밋 레코드이므로 평균 조회 비용은 O(1)입니다. ID 발급기는 1부터 증가하는 정수를 최소 8자리 16진수로 표현합니다. 같은 세션 안에서 카운터를 다시 쓰지 않으며 그래프 삽입 단계에서도 이미 존재하는 키를 검사합니다.
 
 **한계.** 같은 메시지를 두 번 써도 ID가 다르고, 새 프로세스의 첫 커밋은 다시 00000001입니다. 세션 간 동일한 문자열을 같은 내용의 증거로 사용할 수 없습니다. 중복 ID로 직접 삽입하면 기존 값을 덮어쓰기 전에 ValueError가 발생합니다.
 
+**추가 설명.** 해시 문자열이 같은 경우와 딕셔너리 내부 해시값이 우연히 같은 경우는 구분합니다. 전자는 같은 ID의 재등록으로 거부합니다. 후자는 딕셔너리가 실제 키의 동등성까지 검사해 구별합니다. `08x`의 8은 최소 표시 폭이어서 8자리를 넘겨도 상위 자릿수를 잘라내지 않습니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 48–59행</summary>
+
+```python
+def add(self, commit: Commit) -> None:
+    """Append a new node whose distinct parents already exist."""
+    if commit.hash in self.commits:
+        raise ValueError(f"Duplicate commit: {commit.hash}")
+    if len(set(commit.parents)) != len(commit.parents):
+        raise ValueError("Duplicate parents")
+    for parent in commit.parents:
+        self.get(parent)
+    self.commits[commit.hash] = commit
+    self.children[commit.hash] = []
+    for parent in commit.parents:
+        self.children[parent].append(commit.hash)
+```
+
+</details>
+
 ### 2-3. 커밋 추가 시 역색인을 언제, 어떻게 갱신하는가?
+
+[구현 코드 L134–165](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L134-L165) · [테스트 L125–138](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L125-L138)
 
 **답변.** `Repository._record`가 레코드를 생성하고 그래프에 추가한 직후 `index.add(commit)`을 호출합니다. 이후 브랜치 끝과 다음 ID를 갱신합니다. 일반 커밋과 병합 커밋이 같은 기록 경로를 사용하므로 병합 직후에도 작성자와 메시지로 검색할 수 있습니다.
 
-**예시.** 메시지 `Login login feature`는 소문자 토큰 login과 feature에 각각 같은 커밋 ID 하나를 등록합니다. 별도의 작성자 표에도 그 ID를 등록합니다. 이렇게 쓰기 시점에 비용을 지불하면 다음 조회에서 전체 메시지를 읽는 일을 줄입니다. [역색인 코드](../main.py#L127)
+**예시.** 메시지 `Login login feature`는 소문자 토큰 login과 feature에 각각 같은 커밋 ID 하나를 등록합니다. 별도의 작성자 표에도 그 ID를 등록합니다. 이렇게 쓰기 시점에 비용을 지불하면 다음 조회에서 전체 메시지를 읽는 일을 줄입니다.
+
+**추가 설명.** 정렬이나 출력 시점까지 색인을 미루면 막 생성한 커밋이 첫 검색에서 빠질 수 있습니다. 현재는 `graph.add → index.add → branches 갱신 → next_id 증가` 순서입니다. 후보 제한 테스트에서는 관련 없는 해시의 원문을 읽으려 하면 즉시 실패하도록 만들어 전체 순회 여부까지 확인합니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 242–251행</summary>
+
+```python
+def _record(self, message: str, parents: tuple[str, ...]) -> Commit:
+    assert self.author is not None
+    commit = Commit(
+        f"{self.next_id:08x}", message, self.author, datetime.now(timezone.utc), parents
+    )
+    self.graph.add(commit)
+    self.index.add(commit)
+    self.branches[self.current_branch] = commit.hash
+    self.next_id += 1
+    return commit
+```
+
+</details>
 
 ### 2-4. LOG, PATH, ANCESTORS의 탐색을 어떻게 재사용하는가?
 
+[구현 코드 L61–124](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L61-L124) · [테스트 L155–184](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L155-L184)
+
 **답변.** 명령 파서는 입력과 출력을 맡고, `CommitGraph`는 `topological_order`, `shortest_path`, `ancestors`로 결과를 돌려줍니다. 같은 부모 튜플과 자식 목록을 읽되 LOG는 준비된 자식으로 진행하고 ANCESTORS는 부모만 따릅니다. PATH의 거리 계산과 경로 복원은 모두 `_neighbors`로 양방향 이웃을 얻습니다.
 
-**테스트 근거.** 그래프 메서드에 테스트 그래프를 직접 주어 CLI 출력 형식에 의존하지 않고 경로를 비교할 수 있습니다. 별도 CLI 테스트는 사용자가 입력한 명령이 이 메서드까지 연결되는지 확인합니다. [검증 코드](../tests/test_mini_git.py)
+**테스트 근거.** 그래프 메서드에 테스트 그래프를 직접 주어 CLI 출력 형식에 의존하지 않고 경로를 비교할 수 있습니다. 별도 CLI 테스트는 사용자가 입력한 명령이 이 메서드까지 연결되는지 확인합니다.
+
+**추가 설명.** `_neighbors`는 부모와 자식 목록을 chain으로 이어서 순회합니다. 이웃마다 새 합본 리스트를 만들 필요가 없습니다. LOG와 ANCESTORS에 같은 양방향 이웃 함수를 적용하면 각각 부모 수 계산과 조상 범위가 깨지므로, 공통 그래프 안에서도 간선 방향은 연산별로 선택합니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 91–92행</summary>
+
+```python
+def _neighbors(self, commit_hash: str) -> Iterator[str]:
+    return chain(self.commits[commit_hash].parents, self.children[commit_hash])
+```
+
+</details>
 
 ### 2-5. docstring과 주석은 어떤 기준으로 작성했는가?
 
+[구현 코드 L94–114](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L94-L114) · [테스트 L45–72](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L45-L72)
+
 **답변.** 호출자가 알아야 하는 반환 형태와 경계 조건을 docstring에 적었습니다. 예를 들어 `shortest_path(start, target)`은 연결된 경우 해시 목록, 끊긴 경우 None을 반환합니다. `ancestors`는 루트에 대해 빈 목록을 반환합니다. CLI는 그 값을 각각 `No path`, `No ancestors`로 표시합니다.
 
-**코드 주석 예시.** 최단 경로에서 목적지부터 BFS를 시작하는 이유를 거리 계산 앞에 적었습니다. 다음 단계에서 거리가 1 작은 이웃만 남기려는 결정은 반복문만 읽어서는 목적을 파악하기 어렵기 때문입니다. [최단 경로 코드](../main.py#L94)
+**코드 주석 예시.** 최단 경로에서 목적지부터 BFS를 시작하는 이유를 거리 계산 앞에 적었습니다. 다음 단계에서 거리가 1 작은 이웃만 남기려는 결정은 반복문만 읽어서는 목적을 파악하기 어렵기 때문입니다.
+
+**추가 설명.** 주석을 검토할 때는 문서에 적은 동작을 테스트로 구별할 수 있는지 봅니다. 예컨대 연결이 끊기면 None, 같은 시작점과 목적지는 길이 1인 목록, 모르는 ID는 CommandError입니다. 호출부는 이 세 경우를 서로 다른 사용자 출력으로 변환합니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 94–112행</summary>
+
+```python
+def shortest_path(self, start: str, target: str) -> list[str] | None:
+    """Return the least lexical shortest path from start to target, or None if disconnected."""
+    self.get(start)
+    self.get(target)
+    if start == target:
+        return [start]
+
+    # Distances measured from the destination tell us which next steps
+    # can still complete a shortest path from the current node.
+    distance = {target: 0}
+    queue = deque([target])
+    while queue:
+        current = queue.popleft()
+        for neighbor in self._neighbors(current):
+            if neighbor not in distance:
+                distance[neighbor] = distance[current] + 1
+                queue.append(neighbor)
+    if start not in distance:
+        return None
+```
+
+</details>
+
+<a id="part3"></a>
 
 ## 항목 3. 알고리즘 선택의 근거
 
 ### 3-1. 커밋 그래프는 왜 DAG여야 하며 순환이 생기면 어떻게 되는가?
 
+[구현 코드 L48–59](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L48-L59) · [테스트 L152–153](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L152-L153)
+
 **답변.** 부모는 커밋을 만들 때 이미 존재하는 과거 상태입니다. 새 노드에서 부모로 갈 때마다 생성 순서가 줄고 부모 목록이 고정되므로 시작점으로 돌아올 수 없습니다. 자기 자신을 부모로 지정한 새 해시는 기존 부모 조회에 실패합니다.
 
 **반례.** A의 부모가 B이고 B의 부모가 A라면 둘 중 누구도 먼저 출력할 수 없습니다. 손상된 그래프에 현재 Kahn 탐색을 적용하면 두 노드의 남은 부모 수가 0이 되지 않아 로그에서 빠집니다. 정상 삽입 경로가 이런 관계를 사전에 막습니다.
 
+**추가 설명.** 병합 그래프 1–2–4–3–1을 따라 원을 그릴 수 있는 이유는 그 과정에서 간선 방향을 무시했기 때문입니다. 부모 쪽으로만 가면 4에서 2 또는 3으로, 다음에는 1로 가서 멈춥니다. DAG 판단에는 부모 방향을 쓰고 PATH의 거리 계산에만 양방향을 허용합니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 48–59행</summary>
+
+```python
+def add(self, commit: Commit) -> None:
+    """Append a new node whose distinct parents already exist."""
+    if commit.hash in self.commits:
+        raise ValueError(f"Duplicate commit: {commit.hash}")
+    if len(set(commit.parents)) != len(commit.parents):
+        raise ValueError("Duplicate parents")
+    for parent in commit.parents:
+        self.get(parent)
+    self.commits[commit.hash] = commit
+    self.children[commit.hash] = []
+    for parent in commit.parents:
+        self.children[parent].append(commit.hash)
+```
+
+</details>
+
 ### 3-2. LOG의 부모 우선 순서를 어떻게 보장하는가?
+
+[구현 코드 L61–74](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L61-L74) · [테스트 L155–175](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L155-L175)
 
 **답변.** Kahn 위상 정렬을 사용합니다. 각 정점의 미출력 부모 수를 세고 0인 정점을 FIFO 큐에 넣습니다. 하나를 출력할 때 자식들의 수를 1씩 줄여 새로 0이 된 자식만 큐에 추가합니다. 큐에 들어간 모든 정점의 부모는 이미 출력됐다는 조건이 계속 성립합니다.
 
 **손으로 검산.** 4의 초기 수는 2입니다. 2를 출력하면 1, 3을 출력하면 0이 되어 그때 4를 예약합니다. 모든 정점과 간선을 한 번씩 처리하므로 시간 O(V+E), 추가 공간 O(V)입니다.
 
+**추가 설명.** 큐의 변화를 쓰면 `[1] → [2, 3] → [3] → [4] → []`입니다. 여러 루트가 있으면 처음부터 모두 큐에 들어갑니다. 남은 부모 수는 호출마다 새 딕셔너리에 계산하므로 LOG를 두 번 호출해도 원래 부모 목록과 다음 탐색 결과를 보존합니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 61–74행</summary>
+
+```python
+def topological_order(self) -> Iterator[Commit]:
+    """Yield Commit records parent-first from this graph, with FIFO ties."""
+    remaining = {
+        commit_hash: len(commit.parents)
+        for commit_hash, commit in self.commits.items()
+    }
+    ready = deque(commit_hash for commit_hash, count in remaining.items() if count == 0)
+    while ready:
+        commit_hash = ready.popleft()
+        yield self.commits[commit_hash]
+        for child in self.children[commit_hash]:
+            remaining[child] -= 1
+            if remaining[child] == 0:
+                ready.append(child)
+```
+
+</details>
+
 ### 3-3. PATH에서 BFS를 쓰고 연결을 무방향으로 보는 이유는?
+
+[구현 코드 L94–124](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L94-L124) · [테스트 L155–184](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L155-L184)
 
 **답변.** 명세의 거리는 부모 연결을 몇 번 거치는지이며 모든 간선 비용이 1입니다. 부모와 자식을 모두 이웃으로 보면 형제 커밋도 공통 부모를 거쳐 이동할 수 있습니다. BFS는 거리별로 정점을 방문하므로 최초 방문 거리가 최단 거리입니다.
 
 **동률 처리.** 목적지에서 거리를 구한 뒤 출발점부터 거리를 1 줄이는 이웃만 고릅니다. 이 중 해시 조각이 가장 작은 쪽을 택하면 처음 달라지는 자리에서 전체 경로 문자열도 가장 작습니다. 연결 성분 크기에 대해 시간 O(V+E), 추가 공간 O(V)입니다.
 
+**추가 설명.** 목적지 4로부터 계산한 거리 표는 `{4: 0, 3: 1, 2: 1, 1: 2}`입니다. 3이 먼저 발견되어도 1에서 복원할 때 거리 1인 이웃 전체를 다시 비교하므로 2를 고릅니다. 매번 거리가 정확히 1씩 줄어드는 것이 최단성의 근거이고, 첫 차이에서 작은 조각을 택하는 것이 사전순의 근거입니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 114–124행</summary>
+
+```python
+path = [start]
+current = start
+while current != target:
+    next_distance = distance[current] - 1
+    current = min(
+        (neighbor for neighbor in self._neighbors(current)
+         if distance[neighbor] == next_distance),
+        key=lambda neighbor: neighbor + "->",
+    )
+    path.append(current)
+return path
+```
+
+</details>
+
 ### 3-4. 직접 구현한 정렬의 평균·최악 복잡도와 안정성은?
+
+[구현 코드 L168–203](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L168-L203) · [테스트 L195–203](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L195-L203)
 
 **병합 정렬.** 폭 1, 2, 4 순서로 정렬된 두 구간을 합칩니다. 단계마다 n개를 처리하고 단계 수가 약 log₂n이므로 평균·최악 O(n log n), 추가 공간 O(n)입니다. 동률이면 왼쪽 구간에서 먼저 가져와 입력 순서를 보존합니다.
 
-**삽입 정렬.** 이미 정렬된 앞부분에서 현재 키보다 큰 값만 한 칸씩 밀어 넣습니다. 역순 입력은 이동 횟수가 1+2+…+(n−1)이므로 최악 O(n²), 일반적인 무작위 입력에서도 평균 O(n²)입니다. 이미 정렬된 입력은 O(n)입니다. 동률 원소를 밀지 않아 안정적이며 결과 복사본은 O(n)입니다. [정렬 구현](../main.py#L168)
+**삽입 정렬.** 이미 정렬된 앞부분에서 현재 키보다 큰 값만 한 칸씩 밀어 넣습니다. 역순 입력은 이동 횟수가 1+2+…+(n−1)이므로 최악 O(n²), 일반적인 무작위 입력에서도 평균 O(n²)입니다. 이미 정렬된 입력은 O(n)입니다. 동률 원소를 밀지 않아 안정적이며 결과 복사본은 O(n)입니다.
+
+**추가 설명.** 동률 원소를 `[(B, 1), (A, 2), (A, 3)]`처럼 구별해 보면 이름으로 정렬한 결과는 `[(A, 2), (A, 3), (B, 1)]`입니다. 병합에서 동률일 때 오른쪽을 먼저 선택하거나 삽입에서 같은 값까지 밀면 두 A의 순서가 뒤집힐 수 있습니다. 테스트는 원본 목록의 순서도 다시 확인합니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 168–188행</summary>
+
+```python
+def merge_sort(items: Iterable[T], *, key: Callable[[T], Any]) -> list[T]:
+    """Return items stably ordered by key, e.g. merge_sort([3, 1], key=int) gives [1, 3]."""
+    source = list(items)
+    destination = source.copy()
+    length = len(source)
+    width = 1
+    while width < length:
+        for start in range(0, length, 2 * width):
+            middle = min(start + width, length)
+            end = min(start + 2 * width, length)
+            left, right = start, middle
+            for position in range(start, end):
+                if left < middle and (right == end or key(source[left]) <= key(source[right])):
+                    destination[position] = source[left]
+                    left += 1
+                else:
+                    destination[position] = source[right]
+                    right += 1
+        source, destination = destination, source
+        width *= 2
+    return source
+```
+
+</details>
 
 ### 3-5. 역색인은 순회 검색보다 왜 빠른가?
+
+[구현 코드 L127–165](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L127-L165) · [테스트 L125–138](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L125-L138)
 
 **답변.** 순회 검색은 질의마다 전체 메시지의 문자를 읽어 일치 여부를 검사합니다. 역색인은 토큰 또는 작성자명에서 해시 목록으로 바로 이동합니다. 키 길이와 레코드당 출력량을 상수로 보면 단일 토큰의 평균 비용은 O(1+k)이며 k는 결과 수입니다.
 
 **한계도 설명하기.** 만 건 중 세 건만 일치하면 세 건의 해시를 읽습니다. 반대로 만 건에 모두 있는 토큰은 결과 출력만 만 건입니다. 여러 단어 질의는 가장 짧은 목록부터 교집합을 구하고 후보 원문에서 순서와 연속성을 검사하므로 단일 토큰보다 비용이 큽니다.
 
+**추가 설명.** 구문 검색에서 add의 목록이 1만 건, login의 목록이 3건이면 세 건부터 검사합니다. 공통 해시에 대해서만 메시지를 다시 토큰화합니다. 한 후보의 토큰 수가 m이고 구문 길이가 q이면 현재 슬라이스 비교는 최악 O(mq)입니다. 구문 검색이 많아지면 토큰별 등장 위치를 함께 저장해 연속 위치를 대조할 수 있으며, 그만큼 색인 공간이 늘어납니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 147–165행</summary>
+
+```python
+postings = []
+for word in dict.fromkeys(phrase):
+    matches = self.keywords.get(word)
+    if matches is None:
+        return
+    postings.append(matches)
+if len(phrase) == 1:
+    yield from postings[0]
+    return
+
+smallest = min(postings, key=len)
+phrase_length = len(phrase)
+for commit_hash in smallest:
+    if not all(commit_hash in matches for matches in postings):
+        continue
+    words = graph.get(commit_hash).message.lower().split()
+    if any(words[i:i + phrase_length] == phrase
+           for i in range(len(words) - phrase_length + 1)):
+        yield commit_hash
+```
+
+</details>
+
+<a id="part4"></a>
+
 ## 항목 4. 요구사항이 달라질 때의 설계
 
 ### 4-1. 커밋 수가 10배 늘면 어디가 병목이고 어떻게 개선하는가?
+
+[현재 구현 L101–124](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L101-L124) · [테스트 L185–194](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L185-L194)
 
 **답변.** 부모 수와 평균 메시지 길이가 비슷하면 그래프와 역색인의 항목 수도 대략 10배가 됩니다. 전체 LOG는 출력만으로도 전체 커밋 수에 비례합니다. 한 성분 전체를 훑는 PATH에서는 거리 표와 큐가 커집니다. 날짜·작성자 로그를 반복하면 매번 전체 병합 정렬을 수행합니다. 어느 비용이 지배적인지는 조회 종류, 연결 성분 크기와 결과 건수에 달려 있습니다.
 
 **개선 순서.** 같은 목적지에 PATH가 반복되면 거리 표를 재사용하되 병합으로 지름길이 생길 때 무효화해야 합니다. 한 번뿐인 장거리 질의에는 양방향 BFS를 고려하고 동률 후보까지 보존하는지 별도 검증합니다. 읽기가 많은 작성자 로그는 정렬 결과를 캐시하고 커밋 생성 때 만료시킬 수 있습니다. 개선 전후에는 같은 그래프와 질의에서 방문 정점 수, 최대 큐 길이, 응답 시간을 함께 비교합니다.
 
+**추가 설명.** 커밋이 1만 개에서 10만 개로 늘 때 n log₂n의 비율은 약 12.5배, n²은 100배입니다. 이는 입력 분포가 비슷하다는 가정의 연산량 추정입니다. 예를 들어 루트에 자식이 집중된 그래프는 BFS 큐가 넓어지고, 긴 단일 이력은 큐가 좁아도 거리 표는 전체 길이에 비례합니다. 두 형태를 따로 측정해야 메모리 병목을 구별할 수 있습니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 103–112행</summary>
+
+```python
+distance = {target: 0}
+queue = deque([target])
+while queue:
+    current = queue.popleft()
+    for neighbor in self._neighbors(current):
+        if neighbor not in distance:
+            distance[neighbor] = distance[current] + 1
+            queue.append(neighbor)
+if start not in distance:
+    return None
+```
+
+</details>
+
 ### 4-2. PATH를 부모 방향으로만 허용하면 결과와 구현은 어떻게 달라지는가?
+
+[현재 구현 L91–124](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L91-L124) · [테스트 L155–184](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L155-L184)
 
 **결과.** 출발점 자신과 그 조상만 도착 가능합니다. 공통 예제에서 1→4와 형제 사이 2→3은 `No path`가 됩니다. 4→1은 두 부모 중 사전순이 앞선 2를 거쳐 4→2→1이고, 4→4는 그대로 4 하나입니다.
 
 **구현.** 현재 알고리즘은 목적지부터 거리를 계산합니다. 이를 유지하려면 역방향 BFS 단계에서는 **자식 목록**을 따라가 목적지에 도달할 수 있는 후손의 거리를 채웁니다. 출발점에서 복원할 때는 **부모 목록** 중 거리가 1 작은 최소 해시를 고릅니다. 두 단계의 이웃을 모두 부모로 바꾸면 목적지가 루트인 경우 첫 BFS가 즉시 끝나 후손의 거리를 잃습니다.
 
+**추가 설명.** 검증할 때는 방향을 뒤집은 쌍을 함께 씁니다. 부모 전용 규칙에서 목적지가 1이면 역방향 BFS가 자식 2와 3, 이어서 4를 발견합니다. 반대로 목적지가 4이면 이 예제에서 4의 자식이 없어 1의 거리가 기록되지 않습니다. 기존 무방향 경로 테스트의 기준 그래프도 자식에서 부모로만 이동하도록 바꿔야 합니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 91–112행</summary>
+
+```python
+def _neighbors(self, commit_hash: str) -> Iterator[str]:
+    return chain(self.commits[commit_hash].parents, self.children[commit_hash])
+
+def shortest_path(self, start: str, target: str) -> list[str] | None:
+    """Return the least lexical shortest path from start to target, or None if disconnected."""
+    self.get(start)
+    self.get(target)
+    if start == target:
+        return [start]
+
+    # Distances measured from the destination tell us which next steps
+    # can still complete a shortest path from the current node.
+    distance = {target: 0}
+    queue = deque([target])
+    while queue:
+        current = queue.popleft()
+        for neighbor in self._neighbors(current):
+            if neighbor not in distance:
+                distance[neighbor] = distance[current] + 1
+                queue.append(neighbor)
+    if start not in distance:
+        return None
+```
+
+</details>
+
 ### 4-3. 작성자 정렬에도 부모 우선 조건을 추가하면 어떻게 해결하는가?
+
+[현재 구현 L61–74](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L61-L74) · [관련 구현 L267–272](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L267-L272)
 
 **답변.** 위상 정렬의 준비 큐에서 다음 정점을 고르는 규칙을 바꿉니다. 남은 부모 수가 0인 커밋만 후보에 넣고 그중 작성자명이 가장 앞선 커밋을 꺼냅니다. 작성자가 같을 때 생성 순서를 보존하려면 비교 키를 (작성자명, 생성 순번)으로 둡니다. 수행 효율을 위해 이 키를 비교하는 최소 힙을 직접 구현할 수 있습니다.
 
 **예제로 비교.** 현재 전역 작성자순은 3, 4, 1, 2입니다. 강화된 조건에서는 루트 1을 먼저 출력합니다. 이제 2(Bora)와 3(Ada)가 준비되어 3을 고릅니다. 4는 2의 출력을 기다려야 하므로 최종 순서는 **1, 3, 2, 4**입니다. 부모가 Z이고 자식이 A인 경우에도 부모 우선이므로 작성자 우선순위의 적용 범위는 준비된 정점 사이입니다. 힙 삽입·삭제는 정점마다 한 번이고 간선은 한 번씩 처리해 O(E+V log V)입니다.
 
+**추가 설명.** 준비 집합의 변화는 `{1} → {2, 3} → {2} → {4}`입니다. 단순히 위상 정렬 결과를 작성자명으로 다시 안정 정렬하면 서로 다른 키의 순서는 바뀔 수 있습니다. 예제의 3이 부모 1보다 앞서게 됩니다. 따라서 준비 집합에서 꺼내는 시점에만 작성자 우선순위를 적용해야 합니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 267–272행</summary>
+
+```python
+def log(self, order: str | None = None) -> Iterable[Commit]:
+    if order is None:
+        return self.graph.topological_order()
+    if order == "date":
+        return merge_sort(self.graph.commits.values(), key=lambda commit: commit.timestamp)
+    return merge_sort(self.graph.commits.values(), key=lambda commit: commit.author)
+```
+
+</details>
+
 ### 4-4. 카운터와 난수 ID를 교체하면 테스트·재현성·디버깅은 어떻게 변하는가?
+
+[현재 구현 L242–251](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L242-L251) · [관련 구현 L48–59](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L48-L59)
 
 **답변.** 카운터는 새 세션에서 같은 순서로 커밋하면 같은 해시가 나오므로 README의 명령을 복사할 수 있고 문제 경로도 재현하기 쉽습니다. 난수는 실행마다 값이 달라질 수 있고 이미 발급한 값과 충돌할 수 있습니다. 등록 전 기존 키를 확인하고 충돌하면 새 후보를 뽑아야 합니다.
 
 **테스트 설계.** 생성기를 주입해 테스트에서는 고정 시드 또는 정해 둔 후보열을 사용합니다. 예를 들어 후보 A, A, B를 주면 두 번째 커밋은 A 충돌 뒤 B로 등록돼야 합니다. 기능 테스트는 반환된 ID로 부모·경로를 검증하고, 동률 경로는 실제 발급된 해시로 기대 문자열을 계산합니다. 난수 ID를 카운터로 되돌릴 때는 기존 ID와 충돌하지 않도록 다음 카운터를 정해야 합니다. 운영 디버깅에서는 실제 발급 ID와 부모 관계를 함께 기록해야 같은 이력을 복원할 수 있습니다.
+
+**추가 설명.** 난수 후보가 계속 충돌하면 재시도 횟수에 상한을 두고 명시적인 실패를 반환하도록 설계할 수 있습니다. 실패 시 그래프 크기, 브랜치 끝, 색인이 호출 전과 같은지 확인합니다. 사전순 동률 테스트에는 생성 순서가 B, A인 두 후보를 넣어 ID 비교가 생성 순서에 우연히 의존하는지도 검증합니다.
+
+<details>
+<summary>현재 코드 펼치기 · main.py 242–251행</summary>
+
+```python
+def _record(self, message: str, parents: tuple[str, ...]) -> Commit:
+    assert self.author is not None
+    commit = Commit(
+        f"{self.next_id:08x}", message, self.author, datetime.now(timezone.utc), parents
+    )
+    self.graph.add(commit)
+    self.index.add(commit)
+    self.branches[self.current_branch] = commit.hash
+    self.next_id += 1
+    return commit
+```
+
+</details>
+
+<a id="part5"></a>
 
 ## 항목 5. 보너스 크레딧 확인
 
@@ -146,3 +668,16 @@
 | 정렬 성능 비교 | `benchmark 250 1000 2500` 실행 | 각 크기에서 같은 난수 목록을 두 직접 구현 정렬에 주고 5회 중앙값을 ms로 출력합니다. 무작위 입력에서 크기 증가에 따른 두 알고리즘의 증가 폭을 비교합니다. |
 
 실제 수치와 실행 기록은 [보너스 검증](../README.md#보너스-검증)에서 확인할 수 있습니다. 저장소 루트에서 `python -B -m unittest discover -s tests -v`를 실행하면 기본 동작과 경계 사례를 함께 재검증할 수 있습니다.
+### 보너스 구현을 코드로 설명하기
+
+**Diff** · [구현 코드 L275–309](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L275-L309) · [테스트 L204–240](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L204-L240)
+
+표의 각 칸에는 두 위치에서 시작하는 공통 부분 수열의 최대 길이를 저장합니다. 줄이 다르면 한쪽을 건너뛴 두 칸을 비교하고 동률이면 삭제를 먼저 출력합니다. 공통 길이가 L이면 삭제 m−L개와 추가 n−L개가 필요합니다. 테스트는 결과에서 추가 줄을 빼면 첫 입력이, 삭제 줄을 빼면 둘째 입력이 복원되는지도 확인합니다.
+
+**Merge** · [구현 코드 L257–265](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L257-L265) · [테스트 L93–112](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L93-L112)
+
+부모 순서는 현재 끝, 대상 끝입니다. 두 끝이 같거나 하나라도 비어 있으면 기록 전에 오류를 반환합니다. 서로 다른 두 끝이면 한쪽이 다른 쪽의 조상이어도 병합 커밋을 만듭니다. 테스트는 부모 튜플과 양쪽 브랜치 포인터를 직접 확인합니다.
+
+**Benchmark** · [구현 코드 L311–333](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/main.py#L311-L333) · [테스트 L223–240](https://github.com/hollith7-web/mini-git/blob/94841411270e87bdf3b3bb9ee4ab045b2aafb4e9/tests/test_mini_git.py#L223-L240)
+
+입력 생성과 결과 비교는 측정 구간 밖에서 수행합니다. 두 정렬 함수의 원본 복사 시간은 포함됩니다. 측정값 다섯 개를 직접 구현한 삽입 정렬로 정렬해 가운데 값을 사용합니다. 실행 시간이 매번 달라지므로 테스트에서는 특정 밀리초 값 대신 요청한 크기와 결과 형식을 검사합니다.
