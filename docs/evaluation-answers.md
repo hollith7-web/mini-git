@@ -2,6 +2,23 @@
 
 ## 동료평가 시작하기
 
+### 발표자 PC에서 바로 실행하기
+
+**프로젝트 폴더 주소**
+
+```text
+C:\Users\Adohi\Documents\Codex\2026-12-08\new-chat\outputs
+```
+
+PowerShell을 열고 아래 두 줄을 그대로 붙여넣으면 위 폴더로 이동해 전체 시연을 시작합니다. **Enter**로 다음 문항에 넘어가고, **q → Enter**로 종료합니다.
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\Adohi\Documents\Codex\2026-12-08\new-chat\outputs'
+python demo.py --step
+```
+
+다른 PC에서는 아래 1단계에서 저장소를 받은 폴더를 사용하세요.
+
 **추천 진행 순서**는 PowerShell에서 `python demo.py --step`으로 기능 6개와 보너스 3개를 보여 주고, 평가자가 요청한 입력은 `python main.py`에서 직접 실행한 뒤, 마지막에 자동 테스트 결과를 확인하는 것입니다. 화면 왼쪽에는 이 답변서를, 오른쪽에는 PowerShell을 열어 두면 문항과 출력을 함께 볼 수 있습니다.
 
 ### 1. 실행할 폴더에서 PowerShell 열기
