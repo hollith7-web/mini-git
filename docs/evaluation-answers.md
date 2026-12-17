@@ -93,7 +93,7 @@ python demo.py review --step
 각 문항은 **질문 → 핵심 결과 → 확인할 점** 순서로 읽습니다. 1-1의 첫 `Repository not initialized`는 초기화 전 동작입니다. Enter로 다음 문항에 넘어가고 q를 입력하면 종료합니다. 특정 문항만 보려면 `python demo.py 2-1`처럼 번호를 지정합니다.
 
 - **1번과 보너스**는 실제 `main.py` 실행 결과에서 필요한 부분을 추립니다. 브랜치 상태는 같은 명령을 별도 저장소에서 다시 실행해 읽습니다. 앞의 0을 뺀 숫자는 커밋 해시를 짧게 표기한 값입니다.
-- **2~4번**은 저장소와 알고리즘 함수를 직접 호출해 값을 비교합니다. 3-2 대기열은 실제 LOG 순서를 따라 재구성하고, 3-3 거리는 실제 경로의 이동 횟수로 계산합니다. 4번의 **변경 후 예상**은 설계 설명용입니다.
+- **2~4번**은 저장소와 알고리즘 함수를 직접 호출해 값을 비교합니다. 3-2 대기열은 실제 LOG 순서를 따라 재구성하고, 3-3 거리는 실제 경로의 이동 횟수로 계산합니다. 4번의 **변경 후 예상**은 설계 설명용이며 4-3의 **제안 코드 실행**은 별도 구현을 직접 실행한 결과입니다.
 - **원본 대조**가 필요하면 `python demo.py 1-4 --raw`처럼 실행합니다. 명령 프롬프트와 전체 응답은 이 모드에 표시됩니다. 항목 2~4의 독립 실행용 PowerShell 코드도 각 문항 하단에 있습니다.
 
 | 보여 줄 내용 | PowerShell에서 따로 실행할 명령 |
@@ -215,13 +215,13 @@ Alice가 첫 기록 1을 만듭니다. 그 상태에서 Bora가 로그인 기능
 
 **실행 기록 읽는 법** — 각 문항의 첫 데모 화면은 2026년 12월 17일 실행 결과입니다. 뒤에 나오는 CLI 원문과 함수별 대조 기록은 12월 16일의 예시입니다. 커밋 시각은 UTC로 표시되고 정렬 측정값은 실행마다 달라집니다. 항목 1과 보너스는 실제 시연 화면을, 항목 2~4는 같은 구현을 PowerShell에서 직접 호출해 얻은 관찰값을 실었습니다. 각 명령은 저장소 루트에서 독립적으로 실행할 수 있습니다. 항목 4의 가정에 따른 변화는 예상 결과로 표시했습니다.
 
-구현 설명 중에는 저장소와 색인에 `1-2`와 `1-6`, 위상 정렬에 `1-3`, BFS에 `1-4`, 조상 탐색에 `1-5`를 다시 실행하면 됩니다. 항목 4는 현재 실행 결과를 기준으로 제안한 변경의 예상 결과를 설명합니다.
+구현 설명 중에는 저장소와 색인에 `1-2`와 `1-6`, 위상 정렬에 `1-3`, BFS에 `1-4`, 조상 탐색에 `1-5`를 다시 실행하면 됩니다. 4-3은 평가용 코드의 실제 결과를, 4-2와 4-4는 변경 후 예상 결과를 구분해 표시합니다.
 
 평가표의 10~11쪽 순서에 맞춰 질문의 요지를 옮겼습니다. 항목 1~4는 각각 6·5·5·4문항이고, 항목 5는 보너스 크레딧입니다. 답변의 숫자 1~5는 CLI 해시에서 앞의 0을 뺀 값입니다. 명령에는 전체 해시를 입력합니다. 실습은 [README의 복사용 명령과 전체 출력](../README.md#재현-예제)을 사용합니다.
 
 **공통 사례.** [Alice가 1을 만들고 Bora와 Ada가 각각 2와 3을 만듭니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/demo.py#L12-L21). 2와 3은 모두 1에서 출발합니다. [main에서 feature를 병합](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/demo.py#L22-L23)하면 4의 [부모 순서는 3, 2](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L80-L86)입니다. [첫 커밋 전에 만든 island](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/demo.py#L12)에서 새로 커밋하면 [부모 없는 루트](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L71-L76)가 생깁니다. 단, [연속 병합 시연](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/demo.py#L33-L36)의 5는 feature에서 2에 이어 만든 커밋입니다.
 
-코드 블록은 접어 두었습니다. 문맥을 더 보려면 **현재 코드 펼치기**에서 더 긴 범위를 확인하세요. 항목 4의 링크는 변경을 검토할 현행 코드에 연결됩니다. 설계 제안과 예상 결과는 아직 구현되지 않은 내용입니다.
+코드 블록은 접어 두었습니다. 문맥을 더 보려면 **현재 코드 펼치기**에서 더 긴 범위를 확인하세요. 항목 4의 링크는 변경을 검토할 현행 코드에 연결됩니다. 4-3은 제안 코드를 데모에서 별도로 실행합니다. 기본 프로그램의 동작은 유지합니다.
 
 [기능 시연](#part1) · [구조와 책임](#part2) · [알고리즘](#part3) · [설계 변경](#part4) · [보너스](#part5)
 
@@ -3686,68 +3686,143 @@ for start, end in ((a,d), (d,a), (b,c), (d,d)):
 
 ### 4-3. 작성자 정렬에도 부모 우선 조건을 추가하면 어떻게 해결하는가?
 
-> **발표 답변 · 변경 제안** — **부모 조건을 먼저 지키고, 지금 출력할 수 있는 커밋끼리만 작성자 이름을 비교합니다.** [남은 부모 수가 0인 커밋만 넣는 규칙](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L51-L55)을 유지하고 [다음 커밋을 꺼내는 큐](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L50)를 작성자명과 생성 순번으로 비교하는 최소 힙으로 바꾸겠습니다. 예제에서 3과 4는 모두 Ada지만 4는 2를 기다려야 하므로 1·3·2·4가 됩니다.
+> **발표 답변** — **부모가 모두 나온 커밋만 후보로 넣고 그중 작성자 이름이 가장 앞서는 커밋을 꺼내겠습니다.** 지금은 [작성자순 LOG가 전체 커밋을 한 번에 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)하기 때문에 자식 Ada가 부모 Alice보다 먼저 나옵니다. 이를 고치려면 [Kahn 위상 정렬에서 부모 수가 0이 되는 조건](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L55)은 유지하고, 먼저 들어온 순서대로 꺼내던 큐를 [작성자명과 등록 순번을 비교하는 최소 힙](https://github.com/hollith7-web/mini-git/blob/3361e53e6b3b78bbda68833d6f40c070c08633dd/review/author_order.py#L9-L27)으로 바꿉니다. 예제에서는 1 다음에 Ada의 3이 먼저 나오지만 같은 Ada의 4는 부모 2가 아직 남아 있어 기다립니다. 최종 순서는 **1 → 3 → 2 → 4**입니다.
+
+**현재 동작과 제안 코드의 범위** — 실제 `LOG --sort-by=author`는 기존대로 작성자명으로 전체 정렬합니다. 아래 변경안은 [평가용 파일](https://github.com/hollith7-web/mini-git/blob/3361e53e6b3b78bbda68833d6f40c070c08633dd/review/author_order.py)에 따로 구현했고 `python demo.py 4-3`에서 기존 결과와 비교할 수 있습니다. 아래 두 단계는 요구사항이 바뀌었을 때 실제 프로그램에 적용하는 방법입니다.
 
 **코드로 확인하기**
 
-현재 [모든 커밋을 작성자순으로 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L92-L95)하면 Ada의 3이 부모 Alice의 1보다 앞섭니다. [안정 정렬은 같은 이름 사이의 순서만 보존](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37)하므로 위상 정렬 결과를 작성자순으로 다시 정렬해도 이 문제는 남습니다.
+#### 1. 작성자순 LOG가 호출하는 함수만 바꿉니다
+
+[cli.py의 LOG 분기](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L106-L114)는 이미 작성자 옵션을 `repo.log("author")`로 전달합니다. 명령 해석은 그대로 둡니다. [repository.py의 Repository.log](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)에서 바꿀 핵심은 마지막 반환문입니다.
+
+```diff
+-    return merge_sort(commits, key=lambda commit: commit.author)
++    return list(author_first(self.graph))
+```
+
+기존 호출은 모든 커밋의 이름을 비교합니다. 새 호출은 **부모와 자식의 연결까지 확인할 수 있도록 그래프 전체를 전달**합니다. `author_first`가 커밋을 한 건씩 내보내므로 `list(...)`로 모아 기존 작성자순 반환 형태를 유지합니다.
 
 <details>
-<summary>코드 보기 · 현재 작성자순이 부모보다 자식을 먼저 보여 줄 수 있는 이유 · repository.py 88–95행</summary>
+<summary>적용할 코드 보기 · mini_git/repository.py의 import와 log 메서드 전체</summary>
 
-[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)
+먼저 [review/author_order.py](https://github.com/hollith7-web/mini-git/blob/3361e53e6b3b78bbda68833d6f40c070c08633dd/review/author_order.py)를 `mini_git/author_order.py`로 복사합니다. 그다음 `mini_git/repository.py` 상단의 기존 import 옆에 한 줄을 추가합니다.
 
 ```python
-def log(self, order: str | None = None) -> Iterable[Commit]:
-    if order is None:
-        return self.graph.topological_order()
-    # 옵션이 있는 두 경우 모두 병합 정렬을 사용하고 비교 기준만 바꾼다.
-    commits = self.graph.commits.values()
-    if order == "date":
-        return merge_sort(commits, key=lambda commit: commit.timestamp)
-    return merge_sort(commits, key=lambda commit: commit.author)
+from .author_order import author_first
+```
+
+`Repository` 클래스 안의 기존 `log` 메서드를 아래 코드로 교체합니다. 기본 LOG의 큐와 날짜순의 병합 정렬은 유지합니다.
+
+```python
+    def log(self, order: str | None = None) -> Iterable[Commit]:
+        if order is None:
+            return self.graph.topological_order()
+        if order == "date":
+            commits = self.graph.commits.values()
+            return merge_sort(commits, key=lambda commit: commit.timestamp)
+        return list(author_first(self.graph))
 ```
 
 </details>
 
-부모 조건을 먼저 지키겠습니다. [남은 부모가 0인 정점만 넣는 규칙](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L51-L55)은 유지하고 [먼저 들어온 항목을 꺼내는 큐](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L50)를 가장 작은 키를 꺼내는 최소 힙으로 바꾸겠습니다. 키는 작성자명과 생성 순번의 쌍입니다. 이름이 같으면 먼저 생성된 후보를 선택합니다.
+#### 2. 새 함수에서는 후보를 넣는 조건과 꺼내는 순서를 구분합니다
+
+**최소 힙**은 가장 작은 항목을 먼저 꺼낼 수 있도록 원소의 위치를 관리하는 자료구조입니다. 이 예제에서는 가장 작은 항목이 **현재 출력할 수 있는 커밋 중 이름이 사전순으로 가장 앞선 사람의 커밋**입니다.
+
+| 작업 | [기존 기본 LOG](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L38-L55) | [제안한 작성자순 LOG](https://github.com/hollith7-web/mini-git/blob/3361e53e6b3b78bbda68833d6f40c070c08633dd/review/author_order.py#L9-L27) |
+|---|---|---|
+| 후보가 될 조건 | 남은 부모 수가 0 | 동일합니다. 이름이 아무리 앞서도 부모가 남으면 제외합니다. |
+| 후보 등록 | `ready.append(child)` | `push(ready, priority[child])`로 우선순위를 함께 넣습니다. |
+| 다음 후보 선택 | `ready.popleft()`로 가장 먼저 들어온 커밋을 꺼냅니다. | `pop_smallest(ready)`로 가장 작은 우선순위의 커밋을 꺼냅니다. |
+| 출력 후 처리 | 그 자식들의 남은 부모 수를 1씩 줄입니다. | 동일합니다. 0이 된 자식은 **다음 선택 전에** 바로 힙에 넣습니다. |
+
+[비교할 값](https://github.com/hollith7-web/mini-git/blob/3361e53e6b3b78bbda68833d6f40c070c08633dd/review/author_order.py#L15-L19)은 `(commit.author, sequence, key)`입니다. 첫째 값은 작성자명, 둘째는 커밋이 저장소에 등록된 순번, 셋째는 커밋을 다시 찾을 해시입니다. 이름이 같으면 등록 순번이 빠른 후보를 고릅니다. 이 동률 규칙은 **동시에 출력 가능한 후보끼리만** 적용합니다. 아직 부모가 남아 있는 커밋은 등록 순번도 비교하지 않습니다.
 
 <details>
-<summary>코드 보기 · 먼저 준비된 순서 대신 작성자명으로 선택할 곳 · graph.py 48–55행</summary>
+<summary>제안 코드 보기 · author_first 전체 · review/author_order.py 9–27행</summary>
 
-[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L55)
+[실행한 원본](https://github.com/hollith7-web/mini-git/blob/3361e53e6b3b78bbda68833d6f40c070c08633dd/review/author_order.py#L9-L27)
 
 ```python
-while ready:
-    commit_hash = ready.popleft()
-    yield self.commits[commit_hash]
-    for child in self.children[commit_hash]:
-        # 부모가 둘이면 2 → 1 → 0이 되어야 자식 차례가 온다.
-        remaining[child] -= 1
-        if remaining[child] == 0:
-            ready.append(child)
+def author_first(graph: CommitGraph) -> Iterator[Commit]:
+    """부모가 모두 나온 후보 중 작성자명, 등록 순번이 가장 작은 커밋을 꺼낸다."""
+    remaining = {}
+    priority = {}
+    ready = []
+
+    for sequence, (key, commit) in enumerate(graph.commits.items()):
+        remaining[key] = len(commit.parents)
+        priority[key] = (commit.author, sequence, key)
+        if remaining[key] == 0:
+            push(ready, priority[key])
+
+    while ready:
+        author, sequence, key = pop_smallest(ready)
+        yield graph.commits[key]
+        for child in graph.children[key]:
+            remaining[child] -= 1
+            if remaining[child] == 0:
+                push(ready, priority[child])
+```
+
+`remaining`은 커밋별로 남은 부모 수, `priority`는 비교할 값, `ready`는 지금 출력 가능한 후보만 들어 있는 힙입니다. 시작할 때 루트를 넣는 곳과 반복 중 마지막 부모를 처리하는 곳 모두 `push`로 바꿔야 합니다.
+
+</details>
+
+<details>
+<summary>최소 힙 코드 보기 · push와 pop_smallest · review/author_order.py 30–60행</summary>
+
+[삽입](https://github.com/hollith7-web/mini-git/blob/3361e53e6b3b78bbda68833d6f40c070c08633dd/review/author_order.py#L30-L39)은 새 원소를 끝에 추가한 뒤 위쪽 원소보다 작으면 자리를 바꿉니다. [삭제](https://github.com/hollith7-web/mini-git/blob/3361e53e6b3b78bbda68833d6f40c070c08633dd/review/author_order.py#L42-L60)는 맨 위의 최솟값을 꺼낸 뒤 마지막 원소를 위에 놓고 더 작은 자식과 교환하며 내립니다. 여기서 위아래 관계는 힙 내부의 위치를 가리킵니다. 커밋의 부모 관계는 변경하지 않습니다.
+
+```python
+def push(heap, item):
+    """맨 뒤에 넣은 후보를 부모보다 작은 동안 위로 올린다."""
+    heap.append(item)
+    index = len(heap) - 1
+    while index > 0:
+        parent = (index - 1) // 2
+        if heap[parent] <= heap[index]:
+            break
+        heap[parent], heap[index] = heap[index], heap[parent]
+        index = parent
+
+
+def pop_smallest(heap):
+    """가장 작은 후보를 꺼내고 마지막 후보를 더 작은 자식과 바꾸며 내려보낸다."""
+    smallest = heap[0]
+    last = heap.pop()
+    if not heap:
+        return smallest
+
+    heap[0] = last
+    index = 0
+    while 2 * index + 1 < len(heap):
+        child = 2 * index + 1
+        right = child + 1
+        if right < len(heap) and heap[right] < heap[child]:
+            child = right
+        if heap[index] <= heap[child]:
+            break
+        heap[index], heap[child] = heap[child], heap[index]
+        index = child
+    return smallest
 ```
 
 </details>
 
-[처음 준비된 루트](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46)는 Alice의 1뿐입니다. 1을 꺼낸 뒤에는 Bora의 2와 Ada의 3 중 3을 고릅니다. 4도 Ada지만 아직 2를 기다리므로 2가 먼저입니다. 예상 순서는 1·3·2·4이고 힙 삽입과 삭제가 각 정점당 한 번씩이므로 O(E+V log V)입니다.
+#### 3. 왜 3 다음에 같은 Ada의 4를 바로 꺼내지 않나요?
 
-<details>
-<summary>코드 보기 · 현재 준비 가능한 후보만 비교하는 이유 · graph.py 40–46행</summary>
+| 출력 직전 후보 | 선택 | 선택한 이유와 다음 상태 |
+|---|---|---|
+| 1 Alice | 1 | 유일한 루트입니다. 1을 출력하면 2와 3이 준비됩니다. |
+| 2 Bora, 3 Ada | 3 | 둘 다 부모 조건을 만족하며 Ada가 Bora보다 앞섭니다. 4의 남은 부모 수는 2에서 1로 줄어듭니다. |
+| 2 Bora | 2 | 4는 부모 2가 남아 후보가 아닙니다. 2를 출력하면 4의 남은 부모 수가 0이 됩니다. |
+| 4 Ada | 4 | 이제 부모 2와 3이 모두 나왔습니다. |
 
-[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46)
+**기본 LOG를 한 뒤 작성자순으로 다시 정렬하면 안 되나요?** [안정 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37)이 유지하는 것은 같은 키의 상대 순서입니다. Alice와 Ada의 이름은 다르므로 전체를 다시 정렬하면 자식 Ada가 부모 Alice보다 앞섭니다. 따라서 **매번 후보 하나를 고르는 순간에만** 작성자명을 비교합니다.
 
-```python
-# remaining은 아직 출력하지 않은 부모 수(진입차수)다.
-remaining = {}
-ready = deque()
-for commit_hash, commit in self.commits.items():
-    remaining[commit_hash] = len(commit.parents)
-    if remaining[commit_hash] == 0:
-        ready.append(commit_hash)
-```
-
-</details>
+**시간과 공간** — 커밋 V개가 힙에 한 번씩 들어갔다 나오고 연결 E개를 한 번씩 확인합니다. 이름 비교 비용을 상수로 보면 시간은 O(E + V log V), 남은 부모 수와 우선순위 표, 힙의 추가 공간은 O(V)입니다.
 
 **4-3 데모 실행과 실제 화면**
 
@@ -3760,37 +3835,13 @@ python demo.py 4-3
   부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
   현재 기본 1(Alice Kim) → 2(Bora Park) → 3(Ada Lee) → 4(Ada Lee)
   현재 작성자순 3(Ada Lee) → 4(Ada Lee) → 1(Alice Kim) → 2(Bora Park)
-  변경 후 예상  1 → 3 → 2 → 4  (준비된 후보끼리만 작성자순)
+  제안 코드 실행 1(Alice Kim) → 3(Ada Lee) → 2(Bora Park) → 4(Ada Lee)
   확인  4도 Ada지만 부모 2가 나오기 전에는 선택할 수 없습니다.
 ```
 
-**현재 코드에서 변경할 부분** [CommitGraph.topological_order · graph.py L38–55](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L38-L55) [Repository.log · repository.py L88–95](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)
+앞의 두 줄은 제출 프로그램의 기본 LOG와 작성자순 LOG입니다. **제안 코드 실행** 줄은 같은 그래프를 평가용 `author_first`에 넘겨 실제로 얻은 결과입니다.
 
-**용어 풀이**
-
-우선순위 큐는 먼저 넣은 시점 대신 정해진 우선순위에 따라 다음 원소를 꺼내는 자료구조입니다. 최소 힙은 가장 작은 키를 맨 위에 유지하는 구현 방법입니다. 여기서는 먼저 부모 조건을 통과한 커밋끼리만 비교합니다.
-
-**예제에 적용하기** — 위상 정렬의 준비 큐에서 [다음 정점을 고르는 규칙](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L50)을 바꿉니다. [남은 부모 수가 0](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L51-L55)인 커밋만 후보에 넣고 그중 작성자명이 가장 앞선 커밋을 꺼냅니다. 작성자가 같을 때 생성 순서를 보존하려면 비교 키를 (작성자명, 생성 순번)으로 둡니다. 수행 효율을 위해 이 키를 비교하는 최소 힙을 직접 구현할 수 있습니다.
-
-**예제로 비교.** [현재 전역 작성자순](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L92-L95)은 3, 4, 1, 2입니다. 강화된 조건에서는 루트 1을 먼저 출력합니다. 이제 2(Bora)와 3(Ada)가 준비되어 3을 고릅니다. 4는 2의 출력을 기다려야 하므로 최종 순서는 **1, 3, 2, 4**입니다. 부모가 Z이고 자식이 A인 경우에도 부모 우선이므로 작성자 우선순위의 적용 범위는 준비된 정점 사이입니다. 힙 삽입·삭제는 정점마다 한 번이고 간선은 한 번씩 처리해 O(E+V log V)입니다. [현재 두 정렬의 차이 · test_mini_git.py L139–151](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L139-L151)
-
-**더 살펴볼 점** — 준비 집합의 변화는 `{1} → {2, 3} → {2} → {4}`입니다. 단순히 위상 정렬 결과를 작성자명으로 다시 [안정 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37)하면 서로 다른 키의 순서는 바뀔 수 있습니다. 예제의 3이 부모 1보다 앞서게 됩니다. 따라서 준비 집합에서 꺼내는 시점에만 작성자 우선순위를 적용해야 합니다.
-
-<details>
-<summary>현재 코드 펼치기 · mini_git/repository.py 88–95행</summary>
-
-```python
-def log(self, order: str | None = None) -> Iterable[Commit]:
-    if order is None:
-        return self.graph.topological_order()
-    # 옵션이 있는 두 경우 모두 병합 정렬을 사용하고 비교 기준만 바꾼다.
-    commits = self.graph.commits.values()
-    if order == "date":
-        return merge_sort(commits, key=lambda commit: commit.timestamp)
-    return merge_sort(commits, key=lambda commit: commit.author)
-```
-
-</details>
+**실제 적용 시 바뀌어야 하는 테스트** — [기존 작성자순 테스트](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L139-L150)의 그래프는 위 데모와 다릅니다. 여기서는 01(C)과 03(A)이 루트이고 02(A)는 01의 자식입니다. 따라서 새 조건에서 기대 순서는 `03, 01, 02, 04`입니다. 현재 제출물은 기존 요구를 유지하므로 그 테스트의 기대값도 유지했습니다. 적용 후에는 모든 부모가 자식보다 먼저 나왔는지, 동시에 준비된 동일 작성자끼리 등록 순번을 따르는지, 기본 LOG와 날짜순은 그대로인지 따로 확인합니다.
 
 **함수 직접 호출 결과**
 
@@ -3799,7 +3850,7 @@ None [('00000001', 'Alice Kim'), ('00000002', 'Bora Park'), ('00000003', 'Ada Le
 author [('00000003', 'Ada Lee'), ('00000004', 'Ada Lee'), ('00000001', 'Alice Kim'), ('00000002', 'Bora Park')]
 ```
 
-**부모 우선 조건 추가 시 예상 결과** — 기본 로그 1·2·3·4, 현재 작성자순 3·4·1·2와 달리 준비된 후보만 작성자순으로 고르면 1·3·2·4가 됩니다.
+**제안 코드와 비교** — 기본 로그 1·2·3·4, 현재 작성자순 3·4·1·2와 달리 준비된 후보만 작성자순으로 고르면 1·3·2·4가 됩니다.
 
 <details>
 <summary>PowerShell에서 같은 결과 확인하기 · 블록 전체를 복사해 실행</summary>
