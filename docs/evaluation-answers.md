@@ -62,7 +62,7 @@ python demo.py review --step
 
 **작성자 검색과 정렬은 어떻게 다른가요?** [1-6 예제](#q1-6)에서 `SEARCH --author="Ada Lee"`는 Ada의 3·4 두 건만 남깁니다. `LOG --sort-by=author`는 Ada Lee → Alice Kim → Bora Park 순으로 3·4·1·2 네 건을 모두 출력합니다. [작성자 조회](../mini_git/index.py#L33-L34) · [정렬 키 선택](../mini_git/repository.py#L88-L95)
 
-명령 이름은 대소문자를 구분하지 않습니다. 옵션은 표에 적힌 소문자 그대로 입력하고 공백을 포함하는 값은 따옴표로 묶으세요. PATH와 ANCESTORS에는 현재 세션에서 발급된 전체 해시를 씁니다. [명령과 인자 개수](../mini_git/cli.py#L14-L31)
+[명령 이름만 대문자로 변환](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L66-L70)하므로 `LoG --sort-by=author`는 실행되지만 [`LOG --sort-by=AUTHOR`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L106-L114)와 [`SEARCH --AUTHOR=Ada`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L131-L143)는 `Invalid args`입니다. [브랜치 이름](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L39-L52)도 구분하므로 `BRANCH Feature`로 만들었다면 `switch Feature`로 전환합니다. 옵션은 표에 적힌 소문자 그대로 입력하고 공백을 포함하는 값은 따옴표로 묶으세요. PATH와 ANCESTORS에는 현재 세션에서 발급된 전체 해시를 씁니다. [명령과 인자 개수](../mini_git/cli.py#L14-L31)
 
 ### 1. 실행할 폴더에서 PowerShell 열기
 
@@ -3899,7 +3899,9 @@ for order in (None, 'author'):
 
 ### 4-4. 카운터와 난수 ID를 교체하면 테스트·재현성·디버깅은 어떻게 변하는가?
 
-> **발표 답변 · 변경 제안** — [카운터는 같은 순서로 실행하면 같은 ID가 나옵니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L54-L69). 난수로 바꾸면 ID와 [동률 경로의 선택](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L114)이 달라질 수 있으므로 실제 ID와 부모를 기록하고, 테스트에는 고정 시드나 지정한 후보열을 쓰겠습니다. [현재 중복 검사는 예외만 발생](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L23-L26)시키므로 등록 전 재시도가 필요합니다. A·A·B를 순서대로 주면 두 번째 A를 버리고 B가 저장돼야 합니다.
+> **발표 답변** — 카운터는 저장할 때마다 1씩 증가하는 번호이고, 난수 ID는 생성기가 뽑은 값입니다. 지금은 [새 저장소마다 1부터 시작](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L17-L24)하므로 같은 순서로 커밋하면 첫 ID가 항상 `00000001`입니다. 난수로 바꾸면 같은 명령을 반복해도 ID가 달라질 수 있어 [번호를 미리 적어 둔 PATH 테스트](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L45-L68)가 실패할 수 있습니다. 그래서 **기능 테스트는 반환된 ID로 부모 관계를 검사하고, 특정 오류를 재현할 때는 발급 순서를 고정하겠습니다.** 특히 [최단 경로가 여러 개면 ID 사전순으로 선택](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L100-L114)하므로 디버깅할 때는 명령뿐 아니라 실제 ID와 부모 목록도 기록하겠습니다. [현재 중복 ID는 예외로 거부](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L23-L26)하므로 난수 방식에는 저장 전에 중복 후보를 다시 뽑는 절차도 추가하겠습니다.
+
+**이 과제에서는 어느 쪽이 적합한가요?** 한 세션에서 명령을 순서대로 시연하고 결과를 대조하므로 카운터를 유지하겠습니다. [현재 ID](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L54-L69)는 커밋 내용으로 계산한 값이 아니라 번호를 최소 8자리 16진수로 표시한 값입니다. 서로 다른 저장소의 첫 커밋은 내용이 달라도 같은 ID를 받습니다. 여러 저장소에서 독립적으로 ID를 만들 때는 충분히 넓은 범위의 난수가 번호 중복 가능성을 낮출 수 있지만 유일성을 보장하지는 않습니다.
 
 **코드로 확인하기**
 
@@ -3980,15 +3982,73 @@ python demo.py 4-4
 
 **현재 코드에서 변경할 부분** [Repository.__init__ · repository.py L17–24](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L17-L24) [Repository._record · repository.py L54–69](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L54-L69) [CommitGraph.add · graph.py L23–31](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L23-L31)
 
-**용어 풀이**
+#### 1. 테스트에서 어떤 값이 깨지고 무엇을 검사해야 하나요?
 
-카운터는 매번 일정하게 증가하는 번호입니다. 난수는 생성기로 뽑은 값이고 시드는 그 생성기의 초기 상태를 정하는 입력입니다. 재현성이란 같은 조건으로 다시 실행했을 때 같은 현상을 확인할 수 있는 성질입니다.
+| 검사 목적 | 현재 코드에서 확인할 부분 | 난수로 바꿀 때의 검사 방법 |
+|---|---|---|
+| CLI 명령과 출력 | [입력과 기대 출력에 모두 번호가 들어갑니다.](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L45-L68) | 첫 ID가 `000000af`라면 `path 00000001 00000004`의 출발점부터 없을 수 있습니다. 이 테스트에는 미리 정한 ID를 차례로 반환하는 생성기를 연결해 입력과 기대 출력을 일치시킵니다. |
+| 부모와 브랜치 | [이미 반환된 커밋의 해시로 검사합니다.](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L93-L112) | 두 ID가 서로 다르고, 둘째의 유일한 부모가 첫째이며, 현재 브랜치가 둘째를 가리키면 통과입니다. 특정 번호를 요구할 필요가 없습니다. |
+| 검색 | [검색 결과를 고정 번호 목록과 비교합니다.](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L113-L123) | 검색에 걸려야 할 커밋의 실제 `.hash`를 저장해 결과와 순서까지 비교합니다. |
 
-**예제에 적용하기** — 카운터는 새 세션에서 같은 순서로 커밋하면 [같은 해시](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L57-L68)가 나오므로 README의 명령을 복사할 수 있고 문제 경로도 재현하기 쉽습니다. 난수는 실행마다 값이 달라질 수 있고 이미 발급한 값과 충돌할 수 있습니다. 등록 전 [기존 키](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L25-L26)를 확인하고 충돌하면 새 후보를 뽑아야 합니다.
+예를 들어 [`Repository._record`가 반환하는 커밋](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69)을 이용하면 두 발급 방식에 공통으로 쓸 수 있는 검사는 다음과 같습니다. 초기화한 빈 저장소에서 실행하는 예시입니다.
 
-**테스트 설계.** 생성기를 주입해 테스트에서는 [고정 시드](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L155-L164) 또는 정해 둔 후보열을 사용합니다. 예를 들어 후보 A, A, B를 주면 두 번째 커밋은 [A 충돌](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L25-L26) 뒤 B로 등록돼야 합니다. 기능 테스트는 반환된 ID로 부모·경로를 검증하고, 동률 경로는 [실제 발급된 해시](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L105-L113)로 기대 문자열을 계산합니다. 난수 ID를 카운터로 되돌릴 때는 기존 ID와 충돌하지 않도록 다음 카운터를 정해야 합니다. 운영 디버깅에서는 실제 발급 ID와 부모 관계를 함께 기록해야 같은 이력을 복원할 수 있습니다. [고정 시드를 쓴 그래프 테스트 · test_mini_git.py L155–164](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L155-L164)
+```python
+first = repo.commit("root")
+second = repo.commit("child")
+assert first.hash != second.hash
+assert second.parents == (first.hash,)
+assert repo.head == second.hash
+```
 
-**더 살펴볼 점** — 난수 후보가 계속 충돌하면 재시도 횟수에 상한을 두고 명시적인 실패를 반환하도록 설계할 수 있습니다. 실패 시 그래프 크기, 브랜치 끝, 색인이 호출 전과 같은지 확인합니다. 사전순 동률 테스트에는 생성 순서가 B, A인 두 후보를 넣어 [ID 비교](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L105-L113)가 생성 순서에 우연히 의존하는지도 검증합니다.
+#### 2. 재현하려는 것이 ID인가요, 경로인가요, 출력 전체인가요?
+
+**재현성**은 같은 조건에서 같은 현상을 다시 관찰할 수 있는 성질입니다. 카운터도 앞에 커밋이 하나 더 들어가면 이후 번호가 밀립니다. 또 [시각은 저장할 때마다 현재 UTC 시각을 읽으므로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L57-L63) ID가 같아도 전체 출력까지 같지는 않습니다.
+
+**시드**는 의사난수 생성기의 시작 상태를 정하는 값입니다. 같은 생성 방식과 시드, 같은 순서와 횟수로 값을 뽑으면 같은 후보열을 얻습니다. 중간에 한 번 더 뽑으면 이후 값이 밀릴 수 있습니다. [기존 테스트의 `Random(135)`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L155-L164)는 시험용 그래프의 부모 선택을 반복하기 위한 설정입니다. 현재 커밋 ID 발급에는 쓰지 않습니다.
+
+**같은 그래프인데 PATH가 달라지는 예** — 루트 R에서 왼쪽 L과 오른쪽 U로 갈라졌다가 M에서 병합합니다. R에서 M까지 두 길은 모두 간선 2개입니다. [BFS로 거리를 구한 뒤](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L87-L98) [거리를 1 줄이는 후보 중 사전순으로 앞선 ID를 고릅니다.](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L100-L114)
+
+| 실험 | L의 ID | U의 ID | 선택된 경로 |
+|---|---|---|---|
+| 처음 발급 | `00000002` | `00000003` | R → L → M |
+| 두 ID만 교환 | `00000003` | `00000002` | R → U → M |
+
+<details>
+<summary>PowerShell에서 두 경우 비교하기 · 현재 그래프에 ID를 직접 지정하는 실험</summary>
+
+```powershell
+@'
+from datetime import datetime, timezone
+from mini_git.graph import CommitGraph
+from mini_git.models import Commit
+
+for left, right in [("00000002", "00000003"), ("00000003", "00000002")]:
+    graph = CommitGraph()
+    root, end = "00000001", "00000004"
+    for key, name, parents in [(root, "R", ()), (left, "L", (root,)),
+                               (right, "U", (root,)), (end, "M", (left, right))]:
+        graph.add(Commit(key, name, "Ada", datetime.now(timezone.utc), parents))
+    path = graph.shortest_path(root, end)
+    print(" -> ".join(graph.get(key).message for key in path), len(path) - 1)
+'@ | python -
+```
+
+```text
+R -> L -> M 2
+R -> U -> M 2
+```
+
+</details>
+
+**디버깅할 때**는 명령 순서, 현재 브랜치, 각 커밋의 실제 ID와 부모 ID 목록, PATH의 출발점과 목적지를 함께 남깁니다. 위 사례는 두 번 모두 가운데 ID가 `00000002`입니다. ID와 커밋의 대응을 기록하지 않으면 서로 다른 분기를 거쳤다는 사실을 놓칩니다. 먼저 최단 거리가 2인지 확인하고, 그다음 두 후보 중 사전순으로 앞선 ID를 골랐는지 확인합니다.
+
+#### 3. 중복이 발생하거나 카운터로 되돌리면 어떻게 하나요?
+
+여기서 **충돌**은 서로 다른 커밋에 같은 ID 문자열을 발급하려는 상황입니다. [현재 `CommitGraph.add`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L23-L32)는 같은 ID가 이미 있으면 덮어쓰기 전에 `ValueError`를 냅니다. [4-4 데모의 A, A, B 문구](https://github.com/hollith7-web/mini-git/blob/3361e53e6b3b78bbda68833d6f40c070c08633dd/review/questions.py#L218-L225)는 변경 후 기대 동작을 설명합니다. 실제 재시도는 아래와 같이 제안합니다.
+
+1. **발급 전 검사** — [`_record`에서 커밋을 만들기 전](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L54-L63)에 후보를 뽑고 `candidate in self.graph.commits`이면 다시 뽑습니다. 테스트에서는 후보를 A, A, B로 고정합니다. 첫 커밋은 A, 둘째는 A를 건너뛰고 B가 되어야 합니다. 이렇게 하면 우연히 중복이 나올 때까지 기다릴 필요가 없습니다.
+2. **계속 중복될 때** — 예를 들어 커밋당 최초 시도를 포함해 10회로 제한하면 고장 난 생성기가 같은 값만 반환해도 무한 반복을 막습니다. 10은 제안값입니다. 전부 중복이면 [그래프·역색인·브랜치를 갱신하기 전](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69)에 실패를 알리고, 세 곳 모두 호출 전 상태인지 검사합니다.
+3. **카운터로 복귀할 때** — 빈 저장소라면 1부터 시작합니다. 기존 이력을 유지한다면 과거 ID와 부모 참조는 그대로 두고 이미 사용한 번호를 건너뜁니다. 예를 들어 `00000001`과 `00000003`이 있으면 2를 발급하고 다음에는 3을 건너뛰어 4를 발급합니다.
 
 <details>
 <summary>현재 코드 펼치기 · mini_git/repository.py 54–69행</summary>
