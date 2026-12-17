@@ -1,6 +1,6 @@
 # Mini Git 동료평가 문항별 상세 답변
 
-[23개 문항 목차](#questions) · [2-1 커밋과 HEAD부터 읽기](#q2-1) · [알고리즘](#q3-1) · [설계 변경](#q4-1) · [보너스](#q5-1)
+[명령어 모음](#commands) · [23개 문항 목차](#questions) · [2-1 커밋과 HEAD부터 읽기](#q2-1) · [알고리즘](#q3-1) · [설계 변경](#q4-1) · [보너스](#q5-1)
 
 ## 동료평가 시작하기
 
@@ -22,6 +22,47 @@ python demo.py review --step
 다른 PC에서는 아래 1단계에서 저장소를 받은 폴더를 사용하세요.
 
 **추천 진행 순서**는 PowerShell에서 `python demo.py review --step`으로 문항 23개를 순서대로 확인하고, 평가자가 요청한 입력은 `python main.py`에서 직접 실행한 뒤, 마지막에 자동 테스트 결과를 확인하는 것입니다. 화면 왼쪽에는 이 답변서를, 오른쪽에는 PowerShell을 열어 두면 문항과 출력을 함께 볼 수 있습니다.
+
+<a id="commands"></a>
+
+### 명령어 모음
+
+**PowerShell에서 실행** · `PS ...>`가 보일 때 아래 명령 중 필요한 한 줄을 입력합니다. `mini-git>`가 보이면 `QUIT`으로 종료한 뒤 실행합니다.
+
+| 명령 | 용도 |
+|---|---|
+| `python main.py` | 새 세션을 열고 직접 명령 입력 |
+| `python demo.py review --step` | 23문항을 한 문항씩 진행. Enter로 다음 문항, q로 종료 |
+| `python demo.py review` | 23문항을 쉬지 않고 실행 |
+| `python demo.py 4-1` | 병목 측정 한 문항만 실행. 번호를 1-1~5-3 중 원하는 [문항 번호](#questions)로 교체 |
+| `python demo.py` | 기능 6개와 보너스 3개만 요약해서 실행 |
+| `python demo.py 1-6 --raw` | 검색과 정렬의 전체 CLI 입출력 확인. 번호를 빼면 9개 원본 시연 실행 |
+| `python -B -m unittest discover -s tests -v` | 자동 테스트 16개 실행 |
+
+**Mini Git 안에서 실행** · `python main.py`로 시작해 `mini-git>`가 보이면 입력합니다. 아래는 명령별 예시입니다. 분기와 병합을 순서대로 실행하려면 [전체 입력 예제](../README.md#재현-예제)를 사용하세요.
+
+| 입력 예시 | 실행 결과 또는 조건 |
+|---|---|
+| [`INIT "Alice Kim"`](#q1-1) | 첫 호출은 빈 main과 사용자를 설정합니다. 다시 호출하면 이후 작성자만 바뀝니다. |
+| [`COMMIT "Initial commit"`](#q1-2) | 현재 브랜치에 커밋을 추가합니다. 첫 커밋에는 부모가 없습니다. |
+| [`BRANCH feature`](#q1-2) | 현재 끝을 가리키는 feature를 만듭니다. 선택한 브랜치는 유지합니다. |
+| [`SWITCH feature`](#q1-2) | 다음 커밋을 기록할 브랜치를 feature로 바꿉니다. |
+| [`MERGE feature`](#q5-2) | main에서 실행하면 main과 feature의 끝을 부모로 새 커밋을 만듭니다. 두 끝이 서로 달라야 하고 비어 있으면 안 됩니다. |
+| [`LOG`](#q1-3) | 전체 이력을 부모가 자식보다 먼저 나오도록 출력합니다. |
+| [`LOG --sort-by=date`](#q1-6) | 전체 이력을 UTC 생성 시각 오름차순으로 출력합니다. |
+| [`LOG --sort-by=author`](#q1-6) | 전체 이력을 작성자 이름 오름차순으로 정렬합니다. 이름이 같으면 등록 순서를 유지합니다. |
+| [`SEARCH login`](#q3-5) | 메시지에서 단어 login을 찾습니다. 대소문자는 구분하지 않습니다. |
+| [`SEARCH "login feature"`](#q3-5) | 두 단어가 이 순서대로 붙어 있는 메시지만 찾습니다. |
+| [`SEARCH --author="Ada Lee"`](#q1-6) | 작성자 전체 이름이 대소문자까지 정확히 일치하는 커밋만 출력합니다. |
+| [`PATH 00000002 00000003`](#q1-4) | 부모와 자식 양쪽으로 이동해 가장 짧은 경로를 찾습니다. |
+| [`ANCESTORS 00000004`](#q1-5) | 4에서 부모만 따라가며 모든 조상을 한 번씩 출력합니다. 4 자신은 제외합니다. |
+| [`DIFF "before file.txt" "after file.txt"`](#q5-1) | 실제로 존재하는 UTF-8 파일 두 개를 비교합니다. 예제 파일은 `python demo.py diff`로 자동 준비해 시연할 수 있습니다. |
+| [`BENCHMARK`](#q5-3) | 기본 250·1,000·2,500개로 두 정렬을 비교합니다. `BENCHMARK 100 500`처럼 크기를 지정할 수도 있습니다. |
+| `EXIT` 또는 `QUIT` | 세션을 종료합니다. 메모리에 보관한 커밋은 사라집니다. |
+
+**작성자 검색과 정렬은 어떻게 다른가요?** [1-6 예제](#q1-6)에서 `SEARCH --author="Ada Lee"`는 Ada의 3·4 두 건만 남깁니다. `LOG --sort-by=author`는 Ada Lee → Alice Kim → Bora Park 순으로 3·4·1·2 네 건을 모두 출력합니다. [작성자 조회](../mini_git/index.py#L33-L34) · [정렬 키 선택](../mini_git/repository.py#L88-L95)
+
+명령 이름은 대소문자를 구분하지 않습니다. 옵션은 표에 적힌 소문자 그대로 입력하고 공백을 포함하는 값은 따옴표로 묶으세요. PATH와 ANCESTORS에는 현재 세션에서 발급된 전체 해시를 씁니다. [명령과 인자 개수](../mini_git/cli.py#L14-L31)
 
 ### 1. 실행할 폴더에서 PowerShell 열기
 
