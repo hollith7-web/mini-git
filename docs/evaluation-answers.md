@@ -71,7 +71,7 @@ python demo.py review --step
 
 **이미 순서대로 등록하는데 왜 날짜순으로 정렬하나요?** 두 순서가 같을 때가 많지만 등록 순서가 시각 순서를 보장하지는 않습니다. [현재 시각을 읽어 저장](../mini_git/repository.py#L54-L69)하므로 시스템 시계가 뒤로 조정될 수도 있습니다. [단위 테스트](../tests/test_mini_git.py#L139-L150)에서는 01·02·03·04에 기준 시각으로부터 각각 5초·10초·1초·10초를 지정합니다. 날짜순은 **03 → 01 → 02 → 04**입니다. 같은 10초인 02와 04는 [안정 정렬](#q3-4) 덕분에 등록 순서를 유지합니다. 두 정렬 옵션은 기본 LOG의 위상 정렬을 거치지 않습니다.
 
-**작성자 검색과 정렬은 어떻게 다른가요?** [1-6 예제](#q1-6)에서 `SEARCH --author="Ada Lee"`는 Ada의 3·4 두 건만 남깁니다. `LOG --sort-by=author`는 Ada Lee → Alice Kim → Bora Park 순으로 3·4·1·2 네 건을 모두 출력합니다. [작성자 조회](../mini_git/index.py#L33-L34) · [정렬 키 선택](../mini_git/repository.py#L88-L95)
+**작성자 검색과 정렬은 어떻게 다른가요?** [1-6 예제](#q1-6)에서 `SEARCH --author="Ada Lee"`는 Ada의 3·4 두 건만 남깁니다. `LOG --sort-by=author`는 Ada Lee → Alice Kim → Bora Park 순으로 3·4·1·2 네 건을 모두 출력합니다. [작성자 조회](../mini_git/index.py#L33-L34) · [정렬 키 선택](../mini_git/repository.py#L88-L95) · [정렬별 안정성·시간·공간 비교표](#sorting-guide)
 
 [명령 이름만 대문자로 변환](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L66-L70)하므로 `LoG --sort-by=author`는 실행되지만 [`LOG --sort-by=AUTHOR`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L106-L114)와 [`SEARCH --AUTHOR=Ada`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L131-L143)는 `Invalid args`입니다. [브랜치 이름](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L39-L52)도 구분하므로 `BRANCH Feature`로 만들었다면 `switch Feature`로 전환합니다. 옵션은 표에 적힌 소문자 그대로 입력하고 공백을 포함하는 값은 따옴표로 묶으세요. PATH와 ANCESTORS에는 현재 세션에서 발급된 전체 해시를 씁니다. [명령과 인자 개수](../mini_git/cli.py#L14-L31)
 
@@ -3966,6 +3966,63 @@ print(g.shortest_path(b, c))
 ### 3-4. 직접 구현한 정렬의 평균·최악 복잡도와 안정성은?
 
 > **발표 답변** — [병합 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L18-L43)은 매 단계 n개를 약 log₂n단계에 걸쳐 처리해 평균·최악 O(n log n)입니다. [삽입 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L49-L59)은 원소마다 앞의 값을 밀 수 있어 평균·최악 O(n²), 이미 정렬됐을 때 O(n)입니다. **안정 정렬은 비교 기준인 키가 같은 항목끼리 입력 순서를 유지하고, 불안정 정렬은 그 순서를 보장하지 않습니다.** 이 프로젝트의 두 구현은 모두 안정적입니다. 병합은 [같으면 왼쪽을 먼저 선택](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37)하고 삽입은 [더 큰 값만 이동](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L54-L58)하기 때문입니다.
+
+<a id="sorting-guide"></a>
+
+#### 정렬 알고리즘 한눈에 비교하기
+
+**먼저 구분할 세 가지 기준**
+
+- **안정성**은 같은 키를 가진 두 항목의 상대 순서를 지키는 성질입니다. 작성자 A의 커밋이 2번, 3번 순으로 들어왔다면 이름만 비교해도 2번이 앞에 남아야 안정적입니다. 불안정 정렬에서도 순서가 유지되는 입력은 있습니다.
+- **시간복잡도**는 입력이 커질 때 비교·이동 등 작업량이 얼마나 늘어나는지 나타냅니다. 최선과 최악은 크기가 같은 입력 중 가장 적게, 가장 많이 일하는 경우입니다. 평균은 여기서 서로 다른 키가 무작위 순서로 들어온 경우를 기준으로 합니다.
+- **추가 공간**은 입력 외에 쓰는 메모리입니다. 아래 표에서는 새로 만든 결과 목록과 재귀 호출에 필요한 공간도 셉니다. **제자리 정렬**은 원래 배열 안에서 원소 위치를 바꾸는 방식입니다. 원본을 보존하려고 복사하면 그만큼 공간이 더 듭니다.
+
+`n`은 원소 수입니다. 키를 한 번 꺼내거나 비교하는 비용은 일정하다고 가정합니다. 아래는 **대표적인 구현 기준**이며 Mini Git에 직접 구현한 값 정렬은 첫 두 가지입니다.
+
+| 알고리즘 | 안정성 | 최선 | 평균 | 최악 | 추가 공간 |
+|---|---|---|---|---|---|
+| [병합 정렬 · Merge](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L12-L44) | 안정 | O(n log n) | O(n log n) | O(n log n) | O(n) |
+| [삽입 정렬 · Insertion](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L47-L59) | 안정 | O(n) | O(n²) | O(n²) | 여기서는 O(n), 제자리 구현은 O(1) |
+| 버블 정렬 · Bubble | 안정 | O(n) | O(n²) | O(n²) | O(1) |
+| 선택 정렬 · Selection | 불안정 | O(n²) | O(n²) | O(n²) | O(1) |
+| 퀵 정렬 · Quick | 불안정 | O(n log n) | O(n log n) | O(n²) | 재귀 평균 O(log n), 최악 O(n) |
+| 힙 정렬 · Heap | 불안정 | O(n log n) | O(n log n) | O(n log n) | O(1) |
+
+**각 정렬은 무엇을 반복하나요?**
+
+| 정렬 | 한 단계에서 하는 일 | 성능과 안정성을 결정하는 부분 |
+|---|---|---|
+| 병합 | 정렬된 두 구간의 맨 앞을 비교해 작은 항목부터 새 목록에 씁니다. | [같으면 왼쪽을 먼저 택합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L40). [현재 구현은 구간 폭을 1, 2, 4, …로 늘리며](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L17-L25) 이미 정렬된 입력도 끝까지 병합합니다. |
+| 삽입 | 앞부분을 정렬된 상태로 유지하며 새 항목을 알맞은 위치에 끼웁니다. | [더 큰 값만 뒤로 밉니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L49-L58). 작은 입력이나 제자리를 벗어난 원소가 적은 입력에 유리합니다. |
+| 버블 | 붙어 있는 두 항목의 순서가 반대일 때만 교환합니다. 한 바퀴 돌면 가장 큰 값이 끝에 놓입니다. | 동률은 교환하지 않습니다. 한 바퀴 동안 교환이 없으면 종료하는 구현에서만 최선이 O(n)입니다. |
+| 선택 | 남은 구간 전체에서 최솟값을 찾아 맨 앞과 교환합니다. | 이미 정렬돼도 최솟값을 매번 찾습니다. 교환은 최대 n−1번이지만 멀리 떨어진 항목을 바꿔 동률 순서가 깨질 수 있습니다. |
+| 퀵 | 기준값인 피벗을 정해 작은 쪽과 큰 쪽으로 나눈 뒤 각 구간을 다시 정렬합니다. | 제자리 분할 중 먼 항목을 교환합니다. 매번 절반에 가깝게 나뉘면 빠르지만 매번 0개와 n−1개로 나뉘면 작업량이 제곱으로 늘어납니다. |
+| 힙 | 가장 큰 값이 맨 위에 오도록 배열을 구성하고, 그 값을 끝으로 옮긴 뒤 남은 구간의 힙을 복구합니다. | 반복문으로 구현하면 추가 배열 없이 최악에도 O(n log n)입니다. 맨 위와 끝을 교환할 때 동률 순서가 바뀔 수 있습니다. |
+
+**불안정 정렬은 어디서 순서가 뒤집히나요?** 선택 정렬에서 `[2번 A, 2번 B, 1번 C]`를 숫자만 보고 정렬해 봅니다. 최솟값인 C를 첫 항목 A와 교환하면 `[1번 C, 2번 B, 2번 A]`가 됩니다. 숫자는 오름차순인데 A와 B의 순서는 뒤집혔습니다. **같은 값끼리 직접 교환하지 않아도** 한 항목이 다른 항목을 뛰어넘으면 이런 일이 생깁니다.
+
+<details>
+<summary>심화 · 계수 정렬과 기수 정렬은 어떻게 O(n log n)보다 빨라질 수 있나요?</summary>
+
+두 방법은 키를 서로 비교하는 대신 키의 값이나 자릿수를 배열 위치로 사용합니다. 아래는 동률 순서를 유지하도록 결과 배열을 채우는 구현입니다.
+
+| 정렬 | 안정성 | 최선·평균·최악 시간 | 추가 공간 | 유리한 조건 |
+|---|---|---|---|---|
+| 계수 정렬 · Counting | 안정 | O(n + k) | O(n + k) | 정수 키의 범위 k가 작을 때 |
+| 기수 정렬 · Radix (LSD) | 각 자리 정렬이 안정적이면 안정 | O(d × (n + b)) | O(n + b) | 자릿수 d가 작고 자리마다 가능한 값의 수 b가 제한될 때 |
+
+- **계수 정렬**은 값별 개수를 세고 누적 개수로 각 값의 위치를 정합니다. 0~100점은 k가 101이지만 0~10억이면 항목이 몇 개 없어도 큰 배열이 필요합니다.
+- **기수 정렬**은 낮은 자리부터 차례로 정렬합니다. `[12, 11]`은 일의 자리에서 `[11, 12]`가 됩니다. 십의 자리는 둘 다 1이므로 앞서 만든 순서를 지켜야 합니다. 각 자리에서 안정 정렬을 쓰는 이유입니다.
+
+</details>
+
+#### 동료평가에서 이어질 질문
+
+**왜 LOG에 병합 정렬을 썼나요?** [날짜순과 작성자순](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)은 같은 키일 때 등록 순서를 지키면서 입력 순서에 관계없이 O(n log n)에 처리할 수 있습니다. 대가는 [병합할 때 쓸 별도 목록](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L12-L16)입니다. 예를 들어 원소 8개라면 1개짜리 구간을 2개, 4개, 8개짜리로 합치는 3단계를 거칩니다. 단계마다 8개를 쓰므로 총 24번 결과 칸에 씁니다. 비교 횟수는 입력에 따라 달라집니다.
+
+**삽입 정렬도 안정적인데 왜 큰 로그에는 쓰지 않나요?** 역순 원소 8개라면 앞 원소를 총 1+2+…+7 = 28번 밀고, 1,000개라면 499,500번 밉니다. 반면 [측정 시간 5개의 중앙값](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/benchmark.py#L30-L34)을 구할 때는 목록 하나당 최대 10번만 밀면 됩니다. [성능 비교 자체](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/benchmark.py#L16-L28)에서는 두 정렬에 같은 난수 목록을 줍니다.
+
+**위상 정렬도 안정·불안정으로 구분하나요?** [기본 LOG의 Kahn 위상 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L38-L55)은 부모가 먼저 나오는 순서를 찾습니다. 커밋 V개와 부모 연결 E개를 한 번씩 처리해 시간은 O(V + E), 기존 그래프 외에 남은 부모 수와 대기열에 O(V) 공간을 씁니다. 동시에 출력할 수 있는 커밋은 대기열에 먼저 들어온 순서로 꺼냅니다. 여기서 확인할 것은 부모 우선과 대기열 규칙입니다. [작성자순에서 같은 이름의 순서를 지키는 것만으로는 서로 다른 작성자 사이의 부모 우선을 보장할 수 없습니다.](#q4-3)
 
 **코드로 확인하기**
 
