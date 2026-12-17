@@ -1,4 +1,4 @@
-"""Run the peer-review examples through the real Mini Git CLI."""
+"""실제 main.py에 예제 명령을 보내고 입력과 출력을 한 줄씩 짝지어 보여 준다."""
 
 import argparse
 import subprocess
@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 
 ENTRY = Path(__file__).resolve().with_name("main.py")
+# 공통 이력을 순서대로 만든다. island는 첫 커밋 전에 갈라져 독립된 루트가 된다.
 ROOT = ['init "Alice Kim"', "branch island", 'commit "Initial commit"']
 FORK = ROOT + [
     "branch feature",
@@ -21,7 +22,7 @@ FORK = ROOT + [
 MERGED = FORK + ["merge feature"]
 ISLAND = ["switch island", 'commit "Independent root"']
 
-# Each case starts a fresh repository so its hashes also work in isolation.
+# 문항마다 새 저장소에서 시작한다. 한 문항만 실행해도 해시는 1부터 시작한다.
 CASES = {
     "1-1": ("초기화와 첫 커밋", [
         "log", 'iNiT "Alice Kim"', "log", 'commit "Initial commit"', "log",
@@ -55,7 +56,7 @@ CASES = {
 
 
 def run_case(case: str, directory: Path) -> None:
-    """Pair redirected prompts with their input lines for a readable transcript."""
+    """명령 목록을 별도 프로세스에 보내고 실제 출력에 입력한 명령을 덧붙인다."""
     title, commands = CASES[case]
     print(f"\n=== {case}  {title} ===", flush=True)
     if case == "diff":
@@ -64,6 +65,7 @@ def run_case(case: str, directory: Path) -> None:
             print(f"[{name}]\n{content}")
 
     lines = commands + ["quit"]
+    # 한글과 공백이 포함된 입력도 같은 방식으로 읽도록 자식 프로세스에 UTF-8을 지정한다.
     process = subprocess.run(
         [sys.executable, "-X", "utf8", str(ENTRY)],
         cwd=directory,
@@ -82,14 +84,17 @@ def run_case(case: str, directory: Path) -> None:
 
 
 def main() -> None:
-    # Windows may default to a legacy code page when PowerShell captures output.
+    # PowerShell에서 결과를 파일로 받을 때도 한글이 깨지지 않도록 한다.
     if not sys.stdout.isatty():
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Mini Git 동료평가 시연")
     parser.add_argument("case", nargs="?", default="all", choices=["all", *CASES])
     parser.add_argument("--step", action="store_true", help="각 시연 후 Enter로 진행")
     args = parser.parse_args()
-    cases = list(CASES) if args.case == "all" else [args.case]
+    if args.case == "all":
+        cases = list(CASES)
+    else:
+        cases = [args.case]
     with TemporaryDirectory(prefix="mini-git-demo-") as directory:
         for index, case in enumerate(cases):
             run_case(case, Path(directory))
