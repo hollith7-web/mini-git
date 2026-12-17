@@ -25,6 +25,13 @@ class TestDemo(unittest.TestCase):
         self.assertIn("대기 [3, 5]", output)
         self.assertIn("변경 후 예상", output)
         self.assertIn("Median of 5 runs", output)
+        # 같은 한 칸 경로에서도 현재 구현은 연결된 정점 전체의 이웃을 읽는다.
+        scale = output.split("=== 4-1 ")[1].split("=== 4-2 ")[0]
+        rows = [line.split() for line in scale.splitlines() if line.strip()[:1].isdigit()]
+        self.assertEqual(rows, [
+            ["100", "1", "100", "100", "1", "100"],
+            ["1000", "1", "1000", "1000", "1", "1000"],
+        ])
 
     def test_raw_mode_keeps_cli_transcript(self):
         output = demo("1-4", "--raw")

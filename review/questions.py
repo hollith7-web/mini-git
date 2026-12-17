@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 
+from mini_git.graph import CommitGraph
 from mini_git.models import CommandError
 from mini_git.repository import Repository
 from mini_git.sorting import insertion_sort, merge_sort
@@ -163,17 +164,38 @@ def phrases(repo):
         print(f"  {phrase:14} 결과  ", sequence(index.by_keyword(phrase, repo.graph)))
 
 
+class MeasuredGraph(CommitGraph):
+    """데모에서만 이웃을 실제로 조회한 서로 다른 커밋 수를 센다."""
+
+    def __init__(self):
+        super().__init__()
+        self.inspected = set()
+
+    def _neighbors(self, commit_hash):
+        self.inspected.add(commit_hash)
+        return super()._neighbors(commit_hash)
+
+
 def scale(repo):
-    print("  커밋 수   간선 수   경로 정점 수   이동 횟수")
+    print("  일자 이력의 마지막 두 커밋 사이를 조회합니다.")
+    print("  커밋 수   PATH 이동   이웃 조회 정점   LOG 건수   희귀어   흔한 단어")
     for count in (100, 1000):
         sample = Repository()
+        graph = MeasuredGraph()
+        sample.graph = graph
         sample.init("A")
-        for _ in range(count):
+        sample.commit("item rare")
+        for _ in range(count - 1):
             sample.commit("item")
-        g = sample.graph
-        path = g.shortest_path("00000001", sample.head)
-        edges = sum(len(children) for children in g.children.values())
-        print(f"  {len(g.commits):7}   {edges:7}   {len(path):12}   {len(path)-1:9}")
+        last = graph.get(sample.head)
+        path = graph.shortest_path(last.parents[0], last.hash)
+        log_count = sum(1 for commit in sample.log())
+        rare = list(sample.index.by_keyword("rare", graph))
+        common = list(sample.index.by_keyword("item", graph))
+        print(f"  {len(graph.commits):7}   {len(path)-1:9}   {len(graph.inspected):14}"
+              f"   {log_count:8}   {len(rare):6}   {len(common):9}")
+    print("  병목  한 칸 이동에도 PATH가 연결된 이력을 모두 훑습니다.")
+    print("  개선안  출발점의 거리가 정해지면 탐색을 멈추고 미방문 이웃은 건너뜁니다.")
 
 
 def parent_only(repo):
