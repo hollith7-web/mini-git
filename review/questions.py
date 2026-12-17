@@ -210,7 +210,9 @@ def parent_only(repo):
 def author_order(repo):
     for label, order in [("현재 기본", None), ("현재 작성자순", "author")]:
         print(" ", label, " → ".join(f"{number(x.hash)}({x.author})" for x in repo.log(order)))
-    print("  변경 후 예상  1 → 3 → 2 → 4  (준비된 후보끼리만 작성자순)")
+    from .author_order import author_first
+    result = author_first(repo.graph)
+    print("  제안 코드 실행", " → ".join(f"{number(x.hash)}({x.author})" for x in result))
 
 
 def sessions(repo):

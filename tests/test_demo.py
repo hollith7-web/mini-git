@@ -24,6 +24,8 @@ class TestDemo(unittest.TestCase):
         self.assertIn("HEAD=feature(2)", output)
         self.assertIn("대기 [3, 5]", output)
         self.assertIn("변경 후 예상", output)
+        self.assertIn("제안 코드 실행 1(Alice Kim) → 3(Ada Lee) → 2(Bora Park) → 4(Ada Lee)", output)
+        self.assertIn("현재 작성자순 3(Ada Lee) → 4(Ada Lee) → 1(Alice Kim) → 2(Bora Park)", output)
         self.assertIn("Median of 5 runs", output)
         # 같은 한 칸 경로에서도 현재 구현은 연결된 정점 전체의 이웃을 읽는다.
         scale = output.split("=== 4-1 ")[1].split("=== 4-2 ")[0]
