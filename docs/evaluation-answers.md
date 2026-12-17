@@ -1881,14 +1881,37 @@ print(list(r.index.by_keyword('merge', g)))
 
 ### 2-4. LOG, PATH, ANCESTORS의 탐색을 어떻게 재사용하는가?
 
-> **발표 답변** — 세 명령이 공통으로 쓰는 것은 [커밋을 등록할 때 만든 부모와 자식의 연결 정보](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L30-L36)입니다. [기본 LOG는 자식의 남은 부모 수를 줄이고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L55), [ANCESTORS는 부모만 따라갑니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L63-L72). 조상을 찾을 때 자식까지 따라가면 형제 커밋까지 섞이기 때문에 방향은 명령별로 다릅니다.
+> **발표 답변** — [LOG(이력 조회)](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)는 저장소에 어떤 커밋이 있는지, [PATH(최단 경로 조회)](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L99)는 두 커밋 사이를 가장 적게 이동하는 길이 무엇인지, [ANCESTORS(조상 조회)](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L57-L72)는 한 커밋에서 부모를 따라가면 어떤 이전 커밋을 만나는지 알려 줍니다. 세 명령은 같은 그래프를 읽습니다. **부모는 커밋을 만들 때 이미 정해져 있지만, 자식은 나중에 새 커밋이 생길 때마다 늘어납니다.** 그래서 [부모 해시는 커밋 안에 변경할 수 없는 튜플로 보관](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22)하고 [자식 해시는 그래프의 별도 리스트로 관리합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L14-L16).
 
 <details>
-<summary>코드 보기 · 부모와 자식 관계를 한 번만 등록 · graph.py 30–36행</summary>
+<summary>코드 보기 · 커밋에 고정하는 다섯 값 · models.py 13–22행</summary>
 
-[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L30-L36)
+[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22)
 
 ```python
+@dataclass(frozen=True)
+class Commit:
+    """커밋 하나의 기록. frozen=True로 생성 후 필드 재할당을 막는다."""
+
+    hash: str
+    message: str
+    author: str
+    timestamp: datetime
+    # 부모 해시를 생성 당시 순서로 보관한다. 루트는 (), 병합은 (현재, 상대)다.
+    parents: tuple[str, ...]
+```
+
+</details>
+
+> 예를 들어 1에서 2와 3이 차례로 갈라지면 [그래프가 1의 자식 목록에 2와 3을 추가합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L36). 기존 커밋 1의 내용은 그대로입니다. 부모를 찾을 때는 커밋의 parents를 읽고 자식을 찾을 때는 그래프의 children을 읽으므로, 자식 하나를 찾자고 모든 커밋을 다시 검사할 필요가 없습니다.
+
+<details>
+<summary>코드 보기 · 새 커밋의 부모를 읽어 자식 목록을 갱신 · graph.py 29–36행</summary>
+
+[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L36)
+
+```python
+# 기존 커밋만 부모로 허용한다. 부모를 따라가면 생성 순서가 계속 앞당겨진다.
 for parent in commit.parents:
     self.get(parent)
 self.commits[commit.hash] = commit
@@ -1900,10 +1923,30 @@ for parent in commit.parents:
 
 </details>
 
-> PATH는 [_neighbors에서 부모와 자식을 차례로 읽습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79). [거리를 계산할 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97)와 [경로를 복원할 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L109) 같은 함수를 써서 두 단계가 같은 연결을 허용하도록 합니다.
+> **기본 LOG**는 [각 커밋이 기다리는 부모 수를 세고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46) [부모 하나를 출력할 때 그 자식들의 남은 수를 1씩 줄입니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L55). 4가 2와 3을 병합한 기록이면 둘 다 출력해야 4가 나옵니다. [날짜순과 작성자순 옵션](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)은 각각 시각과 이름으로 정렬합니다.
 
 <details>
-<summary>코드 보기 · PATH 두 단계에서 재사용하는 이웃 함수 · graph.py 74–79행</summary>
+<summary>코드 보기 · 기본 LOG가 자식 목록을 읽는 이유 · graph.py 48–55행</summary>
+
+[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L55)
+
+```python
+while ready:
+    commit_hash = ready.popleft()
+    yield self.commits[commit_hash]
+    for child in self.children[commit_hash]:
+        # 부모가 둘이면 2 → 1 → 0이 되어야 자식 차례가 온다.
+        remaining[child] -= 1
+        if remaining[child] == 0:
+            ready.append(child)
+```
+
+</details>
+
+> **PATH**는 2에서 부모 1로 올라갔다가 자식 3으로 내려갈 수 있어야 하므로 [부모와 자식을 모두 이웃으로 봅니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79). [목적지에서 거리를 계산할 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97)와 [출발점에서 경로를 복원할 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L114) 같은 `_neighbors` 함수를 호출해 두 단계의 이동 규칙을 일치시킵니다.
+
+<details>
+<summary>코드 보기 · PATH가 두 단계에서 공통으로 쓰는 이웃 함수 · graph.py 74–79행</summary>
 
 [원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79)
 
@@ -1918,10 +1961,32 @@ def _neighbors(self, commit_hash: str) -> Iterator[str]:
 
 </details>
 
-> 그래프는 해시 목록이나 None을 반환하고 [CLI가 표시할 문구를 결정합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L116-L129). 덕분에 경로 알고리즘은 목록으로 직접 검사하고, 출력 형식은 프로그램을 실행하는 테스트로 따로 검증할 수 있습니다.
+> **ANCESTORS**는 [부모만 따라가고 이미 본 해시는 다시 넣지 않습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L66-L70). 2의 조상을 찾다가 부모 1의 자식까지 따라가면 형제인 3도 조상으로 잘못 포함됩니다. 그래서 PATH의 양방향 이웃 함수를 쓰지 않습니다. [시작 커밋도 결과에서 제외합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L71-L72).
 
 <details>
-<summary>코드 보기 · 계산 결과와 화면 표시 분리 · cli.py 116–129행</summary>
+<summary>코드 보기 · ANCESTORS가 자식까지 따라가지 않는 이유 · graph.py 63–72행</summary>
+
+[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L63-L72)
+
+```python
+while stack:
+    current = stack.pop()
+    order.append(current)
+    # 스택은 마지막에 넣은 것을 먼저 꺼낸다. 첫 부모가 먼저 나오도록 거꾸로 넣는다.
+    for parent in reversed(self.commits[current].parents):
+        if parent not in visited:
+            visited.add(parent)
+            stack.append(parent)
+# 맨 앞에 있는 시작 커밋은 자기 자신의 조상이 아니다.
+return order[1:]
+```
+
+</details>
+
+> 공유하는 것은 커밋과 연결 정보입니다. [남은 부모 수](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46), [방문 집합](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L59-L62), [거리 표](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L88-L91)는 호출할 때마다 새로 만듭니다. 그래프가 계산한 결과에 [CLI가 Path, No path, No ancestors 같은 문구를 붙이므로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L116-L129) 알고리즘과 출력 형식을 따로 검증할 수 있습니다.
+
+<details>
+<summary>코드 보기 · 탐색 결과와 화면 표시의 분리 · cli.py 116–129행</summary>
 
 [원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L116-L129)
 
@@ -1944,6 +2009,40 @@ case "ANCESTORS":
 
 </details>
 
+**같은 그래프에서 세 명령의 결과 읽기**
+
+화살표는 부모에서 자식으로 향합니다. 1에서 2와 3이 갈라지고, main의 3에 feature의 2를 병합했습니다. [현재 브랜치의 끝을 먼저 기록](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L78-L86)하므로 4의 부모 순서는 3, 2입니다.
+
+```text
+       2
+     ↗   ↘
+    1     4
+     ↘   ↗
+       3
+```
+
+| 입력 | 결과와 해석 |
+|---|---|
+| [`LOG`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L106-L114) | 1, 2, 3, 4 순으로 [해시, 작성자, 시각, 메시지를 표시](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L46-L55)합니다. 기본 LOG는 [모든 루트에서 시작](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46)하므로 다른 브랜치의 기록도 포함합니다. |
+| [`PATH 00000002 00000003`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L116-L122) | 2→1→3과 2→4→3은 모두 두 번 이동합니다. [사전순으로 앞서는 1을 골라](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L114) 2→1→3이 나옵니다. 출발점과 목적지를 모두 포함합니다. |
+| [`ANCESTORS 00000004`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L124-L129) | [첫 부모 3을 먼저 따라가서](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L63-L72) 3, 1, 2가 나옵니다. 1은 두 갈래의 공통 조상이지만 한 번만 나오고 4는 제외됩니다. |
+
+**LOG에서 2 다음에 3이 나오면 직접 연결됐다는 뜻인가요?** 2와 3은 부모가 같은 형제입니다. 두 커밋이 로그에 연달아 나와도 둘 사이에 직접 간선은 없습니다. 아래 데모에서 쉼표는 출력 순서, 화살표는 실제 이동을 뜻합니다.
+
+**왜 커밋 객체가 부모와 자식을 모두 갖지 않나요?**
+
+| 설계 | 1에 자식 3이 추가되면 | 장점과 비용 |
+|---|---|---|
+| 커밋 안에 부모와 자식을 모두 저장 | 기존 1의 자식 목록을 수정하거나 1을 새 객체로 교체합니다. | 양쪽을 바로 찾을 수 있습니다. 다만 생성 당시의 기록과 이후에 달라지는 정보를 한 객체에서 관리해야 합니다. |
+| 커밋에 부모만 저장하고 자식 목록 생략 | 3에 부모 1만 기록합니다. | 저장할 연결이 줄지만 1의 자식을 모두 찾으려면 모든 커밋의 부모를 검사해야 합니다. |
+| [현재 방식](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L36) | 3에 부모 1을 기록하고 그래프의 `children[1]`에 3을 추가합니다. | 기존 1을 수정하지 않고 양쪽을 조회합니다. 대신 저장할 때 두 방향의 연결을 일치시켜야 합니다. |
+
+**frozen=True라면 내부 리스트도 못 바꾸나요?** 필드를 다른 값으로 다시 지정하는 것은 막지만, 가변 리스트를 넣었다면 그 안의 `append()`까지 막지는 않습니다. 그래서 [부모는 문자열 튜플](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22)로 고정하고 [자식은 그래프가 가진 리스트](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L14-L16)에 둡니다. 자식 목록의 위치와 순환 방지는 별개의 문제입니다. 순환을 막는 근거는 [기존 커밋만 부모로 허용](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L32)하고 생성한 뒤 부모를 바꾸지 않는다는 점입니다.
+
+**비용은 어떻게 달라지나요?** 커밋이 V개, 연결이 E개, 특정 커밋의 자식이 k개라면 부모만 저장한 구조에서 자식을 모두 찾는 비용은 최악 O(V+E)입니다. [현재 딕셔너리에서 목록을 찾는 비용은 평균 O(1)](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L14-L16)이고 [그 안의 자식을 확인하는 비용은 O(k)](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L51-L55)입니다. 커밋이 1만 개라도 자식이 둘이면 목록을 찾은 뒤 두 해시만 읽습니다. 대신 [각 커밋의 목록과 연결마다 한 개씩 추가한 자식 해시](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L32-L36)에 O(V+E) 공간을 사용합니다.
+
+[그래프 결과를 직접 검증하는 테스트](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L155-L184)와 [CLI 출력 검증](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L45-L72)을 따로 확인할 수 있습니다.
+
 **2-4 데모 실행과 실제 화면**
 
 ```powershell
@@ -1954,47 +2053,11 @@ python demo.py 2-4
 === 2-4  같은 그래프에서 무엇을 다르게 읽는가? ===
   부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
   2의 부모=1  자식=4
-  LOG          부모부터 전체 출력   1 → 2 → 3 → 4
+  LOG          부모부터 전체 출력   1, 2, 3, 4
   PATH 2 3     부모와 자식 양쪽     2 → 1 → 3
-  ANCESTORS 4  부모만 따라가기      3 → 1 → 2
-  확인  로그 순서, 연결 경로, 조상 목록은 서로 다른 결과입니다.
+  ANCESTORS 4  부모만 따라가기      3, 1, 2
+  확인  쉼표는 출력 순서입니다. 화살표만 실제 이동이며 2와 3은 형제입니다.
 ```
-
-**용어 풀이**
-
-메서드는 객체가 가진 데이터를 이용해 작업하는 함수입니다. 반복자(iterator)는 다음 값이 필요할 때 하나씩 꺼내는 객체입니다. 이 구조 덕분에 탐색 결과를 화면에 찍거나 테스트에서 목록으로 모을 수 있습니다.
-
-**예제에 적용하기** — [명령 파서](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L62-L79)는 입력과 출력을 맡고, `CommitGraph`는 [`topological_order`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L38-L55), [`shortest_path`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L114), [`ancestors`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L57-L72)로 결과를 돌려줍니다. 같은 부모 튜플과 자식 목록을 읽되 LOG는 [준비된 자식](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L51-L55)으로 진행하고 ANCESTORS는 [부모만 따릅니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L67-L70). PATH의 [거리 계산](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97)과 [경로 복원](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L113)은 모두 `_neighbors`로 양방향 이웃을 얻습니다.
-
-**테스트 근거.** 그래프 메서드에 테스트 그래프를 직접 주어 CLI 출력 형식에 의존하지 않고 [경로를 비교](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L171-L183)할 수 있습니다. [별도 CLI 테스트](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L45-L72)는 사용자가 입력한 명령이 이 메서드까지 연결되는지 확인합니다. [그래프 직접 검사 · test_mini_git.py L155–184](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L155-L184) [CLI 검사 · test_mini_git.py L45–72](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L45-L72)
-
-**더 살펴볼 점** — `_neighbors`는 [두 개의 for문](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79)으로 부모를 먼저, 그다음 자식을 하나씩 전달합니다. [`yield`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L76-L79)는 호출자가 다음 이웃을 요청할 때 멈춘 자리에서 실행을 이어갑니다. 이웃마다 새 합본 리스트를 만들 필요가 없습니다. LOG와 ANCESTORS에 같은 양방향 이웃 함수를 적용하면 각각 [부모 수 계산](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L51-L55)과 [조상 범위](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L67-L70)가 깨지므로, 공통 그래프 안에서도 간선 방향은 연산별로 선택합니다.
-
-**같은 커밋 2에서 세 명령이 읽는 값은 어떻게 다른가요?**
-
-공통 예제에서 2의 부모는 1이고 자식은 4입니다. [부모에서 자식으로 가는 목록까지 미리 만들어 두므로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L30-L36) 자식을 알아내기 위해 모든 커밋의 부모를 뒤질 필요가 없습니다.
-
-| 명령 | 2를 처리할 때 보는 값 | 그 값으로 하는 일 |
-|---|---|---|
-| [기본 LOG](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L55) | `children[2] = [4]` | 4가 기다리는 부모 수를 2에서 1로 줄입니다. 3까지 나와야 4를 출력합니다. |
-| [ANCESTORS 2](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L57-L72) | `parents = (1,)` | 1만 조상으로 반환합니다. 자식 4로는 가지 않습니다. |
-| [PATH 2 3](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79) | 부모 1과 자식 4 | 둘 다 3까지 한 걸음이 남습니다. [복원 단계에서 1을 골라](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L101-L114) 2→1→3을 반환합니다. |
-
-공유하는 것은 커밋과 연결 정보입니다. [남은 부모 수](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46), [방문 집합](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L59-L62), [거리 표](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L88-L91)는 호출할 때 새로 만듭니다. 앞선 명령의 방문 기록이 다음 명령에 남지 않습니다.
-
-<details>
-<summary>현재 코드 펼치기 · mini_git/graph.py 74–79행</summary>
-
-```python
-def _neighbors(self, commit_hash: str) -> Iterator[str]:
-    """PATH에서는 연결을 양쪽으로 걸을 수 있다. 부모 다음에 자식을 하나씩 건넨다."""
-    for parent in self.commits[commit_hash].parents:
-        yield parent
-    for child in self.children[commit_hash]:
-        yield child
-```
-
-</details>
 
 **함수 직접 호출 결과**
 
@@ -2037,10 +2100,10 @@ print(g.ancestors(d))
 
 ### 2-5. docstring과 주석은 어떤 기준으로 작성했는가?
 
-> **발표 답변** — docstring은 함수 첫머리에 쓰는 사용 설명입니다. [shortest_path는 두 해시를 받아 사전순으로 가장 앞선 최단 경로를 반환하고 연결이 없으면 None을 돌려줍니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L86). 반환값을 알아야 호출하는 쪽에서 [경로와 No path를 구분](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L116-L122)할 수 있습니다.
+> **발표 답변** — **그 설명이 필요한 사람이 누구인지, 언제 필요한지**로 구분했습니다. 함수를 호출하기 전에 알아야 할 목적과 결과는 **docstring**에, 구현을 읽을 때 알아야 할 선택 이유와 지켜야 할 조건은 **주석**에 적습니다. 예를 들어 [shortest_path의 docstring](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L82)은 최단 경로가 여럿이면 사전순으로 첫 경로를 고르고, 연결이 없으면 None을 반환한다고 알려 줍니다. 호출자는 내부 탐색 과정을 몰라도 이 두 규칙을 알아야 결과를 올바르게 사용할 수 있습니다.
 
 <details>
-<summary>코드 보기 · 호출자가 알아야 하는 반환 규칙 · graph.py 81–86행</summary>
+<summary>코드 보기 · 함수 첫 줄에서 사용자가 알 수 있는 것 · graph.py 81–86행</summary>
 
 [원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L86)
 
@@ -2055,48 +2118,93 @@ def shortest_path(self, start: str, target: str) -> list[str] | None:
 
 </details>
 
-> 주석은 구현을 읽는 사람이 놓치기 쉬운 이유를 설명합니다. 예를 들어 [distance에 해시가 있으면 이미 방문했다는 뜻](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L88-L97)입니다. 값에는 목적지까지의 최단 거리가 들어가므로 같은 자료구조로 중복 방문도 막습니다.
+> **클래스 설명에는 무엇을 맡고 어떤 상태를 보장하는지** 적습니다. [Commit의 docstring](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L15)은 커밋 한 건을 표현하며 생성 후 필드를 다시 지정하지 못한다는 점을 설명합니다. 반면 [부모 필드 옆 주석](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L21-L22)에는 루트의 부모는 빈 튜플이고 병합 시 현재 브랜치가 먼저라는 순서 규칙을 남겼습니다. `tuple[str, ...]`이라는 자료형만 봐서는 어느 쪽이 첫 부모인지 알 수 없기 때문입니다.
 
 <details>
-<summary>코드 보기 · 방문 집합을 따로 두지 않는 이유 · graph.py 88–97행</summary>
+<summary>코드 보기 · 클래스가 보장하는 성질과 부모 필드의 순서 · models.py 13–22행</summary>
 
-[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L88-L97)
+[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22)
 
 ```python
-# 1. 목적지에서 너비 우선 탐색(BFS)을 한다.
-# distance에는 이미 방문한 해시와 목적지까지의 최소 이동 횟수가 함께 남는다.
-distance = {target: 0}
-queue = deque([target])
-while queue:
-    current = queue.popleft()
-    for neighbor in self._neighbors(current):
-        if neighbor not in distance:
-            distance[neighbor] = distance[current] + 1
-            queue.append(neighbor)
+@dataclass(frozen=True)
+class Commit:
+    """커밋 하나의 기록. frozen=True로 생성 후 필드 재할당을 막는다."""
+
+    hash: str
+    message: str
+    author: str
+    timestamp: datetime
+    # 부모 해시를 생성 당시 순서로 보관한다. 루트는 (), 병합은 (현재, 상대)다.
+    parents: tuple[str, ...]
 ```
 
 </details>
 
-> [경로를 복원할 때는 거리가 1 줄어드는 이웃만 남깁니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L101-L109). 현재 거리가 2인데 거리 2인 이웃으로 이동하면 이미 한 걸음을 썼는데 두 걸음이 더 남습니다. 이 조건이 필요한 이유를 주석과 예제로 설명할 수 있습니다.
+> **코드만 읽어서는 이유가 드러나지 않거나, 한 줄을 바꾸면 결과가 달라지는 곳**에 주석을 답니다. [ANCESTORS에서 부모를 거꾸로 넣는 이유](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L66-L70)가 예입니다. 스택은 마지막에 넣은 항목을 먼저 꺼냅니다. 4의 부모가 3, 2일 때 2를 먼저 넣어야 3이 먼저 나옵니다. 거꾸로 넣는 동작을 지워도 조상 집합은 같을 수 있지만 방문 순서가 달라집니다.
 
 <details>
-<summary>코드 보기 · 복원 중 최단 거리를 지키는 조건 · graph.py 101–109행</summary>
+<summary>코드 보기 · 왜 부모 목록을 역순으로 넣는지 설명하는 주석 · graph.py 63–70행</summary>
 
-[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L101-L109)
+[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L63-L70)
 
 ```python
-# 2. 출발점부터 매번 남은 거리를 1 줄인다. 이렇게 해야 최단 경로를 유지한다.
-path = [start]
-current = start
-while current != target:
-    next_distance = distance[current] - 1
-    candidates = []
-    for neighbor in self._neighbors(current):
-        if distance[neighbor] == next_distance:
-            candidates.append(neighbor)
+while stack:
+    current = stack.pop()
+    order.append(current)
+    # 스택은 마지막에 넣은 것을 먼저 꺼낸다. 첫 부모가 먼저 나오도록 거꾸로 넣는다.
+    for parent in reversed(self.commits[current].parents):
+        if parent not in visited:
+            visited.add(parent)
+            stack.append(parent)
 ```
 
 </details>
+
+> **코드가 이미 보여 주는 사실은 반복하지 않습니다.** 예를 들어 [병합 정렬의 비교식](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37) 옆에 “왼쪽과 오른쪽을 비교한다”라고 써도 새 정보가 없습니다. 실제 주석은 같은 키에서 왼쪽을 먼저 골라야 입력 순서가 유지된다고 설명합니다. 이 이유를 알면 `<=`를 `<`로 바꾸는 순간 동률 처리가 달라진다는 점을 판단할 수 있습니다.
+
+<details>
+<summary>코드 보기 · 어떤 비교 조건을 바꾸면 안정성이 깨지는지 · sorting.py 31–37행</summary>
+
+[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37)
+
+```python
+else:
+    # 키가 같을 때 왼쪽을 먼저 택해야 원래 순서가 유지된다.
+    take_left = key(source[left]) <= key(source[right])
+
+if take_left:
+    destination[position] = source[left]
+    left += 1
+```
+
+</details>
+
+**어떤 문장을 어디에 쓸지 결정하는 기준**
+
+docstring은 모듈·클래스·함수의 첫 문장으로 두는 설명 문자열입니다. 파이썬에서 `__doc__`로 읽을 수 있습니다. 주석은 `#` 뒤에 쓰며 설명할 코드 가까이에 둡니다. 함수의 타입 표기와 실제 설명에 어떤 정보가 있는지도 구분합니다.
+
+| 작성 전 질문 | 작성 위치 | 이 과제에서 확인할 예 |
+|---|---|---|
+| 이 파일이나 클래스의 역할을 한 문장으로 말할 수 있나? | 모듈·클래스 docstring | [graph.py와 CommitGraph](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L1-L12)는 커밋 관계 저장과 탐색을 맡습니다. |
+| 호출자가 어떤 값을 넘기고 무엇을 돌려받는지 알아야 하나? | 함수 선언과 docstring | [shortest_path](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L82)의 선언에는 시작·목적지 해시와 반환 자료형이, 설명에는 동률 규칙과 연결이 없을 때의 의미가 있습니다. |
+| 같은 자료형의 값이라도 순서나 의미를 잘못 해석할 수 있나? | 필드 또는 해당 단계의 주석 | [distance](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L88-L97)는 목적지까지의 거리와 이미 방문했는지 여부를 함께 나타냅니다. |
+| 한 줄을 단순화했을 때 깨지는 조건이 있나? | 해당 조건 바로 위의 주석 | [삽입 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L54-L58)은 같은 키를 밀지 않아야 기존 순서를 보존합니다. |
+| 변수명과 대입식만 읽어도 같은 설명이 되는가? | 반복 설명 생략 | [current_branch에 name을 대입하는 줄](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L50-L52)을 그대로 읽어 주는 주석은 생략했습니다. |
+
+**실제 작성 범위와 보완할 점**
+
+모든 함수에 매개변수·반환값·예외 목록을 빠짐없이 적었다고 답하면 실제 코드와 다릅니다. [shortest_path](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L86)를 예로 들면 다음과 같습니다.
+
+| 호출 상황 | 실제 결과 | 근거가 있는 위치 |
+|---|---|---|
+| 연결된 두 해시 | 해시 목록. 동률이면 사전순 첫 경로 | [함수 선언과 docstring](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L82) |
+| 유효한 두 해시가 서로 단절 | `None` | [docstring](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L82)과 [반환 분기](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L98-L99) |
+| 등록된 같은 해시를 두 번 지정 | 해당 해시만 담은 목록 | [구현의 동일 지점 분기](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L83-L86) |
+| 존재하지 않는 해시를 지정 | `CommandError` 발생 | [존재 확인 호출](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L83-L84)과 [get의 예외 처리](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L18-L21) |
+
+마지막 두 조건은 현재 함수 설명에 명시돼 있지 않습니다. 설명을 보강한다면 “두 해시가 같고 등록돼 있으면 그 해시 하나를 반환한다. 어느 한쪽이라도 미등록이면 CommandError가 발생한다”를 추가하겠습니다. 이렇게 하면 **경로가 없는 정상 결과**와 **입력 자체가 잘못된 오류**를 호출 전에 구분할 수 있습니다.
+
+**검토 기준**은 설명을 읽고 예상한 결과가 실제 동작과 일치하는지입니다. 아래 데모의 첫 줄은 함수의 `__doc__`에서 읽은 문구입니다. 이어지는 네 사례는 함수를 직접 호출한 결과입니다. [CLI가 붙이는 출력 문구](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L116-L129)와 함수의 반환값을 구분해서 읽습니다.
 
 **2-5 데모 실행과 실제 화면**
 
@@ -2114,53 +2222,6 @@ python demo.py 2-5
   미등록      CommandError Unknown commit: deadbeef
   확인  None, 한 원소 목록, 빈 목록, 예외를 구분하세요.
 ```
-
-**용어 풀이**
-
-[docstring](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L82)은 함수나 클래스 첫머리에 두어 호출 방법과 반환 규칙을 설명하는 문자열입니다. [주석](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L101-L109)은 특정 구현 선택의 이유를 읽는 사람에게 전합니다. 예외는 정상 결과를 돌려줄 수 없을 때 호출자에게 보내는 오류 신호입니다.
-
-**반환 규칙** — 호출자가 알아야 하는 반환 형태와 경계 조건을 [docstring](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L82)에 적었습니다. 예를 들어 `shortest_path(start, target)`은 연결된 경우 해시 목록, [끊긴 경우 None](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L98-L99)을 반환합니다. `ancestors`는 루트에 대해 [빈 목록](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L57-L72)을 반환합니다. CLI는 그 값을 각각 [`No path`, `No ancestors`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L116-L129)로 표시합니다.
-
-**주석을 읽는 순서** — [첫 주석](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L88-L91)은 목적지에서 시작한 거리 표가 어떤 값을 기억하는지 설명합니다. [두 번째 주석](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L101-L109)은 경로를 복원할 때 왜 남은 거리를 정확히 1 줄여야 하는지 설명합니다. 거리가 그대로인 이웃을 선택하면 목적지까지 최소 한 번을 더 움직여야 합니다.
-
-**더 살펴볼 점** — 주석을 검토할 때는 문서에 적은 동작을 테스트로 구별할 수 있는지 봅니다. 예컨대 [연결이 끊기면 None](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L98-L99), 같은 시작점과 목적지는 [길이 1인 목록](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L85-L86), 모르는 ID는 [CommandError](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L18-L21)입니다. 호출부는 이 세 경우를 서로 다른 [사용자 출력](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L116-L122)으로 변환합니다.
-
-**함수 설명을 어떻게 검증하나요?** `shortest_path`의 설명에서 “연결이 없으면 None”이라는 한 구절을 골라 아래 세 경우를 구분합니다.
-
-| 입력 조건 | 그래프 함수의 결과 | CLI가 보여 주는 결과 |
-|---|---|---|
-| 등록된 1에서 같은 1로 이동 | [해시 한 개가 든 목록](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L83-L86) | [`Path: 00000001`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L116-L122) |
-| 등록된 1과 5 사이에 연결이 없음 | [`None` 반환](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L98-L99) | [`No path`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L116-L122) |
-| 5가 아직 만들어지지 않음 | [`CommandError` 발생](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L18-L21) | `Unknown commit: 00000005` |
-
-[해시 존재 여부부터 검사](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L83-L86)하므로 존재하지 않는 해시를 양쪽에 똑같이 넣어도 오류입니다. 함수 설명을 읽을 때는 반환값, 예외, 화면에 출력하는 문구를 구분해야 합니다.
-
-<details>
-<summary>현재 코드 펼치기 · mini_git/graph.py 81–99행</summary>
-
-```python
-def shortest_path(self, start: str, target: str) -> list[str] | None:
-    """가장 짧은 경로 중 사전순으로 첫 경로를 반환한다. 연결이 없으면 None이다."""
-    self.get(start)
-    self.get(target)
-    if start == target:
-        return [start]
-
-    # 1. 목적지에서 너비 우선 탐색(BFS)을 한다.
-    # distance에는 이미 방문한 해시와 목적지까지의 최소 이동 횟수가 함께 남는다.
-    distance = {target: 0}
-    queue = deque([target])
-    while queue:
-        current = queue.popleft()
-        for neighbor in self._neighbors(current):
-            if neighbor not in distance:
-                distance[neighbor] = distance[current] + 1
-                queue.append(neighbor)
-    if start not in distance:
-        return None
-```
-
-</details>
 
 **함수 직접 호출 결과**
 

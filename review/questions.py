@@ -76,9 +76,9 @@ def traversals(repo):
     g = repo.graph
     a, b, c, d = g.commits
     print(f"  2의 부모={sequence(g.get(b).parents)}  자식={sequence(g.children[b])}")
-    print("  LOG          부모부터 전체 출력  ", sequence(x.hash for x in repo.log()))
+    print("  LOG          부모부터 전체 출력  ", sequence((x.hash for x in repo.log()), ", "))
     print("  PATH 2 3     부모와 자식 양쪽    ", sequence(g.shortest_path(b, c)))
-    print("  ANCESTORS 4  부모만 따라가기     ", sequence(g.ancestors(d)))
+    print("  ANCESTORS 4  부모만 따라가기     ", sequence(g.ancestors(d), ", "))
 
 
 def returns(repo):
@@ -206,7 +206,7 @@ QUESTIONS = {
     "2-1": ("HEAD와 현재 사용자는 어떻게 다른가?", branch_users, "SWITCH는 위치만, INIT은 다음 작성자만 바꿉니다."),
     "2-2": ("같은 해시를 다시 넣을 수 있는가?", duplicate, "중복 예외 전후의 건수와 다음 번호를 비교하세요."),
     "2-3": ("커밋 직후 검색할 수 있는가?", update_index, "login이 두 번 있어도 새 ID는 한 번만 등록됩니다."),
-    "2-4": ("같은 그래프에서 무엇을 다르게 읽는가?", traversals, "로그 순서, 연결 경로, 조상 목록은 서로 다른 결과입니다."),
+    "2-4": ("같은 그래프에서 무엇을 다르게 읽는가?", traversals, "쉼표는 출력 순서입니다. 화살표만 실제 이동이며 2와 3은 형제입니다."),
     "2-5": ("함수의 반환값과 예외는 어떻게 다른가?", returns, "None, 한 원소 목록, 빈 목록, 예외를 구분하세요."),
     "3-1": ("순환을 어떻게 예방하는가?", dag, "자기 참조는 새 커밋을 넣기 전 부모 조회에서 막힙니다."),
     "3-2": ("왜 5가 4보다 먼저 나오는가?", kahn, "2를 꺼내면 5는 준비되고 4는 3을 기다립니다."),
