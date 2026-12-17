@@ -164,7 +164,7 @@ Alice가 첫 기록 1을 만듭니다. 그 상태에서 Bora가 로그인 기능
 
 ## 문항별 답변 활용법
 
-각 문항의 **발표 답변**을 먼저 읽으세요. 인용문 한 단락마다 바로 아래 **코드 보기**를 펼치면 그 설명에 해당하는 실제 구문과 원본 링크가 나옵니다. 문장 안에서 밑줄 친 동작이나 조건을 누르면 GitHub에서 그 부분의 코드가 강조됩니다. 예를 들어 PATH에서 [거리를 계산하는 부분](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97)과 [동률을 처리하는 부분](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L105-L113)은 서로 다른 줄에 있습니다.
+각 문항의 **발표 답변**을 먼저 읽으세요. 첫 인용문에 결론과 근거를 모았습니다. 이어지는 **코드로 확인하기**에서 각 설명 아래의 코드 블록을 펼치면 실제 구문과 원본 링크가 나옵니다. 문장 안에서 밑줄 친 동작이나 조건을 누르면 GitHub에서 그 부분의 코드가 강조됩니다. 예를 들어 PATH에서 [거리를 계산하는 부분](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97)과 [동률을 처리하는 부분](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L105-L113)은 서로 다른 줄에 있습니다.
 
 | 구분 | 평가 중 확인하는 방법 |
 | --- | --- |
@@ -215,7 +215,11 @@ merge feature
 
 ### 1-1. INIT 후 main, HEAD, 작성자가 올바르게 설정되는가?
 
-> **발표 답변** — 첫 INIT에서 [작성자가 아직 None이면 main을 만들고 작성자를 저장합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L26-L32). main이 있다는 것과 커밋이 있다는 것은 다릅니다. 이때 [main의 끝은 None](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L34-L37)입니다.
+> **발표 답변** — [첫 INIT은 main을 만들고 입력한 이름을 현재 사용자로 저장합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L26-L32). 선택된 브랜치는 main이지만 가리키는 커밋이 없어 [head는 None](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L34-L37)입니다. 그래서 [LOG는 No commits](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L46-L55)이고 [첫 커밋은 부모가 없습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L71-L76). 같은 세션에서 INIT을 다시 호출하면 다음 작성자만 바뀌고, 기존 브랜치와 과거 커밋은 유지됩니다.
+
+**코드로 확인하기**
+
+첫 INIT에서 [작성자가 아직 None이면 main을 만들고 작성자를 저장합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L26-L32). main이 있다는 것과 커밋이 있다는 것은 다릅니다. 이때 [main의 끝은 None](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L34-L37)입니다.
 
 <details>
 <summary>코드 보기 · 첫 초기화와 사용자 변경을 구분하는 조건 · repository.py 26–32행</summary>
@@ -234,7 +238,7 @@ def init(self, author: str) -> bool:
 
 </details>
 
-> 초기화 전에는 [저장소 명령을 거부](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L78-L79)하지만 초기화 후에는 LOG를 실행할 수 있습니다. 아직 출력할 기록이 없어서 [No commits](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L46-L55)가 나옵니다.
+초기화 전에는 [저장소 명령을 거부](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L78-L79)하지만 초기화 후에는 LOG를 실행할 수 있습니다. 아직 출력할 기록이 없어서 [No commits](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L46-L55)가 나옵니다.
 
 <details>
 <summary>코드 보기 · 초기화 전 명령을 거부하는 조건 · cli.py 78–79행</summary>
@@ -248,7 +252,7 @@ if command not in STANDALONE_COMMANDS and repo.author is None:
 
 </details>
 
-> [현재 끝이 None이면 부모 자리에 빈 튜플을 넣습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L71-L76). 이후 INIT은 [브랜치를 다시 만들지 않고 작성자만 바꾸므로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L28-L32) 첫 커밋에는 Alice가 남고 다음 커밋에는 새 이름이 기록됩니다.
+[현재 끝이 None이면 부모 자리에 빈 튜플을 넣습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L71-L76). 이후 INIT은 [브랜치를 다시 만들지 않고 작성자만 바꾸므로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L28-L32) 첫 커밋에는 Alice가 남고 다음 커밋에는 새 이름이 기록됩니다.
 
 <details>
 <summary>코드 보기 · 첫 커밋에 부모가 없는 이유 · repository.py 71–76행</summary>
@@ -346,7 +350,11 @@ mini-git> quit
 
 ### 1-2. BRANCH, SWITCH 후 COMMIT은 선택한 브랜치에 반영되는가?
 
-> **발표 답변** — [BRANCH는 새 이름에 현재 끝의 해시만 복사합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L44-L48). 1에서 feature를 만들면 main과 feature가 같은 1을 가리키며, 새 커밋은 생기지 않습니다.
+> **발표 답변** — [BRANCH는 현재 커밋의 해시를 새 이름에 복사](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L44-L48)하고, [SWITCH는 다음에 쓸 브랜치를 선택](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L50-L52)합니다. 두 명령 모두 커밋을 만들지 않습니다. [COMMIT만 선택한 브랜치의 끝을 부모로 삼아 새 기록을 만들고 그 브랜치만 이동시킵니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L76). 1에서 분기해 feature에 2를 만들어도 main은 1이므로, main에서 만든 3의 부모도 1입니다.
+
+**코드로 확인하기**
+
+[BRANCH는 새 이름에 현재 끝의 해시만 복사합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L44-L48). 1에서 feature를 만들면 main과 feature가 같은 1을 가리키며, 새 커밋은 생기지 않습니다.
 
 <details>
 <summary>코드 보기 · 브랜치 생성 시 복사하는 값 · repository.py 44–48행</summary>
@@ -363,7 +371,7 @@ def branch(self, name: str) -> None:
 
 </details>
 
-> [SWITCH는 브랜치가 존재하는지 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L39-L42)한 뒤 [현재 이름을 바꿉니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L50-L52). 잘못된 이름이면 대입 전에 멈추므로 기존 선택이 유지됩니다.
+[SWITCH는 브랜치가 존재하는지 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L39-L42)한 뒤 [현재 이름을 바꿉니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L50-L52). 잘못된 이름이면 대입 전에 멈추므로 기존 선택이 유지됩니다.
 
 <details>
 <summary>코드 보기 · 전환 전에 이름부터 확인하는 이유 · repository.py 50–52행</summary>
@@ -378,7 +386,7 @@ def switch(self, name: str) -> None:
 
 </details>
 
-> [COMMIT은 선택한 브랜치의 끝을 부모로 삼고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L71-L76) [그 이름에만 새 해시를 대입합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69). 그래서 feature에서 만든 2와 main에서 만든 3의 부모는 모두 1이고 두 브랜치의 끝은 각각 2와 3입니다.
+[COMMIT은 선택한 브랜치의 끝을 부모로 삼고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L71-L76) [그 이름에만 새 해시를 대입합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69). 그래서 feature에서 만든 2와 main에서 만든 3의 부모는 모두 1이고 두 브랜치의 끝은 각각 2와 3입니다.
 
 <details>
 <summary>코드 보기 · 현재 브랜치 하나만 이동하는 대입문 · repository.py 65–69행</summary>
@@ -514,7 +522,11 @@ mini-git> quit
 
 ### 1-3. LOG에서 부모가 항상 자식보다 먼저 나오는가?
 
-> **발표 답변** — [부모 우선 순서를 보장하는 것은 옵션 없는 LOG입니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95). 날짜와 작성자 옵션은 각각 시각과 이름으로 전체 커밋을 정렬하므로 부모가 뒤에 나올 수도 있습니다.
+> **발표 답변** — [옵션 없는 LOG에서는 모든 부모가 자식보다 먼저 나옵니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95). [아직 출력하지 않은 부모가 0개인 커밋만 큐에 넣기 때문입니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L55). 5는 2만 기다리고 4는 2와 3을 기다리므로 연속 병합 예제의 순서는 1·2·3·5·4·6입니다. 날짜순과 작성자순 옵션은 이 순서를 보장하지 않습니다.
+
+**코드로 확인하기**
+
+[부모 우선 순서를 보장하는 것은 옵션 없는 LOG입니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95). 날짜와 작성자 옵션은 각각 시각과 이름으로 전체 커밋을 정렬하므로 부모가 뒤에 나올 수도 있습니다.
 
 <details>
 <summary>코드 보기 · 기본 로그와 두 정렬 옵션의 차이 · repository.py 88–95행</summary>
@@ -534,7 +546,7 @@ def log(self, order: str | None = None) -> Iterable[Commit]:
 
 </details>
 
-> 기본 LOG는 [아직 출력하지 않은 부모 수를 세고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46) [이 수가 0이 된 커밋만 큐에 넣습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L55). 4는 부모 2와 3을 모두 기다리지만 5는 2만 기다립니다. 그래서 연속 병합 예제에서 5가 4보다 먼저 나옵니다.
+기본 LOG는 [아직 출력하지 않은 부모 수를 세고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46) [이 수가 0이 된 커밋만 큐에 넣습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L55). 4는 부모 2와 3을 모두 기다리지만 5는 2만 기다립니다. 그래서 연속 병합 예제에서 5가 4보다 먼저 나옵니다.
 
 <details>
 <summary>코드 보기 · 병합 커밋이 준비되는 순간 · graph.py 48–55행</summary>
@@ -554,7 +566,7 @@ while ready:
 
 </details>
 
-> [전체 커밋에서 부모가 없는 모든 루트를 찾으므로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L43-L46) 현재 브랜치와 끊긴 이력도 출력됩니다. 검증할 때는 전체 건수가 맞는지 확인한 다음 각 부모의 위치가 자식보다 앞서는지 봅니다.
+[전체 커밋에서 부모가 없는 모든 루트를 찾으므로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L43-L46) 현재 브랜치와 끊긴 이력도 출력됩니다. 검증할 때는 전체 건수가 맞는지 확인한 다음 각 부모의 위치가 자식보다 앞서는지 봅니다.
 
 <details>
 <summary>코드 보기 · 여러 루트를 모두 찾는 반복문 · graph.py 40–46행</summary>
@@ -723,7 +735,11 @@ mini-git> quit
 
 ### 1-4. PATH가 최소 간선 경로와 No path를 출력하는가?
 
-> **발표 답변** — PATH는 먼저 [두 해시가 등록돼 있는지 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L18-L21)합니다. 미등록이면 Unknown commit이고, [등록된 같은 해시 두 개](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L83-L86)라면 이동할 필요가 없어서 해시 하나만 반환합니다.
+> **발표 답변** — PATH는 [부모와 자식 양쪽으로 이동](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79)하며 [이동 횟수가 가장 적은 경로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L99)를 찾습니다. 1→2→4와 1→3→4처럼 길이가 같으면 [사전순으로 앞선 1→2→4를 고릅니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L114). [출발점과 목적지가 같으면 해시 하나](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L83-L86), [연결이 없으면 No path](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L116-L122), [없는 해시라면 Unknown commit](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L18-L21)입니다.
+
+**코드로 확인하기**
+
+PATH는 먼저 [두 해시가 등록돼 있는지 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L18-L21)합니다. 미등록이면 Unknown commit이고, [등록된 같은 해시 두 개](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L83-L86)라면 이동할 필요가 없어서 해시 하나만 반환합니다.
 
 <details>
 <summary>코드 보기 · 같은 해시라도 존재부터 확인하는 이유 · graph.py 83–86행</summary>
@@ -739,7 +755,7 @@ if start == target:
 
 </details>
 
-> 서로 다른 두 커밋이면 [부모와 자식을 모두 이웃으로 보고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79) [목적지에서 각 정점까지의 최소 이동 횟수를 기록합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L99). 끝까지 출발점이 기록되지 않으면 [No path](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L116-L122)입니다.
+서로 다른 두 커밋이면 [부모와 자식을 모두 이웃으로 보고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79) [목적지에서 각 정점까지의 최소 이동 횟수를 기록합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L99). 끝까지 출발점이 기록되지 않으면 [No path](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L116-L122)입니다.
 
 <details>
 <summary>코드 보기 · 경로 단절과 잘못된 입력의 차이 · graph.py 90–99행</summary>
@@ -761,7 +777,7 @@ if start not in distance:
 
 </details>
 
-> [남은 거리를 1 줄이는 후보만 남기고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L109) [그중 사전순으로 가장 작은 해시를 고릅니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L111-L114). 1→2→4와 1→3→4는 모두 두 번 이동하므로 첫 갈림길에서 2가 이깁니다.
+[남은 거리를 1 줄이는 후보만 남기고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L109) [그중 사전순으로 가장 작은 해시를 고릅니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L111-L114). 1→2→4와 1→3→4는 모두 두 번 이동하므로 첫 갈림길에서 2가 이깁니다.
 
 <details>
 <summary>코드 보기 · 길이가 같을 때 2를 선택하는 조건 · graph.py 104–114행</summary>
@@ -920,7 +936,11 @@ mini-git> quit
 
 ### 1-5. ANCESTORS는 모든 조상을 빠짐없이 출력하는가?
 
-> **발표 답변** — 조상은 부모를 한 번 이상 따라가서 만나는 커밋입니다. [스택은 마지막에 넣은 값을 먼저 꺼내므로 부모를 역순으로 넣습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L60-L67). 4의 부모가 3과 2이면 2부터 넣어 3을 먼저 꺼내고 그 부모 1까지 내려갑니다.
+> **발표 답변** — [ANCESTORS는 시작점에서 부모만 따라가 만나는 모든 커밋을 한 번씩 반환합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L57-L72). 4에서 3과 2를 따라가면 두 경로 모두 1에 닿지만 [스택에 넣을 때 방문 표시](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L66-L70)를 하므로 1은 한 번만 나옵니다. 4 자신을 제외한 순서는 3·1·2입니다. [루트는 No ancestors](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L124-L129)입니다.
+
+**코드로 확인하기**
+
+조상은 부모를 한 번 이상 따라가서 만나는 커밋입니다. [스택은 마지막에 넣은 값을 먼저 꺼내므로 부모를 역순으로 넣습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L60-L67). 4의 부모가 3과 2이면 2부터 넣어 3을 먼저 꺼내고 그 부모 1까지 내려갑니다.
 
 <details>
 <summary>코드 보기 · 스택과 부모 순서 · graph.py 60–67행</summary>
@@ -940,7 +960,7 @@ while stack:
 
 </details>
 
-> [부모를 스택에 넣을 때 방문했다고 표시](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L67-L70)하므로 2에서 다시 만난 1은 건너뜁니다. 방문 순서 4·3·1·2에서 [시작점 4를 빼면](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L71-L72) 3·1·2입니다. 루트는 자신을 빼면 빈 목록이어서 [No ancestors](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L124-L129)가 됩니다.
+[부모를 스택에 넣을 때 방문했다고 표시](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L67-L70)하므로 2에서 다시 만난 1은 건너뜁니다. 방문 순서 4·3·1·2에서 [시작점 4를 빼면](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L71-L72) 3·1·2입니다. 루트는 자신을 빼면 빈 목록이어서 [No ancestors](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L124-L129)가 됩니다.
 
 <details>
 <summary>코드 보기 · 방문 기록과 시작점 제외 · graph.py 67–72행</summary>
@@ -1072,7 +1092,11 @@ mini-git> quit
 
 ### 1-6. 키워드·작성자 검색과 날짜·작성자 정렬이 동작하는가?
 
-> **발표 답변** — 메시지는 [소문자로 바꿔 단어별 후보를 찾고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L38-L48) [검색 문구와 길이가 같은 구간을 한 칸씩 비교합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L72-L79). 그래서 LOGIN FEATURE는 2와 일치하지만 단어를 뒤집은 FEATURE LOGIN은 일치하지 않습니다.
+> **발표 답변** — [메시지 검색은 대소문자를 무시하되 단어 순서와 연속성을 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L36-L62)하고, [작성자 검색은 대소문자를 포함한 전체 이름으로 일치 여부를 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L29-L34)합니다. 그래서 LOGIN FEATURE는 2, Ada Lee는 3·4를 찾습니다. [정렬은 모든 커밋을 대상으로 하며](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95) 예제의 날짜순은 1·2·3·4, 작성자순은 3·4·1·2입니다. [동률인 3과 4의 등록 순서도 유지됩니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37).
+
+**코드로 확인하기**
+
+메시지는 [소문자로 바꿔 단어별 후보를 찾고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L38-L48) [검색 문구와 길이가 같은 구간을 한 칸씩 비교합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L72-L79). 그래서 LOGIN FEATURE는 2와 일치하지만 단어를 뒤집은 FEATURE LOGIN은 일치하지 않습니다.
 
 <details>
 <summary>코드 보기 · 단어가 연속으로 나오는지 확인 · index.py 72–79행</summary>
@@ -1092,7 +1116,7 @@ def _contains_phrase(words: list[str], phrase: list[str]) -> bool:
 
 </details>
 
-> [따옴표 밖에 있는 --author=는 작성자 옵션](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L134-L143)입니다. [작성자 전체 이름을 키로 조회](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L29-L34)하므로 Ada Lee와 정확히 일치하는 3·4만 남습니다. 작성자 검색은 대소문자도 구분합니다.
+[따옴표 밖에 있는 --author=는 작성자 옵션](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L134-L143)입니다. [작성자 전체 이름을 키로 조회](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L29-L34)하므로 Ada Lee와 정확히 일치하는 3·4만 남습니다. 작성자 검색은 대소문자도 구분합니다.
 
 <details>
 <summary>코드 보기 · 작성자명은 원래 문자열로 조회 · index.py 29–34행</summary>
@@ -1110,7 +1134,7 @@ def by_author(self, author: str) -> Iterator[str]:
 
 </details>
 
-> 반면 [LOG는 모든 커밋을 그대로 두고 비교 기준만 바꿔 병합 정렬합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95). 시연에서 날짜순은 1·2·3·4, 작성자순은 Ada, Alice, Bora 순으로 3·4·1·2입니다. Ada의 두 기록은 [같은 키에서 왼쪽을 먼저 골라](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37) 3, 4 순서를 유지합니다.
+반면 [LOG는 모든 커밋을 그대로 두고 비교 기준만 바꿔 병합 정렬합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95). 시연에서 날짜순은 1·2·3·4, 작성자순은 Ada, Alice, Bora 순으로 3·4·1·2입니다. Ada의 두 기록은 [같은 키에서 왼쪽을 먼저 골라](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37) 3, 4 순서를 유지합니다.
 
 <details>
 <summary>코드 보기 · 정렬 기준만 바뀌고 출력 대상은 동일 · repository.py 88–95행</summary>
@@ -1317,7 +1341,11 @@ mini-git> quit
 
 ### 2-1. 커밋 저장소, 브랜치, HEAD, 사용자를 어떻게 분리했는가?
 
-> **발표 답변** — [Commit은 해시, 메시지, 작성자, 생성 시각, 부모 해시를 묶은 기록입니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22). 부모는 순서가 고정된 튜플로 저장합니다. 루트는 부모가 없고, 일반 커밋은 직전 커밋 하나, [병합 커밋은 현재 끝과 상대 끝 두 개](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L78-L86)를 부모로 갖습니다.
+> **발표 답변** — [Commit은 한 시점의 기록](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22)이고 [CommitGraph는 해시로 기록과 자식 목록을 찾는 두 딕셔너리](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L14-L16)입니다. [branches는 브랜치 이름별 마지막 해시를 저장](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L17-L24)합니다. HEAD 역할을 하는 current_branch는 선택한 이름이고 [head는 그 이름으로 조회한 해시](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L34-L37)입니다. [현재 사용자](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L26-L32)와 [커밋을 만들 당시의 작성자](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L57-L63)를 분리해 두므로 Ada가 Bora의 커밋 2에서 작업을 이어 가면 새 커밋의 부모는 2, 작성자는 Ada입니다. 2의 작성자는 여전히 Bora입니다.
+
+**코드로 확인하기**
+
+[Commit은 해시, 메시지, 작성자, 생성 시각, 부모 해시를 묶은 기록입니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22). 부모는 순서가 고정된 튜플로 저장합니다. 루트는 부모가 없고, 일반 커밋은 직전 커밋 하나, [병합 커밋은 현재 끝과 상대 끝 두 개](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L78-L86)를 부모로 갖습니다.
 
 <details>
 <summary>코드 보기 · 커밋에 고정되는 다섯 필드 · models.py 13–22행</summary>
@@ -1339,7 +1367,7 @@ class Commit:
 
 </details>
 
-> [CommitGraph에는 딕셔너리가 두 개 있습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L14-L16). `commits`는 해시로 커밋 한 건을 찾고, `children`은 부모 해시로 자식 해시 목록을 찾습니다. 2의 부모가 1이면 [1의 자식 목록에도 2를 넣기 때문에](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L30-L36) 자식을 찾으려고 모든 커밋을 훑을 필요가 없습니다.
+[CommitGraph에는 딕셔너리가 두 개 있습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L14-L16). `commits`는 해시로 커밋 한 건을 찾고, `children`은 부모 해시로 자식 해시 목록을 찾습니다. 2의 부모가 1이면 [1의 자식 목록에도 2를 넣기 때문에](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L30-L36) 자식을 찾으려고 모든 커밋을 훑을 필요가 없습니다.
 
 <details>
 <summary>코드 보기 · 해시로 커밋과 자식 목록 찾기 · graph.py 14–21행</summary>
@@ -1359,7 +1387,7 @@ def get(self, commit_hash: str) -> Commit:
 
 </details>
 
-> 브랜치는 작업 이력의 끝을 가리키는 이름입니다. [`branches`는 이름을 마지막 해시에 연결하는 딕셔너리이고, `current_branch`는 현재 선택한 이름을 담는 문자열입니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L20-L24). main과 feature가 둘 다 1을 가리킬 수 있어서 해시만으로는 다음에 어느 브랜치를 옮길지 알 수 없습니다.
+브랜치는 작업 이력의 끝을 가리키는 이름입니다. [`branches`는 이름을 마지막 해시에 연결하는 딕셔너리이고, `current_branch`는 현재 선택한 이름을 담는 문자열입니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L20-L24). main과 feature가 둘 다 1을 가리킬 수 있어서 해시만으로는 다음에 어느 브랜치를 옮길지 알 수 없습니다.
 
 <details>
 <summary>코드 보기 · 브랜치 이름과 해시를 따로 보관하는 곳 · repository.py 17–24행</summary>
@@ -1379,7 +1407,7 @@ def __init__(self) -> None:
 
 </details>
 
-> 이 구현에서 HEAD 역할을 하는 값은 **현재 선택한 이름**입니다. [`repo.head`는 그 이름으로 찾은 마지막 커밋 해시](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L34-L37)입니다. 예를 들어 현재 이름이 feature이면 `branches["feature"]`를 읽습니다. [SWITCH로 이름만 변경해도](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L50-L52) 조회 결과가 달라지는 이유입니다.
+이 구현에서 HEAD 역할을 하는 값은 **현재 선택한 이름**입니다. [`repo.head`는 그 이름으로 찾은 마지막 커밋 해시](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L34-L37)입니다. 예를 들어 현재 이름이 feature이면 `branches["feature"]`를 읽습니다. [SWITCH로 이름만 변경해도](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L50-L52) 조회 결과가 달라지는 이유입니다.
 
 <details>
 <summary>코드 보기 · HEAD가 가리키는 해시를 읽는 한 줄 · repository.py 34–37행</summary>
@@ -1395,7 +1423,7 @@ def head(self) -> str | None:
 
 </details>
 
-> [`Repository.author`는 마지막 INIT에서 설정한 사용자 이름](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L26-L32)입니다. 이 값은 **다음 기록을 누가 만들지** 정합니다. [브랜치를 전환해도 사용자 이름은 바뀌지 않습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L50-L52).
+[`Repository.author`는 마지막 INIT에서 설정한 사용자 이름](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L26-L32)입니다. 이 값은 **다음 기록을 누가 만들지** 정합니다. [브랜치를 전환해도 사용자 이름은 바뀌지 않습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L50-L52).
 
 <details>
 <summary>코드 보기 · 다음 커밋 작성자를 정하는 INIT · repository.py 26–32행</summary>
@@ -1414,7 +1442,7 @@ def init(self, author: str) -> bool:
 
 </details>
 
-> [`Commit.author`는 커밋을 만들 때 복사한 이름](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L57-L63)입니다. Ada가 Bora의 커밋 2가 있는 feature로 옮겨 새 커밋 5를 만들면 [부모는 2](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L71-L76), 작성자는 Ada입니다. [feature만 5로 옮겨지고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L68) main과 2의 작성자는 그대로입니다. 이렇게 현재 작업 위치와 사용자를 바꿔도 과거 이력이 보존됩니다.
+[`Commit.author`는 커밋을 만들 때 복사한 이름](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L57-L63)입니다. Ada가 Bora의 커밋 2가 있는 feature로 옮겨 새 커밋 5를 만들면 [부모는 2](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L71-L76), 작성자는 Ada입니다. [feature만 5로 옮겨지고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L68) main과 2의 작성자는 그대로입니다. 이렇게 현재 작업 위치와 사용자를 바꿔도 과거 이력이 보존됩니다.
 
 <details>
 <summary>코드 보기 · 작성자를 기록하고 선택한 브랜치만 옮기는 순서 · repository.py 54–68행</summary>
@@ -1552,7 +1580,11 @@ print(r.current_branch, r.head, r.author, g.get(r.head).author)
 
 ### 2-2. 해시로 어떻게 빠르게 찾고 중복·충돌을 막는가?
 
-> **발표 답변** — 여기서 해시는 커밋을 구분하는 문자열 ID입니다. [카운터를 1에서 시작](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L20-L24)해 [최소 8자리 16진수로 표시](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L57-L63)하고, [등록에 성공하면 1 증가](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69)시킵니다. 같은 메시지를 두 번 기록해도 ID는 달라집니다.
+> **발표 답변** — [커밋 ID를 딕셔너리 키로 사용해 평균 O(1)에 조회합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L18-L21). 정상적인 한 세션에서는 [번호를 1씩 늘려 ID가 겹치지 않게 합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L54-L69). 같은 커밋을 다시 넣든 다른 내용에 같은 ID를 붙이든 [이미 있는 ID이면 저장 전에 ValueError를 냅니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L23-L26). 서로 다른 키의 파이썬 내부 해시 충돌은 딕셔너리가 처리합니다. 프로그램의 중복 검사가 내부 해시값까지 비교하는 것은 아닙니다.
+
+**코드로 확인하기**
+
+여기서 해시는 커밋을 구분하는 문자열 ID입니다. [카운터를 1에서 시작](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L20-L24)해 [최소 8자리 16진수로 표시](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L57-L63)하고, [등록에 성공하면 1 증가](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69)시킵니다. 같은 메시지를 두 번 기록해도 ID는 달라집니다.
 
 <details>
 <summary>코드 보기 · ID가 메시지와 무관하게 정해지는 곳 · repository.py 54–63행</summary>
@@ -1574,7 +1606,7 @@ def _record(self, message: str, parents: tuple[str, ...]) -> Commit:
 
 </details>
 
-> [해시를 키로 딕셔너리를 조회](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L18-L21)하므로 평균 O(1)에 기록을 찾습니다. 없는 ID를 읽으면 CommandError가 나고, [기존 ID를 다시 등록하면 덮어쓰기 전에 ValueError가 납니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L23-L26). 중복을 거부할 뿐 새 번호를 자동으로 다시 뽑지는 않습니다.
+[해시를 키로 딕셔너리를 조회](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L18-L21)하므로 평균 O(1)에 기록을 찾습니다. 없는 ID를 읽으면 CommandError가 나고, [기존 ID를 다시 등록하면 덮어쓰기 전에 ValueError가 납니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L23-L26). 중복을 거부할 뿐 새 번호를 자동으로 다시 뽑지는 않습니다.
 
 <details>
 <summary>코드 보기 · 조회 실패와 중복 등록의 차이 · graph.py 18–26행</summary>
@@ -1595,7 +1627,7 @@ def add(self, commit: Commit) -> None:
 
 </details>
 
-> [새 저장소는 빈 그래프와 1부터 시작하는 카운터를 다시 만듭니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L17-L24). 세션 안에서는 번호가 겹치지 않고 테스트를 재현하기 쉽지만, 서로 다른 세션의 00000001이 같은 작업이라는 뜻은 아닙니다.
+[새 저장소는 빈 그래프와 1부터 시작하는 카운터를 다시 만듭니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L17-L24). 세션 안에서는 번호가 겹치지 않고 테스트를 재현하기 쉽지만, 서로 다른 세션의 00000001이 같은 작업이라는 뜻은 아닙니다.
 
 <details>
 <summary>코드 보기 · 새 세션마다 같은 번호가 나오는 이유 · repository.py 17–24행</summary>
@@ -1719,7 +1751,11 @@ print(len(g.commits), r.next_id)
 
 ### 2-3. 커밋 추가 시 역색인을 언제, 어떻게 갱신하는가?
 
-> **발표 답변** — 역색인은 단어나 작성자에서 커밋 ID를 찾는 표입니다. [COMMIT과 MERGE가 모두 _record를 호출](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L71-L86)하고, 이 함수는 [그래프에 넣은 직후 색인을 갱신한 다음 브랜치와 번호를 바꿉니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69). 그래서 병합 직후에도 해당 기록을 검색할 수 있습니다.
+> **발표 답변** — [커밋을 그래프에 넣은 직후, 브랜치를 옮기기 전에 역색인을 갱신합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69). 그래서 새 커밋을 즉시 검색할 수 있습니다. [단어는 소문자로 바꾸고 중복을 제거하며 작성자명은 그대로 저장합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L20-L31). [안쪽 딕셔너리의 키는 커밋 ID이고 값은 None](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L14-L18)입니다. 키만으로 중복 방지, 삽입 순서 유지, 평균 O(1)의 포함 검사가 가능하기 때문입니다.
+
+**코드로 확인하기**
+
+역색인은 단어나 작성자에서 커밋 ID를 찾는 표입니다. [COMMIT과 MERGE가 모두 _record를 호출](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L71-L86)하고, 이 함수는 [그래프에 넣은 직후 색인을 갱신한 다음 브랜치와 번호를 바꿉니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69). 그래서 병합 직후에도 해당 기록을 검색할 수 있습니다.
 
 <details>
 <summary>코드 보기 · 한 번 저장할 때 갱신하는 네 값 · repository.py 65–69행</summary>
@@ -1736,7 +1772,7 @@ return commit
 
 </details>
 
-> [메시지는 소문자로 바꿔 공백에서 나누고 중복 단어를 제거합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L22-L27). Login login feature라면 login과 feature에 ID가 한 번씩 들어갑니다. [작성자 표에는 원래 이름 전체를 키로 사용합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L29-L31).
+[메시지는 소문자로 바꿔 공백에서 나누고 중복 단어를 제거합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L22-L27). Login login feature라면 login과 feature에 ID가 한 번씩 들어갑니다. [작성자 표에는 원래 이름 전체를 키로 사용합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L29-L31).
 
 <details>
 <summary>코드 보기 · 메시지와 작성자 처리 방식의 차이 · index.py 20–31행</summary>
@@ -1760,7 +1796,7 @@ def add(self, commit: Commit) -> None:
 
 </details>
 
-> [각 단어 아래에는 커밋 해시를 키로 쓰는 딕셔너리가 있습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L14-L18). 검색 순서는 등록 순서로 유지하고 [해시의 포함 여부를 빠르게 검사](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L65-L69)할 수 있습니다. 원문은 [문구를 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L59-L62)하거나 [결과를 표시할 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L144-L146) 그래프에서 가져옵니다.
+[각 단어 아래에는 커밋 해시를 키로 쓰는 딕셔너리가 있습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L14-L18). 검색 순서는 등록 순서로 유지하고 [해시의 포함 여부를 빠르게 검사](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L65-L69)할 수 있습니다. 원문은 [문구를 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L59-L62)하거나 [결과를 표시할 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L144-L146) 그래프에서 가져옵니다.
 
 <details>
 <summary>코드 보기 · 안쪽 딕셔너리에 해시를 키로 쓰는 이유 · index.py 14–18행</summary>
@@ -1881,7 +1917,11 @@ print(list(r.index.by_keyword('merge', g)))
 
 ### 2-4. LOG, PATH, ANCESTORS의 탐색을 어떻게 재사용하는가?
 
-> **발표 답변** — [LOG(이력 조회)](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)는 저장소에 어떤 커밋이 있는지, [PATH(최단 경로 조회)](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L99)는 두 커밋 사이를 가장 적게 이동하는 길이 무엇인지, [ANCESTORS(조상 조회)](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L57-L72)는 한 커밋에서 부모를 따라가면 어떤 이전 커밋을 만나는지 알려 줍니다. 세 명령은 같은 그래프를 읽습니다. **부모는 커밋을 만들 때 이미 정해져 있지만, 자식은 나중에 새 커밋이 생길 때마다 늘어납니다.** 그래서 [부모 해시는 커밋 안에 변경할 수 없는 튜플로 보관](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22)하고 [자식 해시는 그래프의 별도 리스트로 관리합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L14-L16).
+> **발표 답변** — [LOG는 이력의 출력 순서](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95), [PATH는 두 커밋 사이의 최단 경로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L99), [ANCESTORS는 한 커밋의 모든 조상](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L57-L72)을 구합니다. 세 명령은 같은 연결 정보를 읽습니다. 부모는 생성할 때 확정되므로 [커밋에 고정](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22)하고, 나중에 늘어나는 자식은 [그래프의 별도 목록에 추가](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L36)합니다. 기본 LOG는 자식의 남은 부모 수를 줄이고, ANCESTORS는 부모만 따라갑니다. PATH는 [부모와 자식을 모두 반환하는 이웃 함수](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79)를 거리 계산과 경로 복원에 함께 씁니다.
+
+**코드로 확인하기**
+
+[LOG(이력 조회)](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)는 저장소에 어떤 커밋이 있는지, [PATH(최단 경로 조회)](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L99)는 두 커밋 사이를 가장 적게 이동하는 길이 무엇인지, [ANCESTORS(조상 조회)](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L57-L72)는 한 커밋에서 부모를 따라가면 어떤 이전 커밋을 만나는지 알려 줍니다. 세 명령은 같은 그래프를 읽습니다. **부모는 커밋을 만들 때 이미 정해져 있지만, 자식은 나중에 새 커밋이 생길 때마다 늘어납니다.** 그래서 [부모 해시는 커밋 안에 변경할 수 없는 튜플로 보관](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22)하고 [자식 해시는 그래프의 별도 리스트로 관리합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L14-L16).
 
 <details>
 <summary>코드 보기 · 커밋에 고정하는 다섯 값 · models.py 13–22행</summary>
@@ -1903,7 +1943,7 @@ class Commit:
 
 </details>
 
-> 예를 들어 1에서 2와 3이 차례로 갈라지면 [그래프가 1의 자식 목록에 2와 3을 추가합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L36). 기존 커밋 1의 내용은 그대로입니다. 부모를 찾을 때는 커밋의 parents를 읽고 자식을 찾을 때는 그래프의 children을 읽으므로, 자식 하나를 찾자고 모든 커밋을 다시 검사할 필요가 없습니다.
+예를 들어 1에서 2와 3이 차례로 갈라지면 [그래프가 1의 자식 목록에 2와 3을 추가합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L36). 기존 커밋 1의 내용은 그대로입니다. 부모를 찾을 때는 커밋의 parents를 읽고 자식을 찾을 때는 그래프의 children을 읽으므로, 자식 하나를 찾자고 모든 커밋을 다시 검사할 필요가 없습니다.
 
 <details>
 <summary>코드 보기 · 새 커밋의 부모를 읽어 자식 목록을 갱신 · graph.py 29–36행</summary>
@@ -1923,7 +1963,7 @@ for parent in commit.parents:
 
 </details>
 
-> **기본 LOG**는 [각 커밋이 기다리는 부모 수를 세고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46) [부모 하나를 출력할 때 그 자식들의 남은 수를 1씩 줄입니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L55). 4가 2와 3을 병합한 기록이면 둘 다 출력해야 4가 나옵니다. [날짜순과 작성자순 옵션](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)은 각각 시각과 이름으로 정렬합니다.
+**기본 LOG**는 [각 커밋이 기다리는 부모 수를 세고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46) [부모 하나를 출력할 때 그 자식들의 남은 수를 1씩 줄입니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L55). 4가 2와 3을 병합한 기록이면 둘 다 출력해야 4가 나옵니다. [날짜순과 작성자순 옵션](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)은 각각 시각과 이름으로 정렬합니다.
 
 <details>
 <summary>코드 보기 · 기본 LOG가 자식 목록을 읽는 이유 · graph.py 48–55행</summary>
@@ -1943,7 +1983,7 @@ while ready:
 
 </details>
 
-> **PATH**는 2에서 부모 1로 올라갔다가 자식 3으로 내려갈 수 있어야 하므로 [부모와 자식을 모두 이웃으로 봅니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79). [목적지에서 거리를 계산할 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97)와 [출발점에서 경로를 복원할 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L114) 같은 `_neighbors` 함수를 호출해 두 단계의 이동 규칙을 일치시킵니다.
+**PATH**는 2에서 부모 1로 올라갔다가 자식 3으로 내려갈 수 있어야 하므로 [부모와 자식을 모두 이웃으로 봅니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79). [목적지에서 거리를 계산할 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97)와 [출발점에서 경로를 복원할 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L114) 같은 `_neighbors` 함수를 호출해 두 단계의 이동 규칙을 일치시킵니다.
 
 <details>
 <summary>코드 보기 · PATH가 두 단계에서 공통으로 쓰는 이웃 함수 · graph.py 74–79행</summary>
@@ -1961,7 +2001,7 @@ def _neighbors(self, commit_hash: str) -> Iterator[str]:
 
 </details>
 
-> **ANCESTORS**는 [부모만 따라가고 이미 본 해시는 다시 넣지 않습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L66-L70). 2의 조상을 찾다가 부모 1의 자식까지 따라가면 형제인 3도 조상으로 잘못 포함됩니다. 그래서 PATH의 양방향 이웃 함수를 쓰지 않습니다. [시작 커밋도 결과에서 제외합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L71-L72).
+**ANCESTORS**는 [부모만 따라가고 이미 본 해시는 다시 넣지 않습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L66-L70). 2의 조상을 찾다가 부모 1의 자식까지 따라가면 형제인 3도 조상으로 잘못 포함됩니다. 그래서 PATH의 양방향 이웃 함수를 쓰지 않습니다. [시작 커밋도 결과에서 제외합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L71-L72).
 
 <details>
 <summary>코드 보기 · ANCESTORS가 자식까지 따라가지 않는 이유 · graph.py 63–72행</summary>
@@ -1983,7 +2023,7 @@ return order[1:]
 
 </details>
 
-> 공유하는 것은 커밋과 연결 정보입니다. [남은 부모 수](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46), [방문 집합](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L59-L62), [거리 표](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L88-L91)는 호출할 때마다 새로 만듭니다. 그래프가 계산한 결과에 [CLI가 Path, No path, No ancestors 같은 문구를 붙이므로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L116-L129) 알고리즘과 출력 형식을 따로 검증할 수 있습니다.
+공유하는 것은 커밋과 연결 정보입니다. [남은 부모 수](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46), [방문 집합](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L59-L62), [거리 표](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L88-L91)는 호출할 때마다 새로 만듭니다. 그래프가 계산한 결과에 [CLI가 Path, No path, No ancestors 같은 문구를 붙이므로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L116-L129) 알고리즘과 출력 형식을 따로 검증할 수 있습니다.
 
 <details>
 <summary>코드 보기 · 탐색 결과와 화면 표시의 분리 · cli.py 116–129행</summary>
@@ -2100,7 +2140,11 @@ print(g.ancestors(d))
 
 ### 2-5. docstring과 주석은 어떤 기준으로 작성했는가?
 
-> **발표 답변** — **그 설명이 필요한 사람이 누구인지, 언제 필요한지**로 구분했습니다. 함수를 호출하기 전에 알아야 할 목적과 결과는 **docstring**에, 구현을 읽을 때 알아야 할 선택 이유와 지켜야 할 조건은 **주석**에 적습니다. 예를 들어 [shortest_path의 docstring](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L82)은 최단 경로가 여럿이면 사전순으로 첫 경로를 고르고, 연결이 없으면 None을 반환한다고 알려 줍니다. 호출자는 내부 탐색 과정을 몰라도 이 두 규칙을 알아야 결과를 올바르게 사용할 수 있습니다.
+> **발표 답변** — **함수를 쓰는 사람이 알아야 할 동작은 docstring에, 수정하는 사람이 지켜야 할 이유는 주석에 적습니다.** 예를 들어 [경로가 없으면 None을 반환한다는 규칙](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L82)은 호출자가 알아야 합니다. 반면 [스택에 부모를 거꾸로 넣는 이유](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L66-L70)는 방문 순서를 유지하려는 구현상의 선택이므로 해당 반복문 위에 씁니다. 변수명과 코드만 읽어도 알 수 있는 대입 과정은 설명을 반복하지 않습니다.
+
+**코드로 확인하기**
+
+**그 설명이 필요한 사람이 누구인지, 언제 필요한지**로 구분했습니다. 함수를 호출하기 전에 알아야 할 목적과 결과는 **docstring**에, 구현을 읽을 때 알아야 할 선택 이유와 지켜야 할 조건은 **주석**에 적습니다. 예를 들어 [shortest_path의 docstring](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L82)은 최단 경로가 여럿이면 사전순으로 첫 경로를 고르고, 연결이 없으면 None을 반환한다고 알려 줍니다. 호출자는 내부 탐색 과정을 몰라도 이 두 규칙을 알아야 결과를 올바르게 사용할 수 있습니다.
 
 <details>
 <summary>코드 보기 · 함수 첫 줄에서 사용자가 알 수 있는 것 · graph.py 81–86행</summary>
@@ -2118,7 +2162,7 @@ def shortest_path(self, start: str, target: str) -> list[str] | None:
 
 </details>
 
-> **클래스 설명에는 무엇을 맡고 어떤 상태를 보장하는지** 적습니다. [Commit의 docstring](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L15)은 커밋 한 건을 표현하며 생성 후 필드를 다시 지정하지 못한다는 점을 설명합니다. 반면 [부모 필드 옆 주석](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L21-L22)에는 루트의 부모는 빈 튜플이고 병합 시 현재 브랜치가 먼저라는 순서 규칙을 남겼습니다. `tuple[str, ...]`이라는 자료형만 봐서는 어느 쪽이 첫 부모인지 알 수 없기 때문입니다.
+**클래스 설명에는 무엇을 맡고 어떤 상태를 보장하는지** 적습니다. [Commit의 docstring](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L15)은 커밋 한 건을 표현하며 생성 후 필드를 다시 지정하지 못한다는 점을 설명합니다. 반면 [부모 필드 옆 주석](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L21-L22)에는 루트의 부모는 빈 튜플이고 병합 시 현재 브랜치가 먼저라는 순서 규칙을 남겼습니다. `tuple[str, ...]`이라는 자료형만 봐서는 어느 쪽이 첫 부모인지 알 수 없기 때문입니다.
 
 <details>
 <summary>코드 보기 · 클래스가 보장하는 성질과 부모 필드의 순서 · models.py 13–22행</summary>
@@ -2140,7 +2184,7 @@ class Commit:
 
 </details>
 
-> **코드만 읽어서는 이유가 드러나지 않거나, 한 줄을 바꾸면 결과가 달라지는 곳**에 주석을 답니다. [ANCESTORS에서 부모를 거꾸로 넣는 이유](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L66-L70)가 예입니다. 스택은 마지막에 넣은 항목을 먼저 꺼냅니다. 4의 부모가 3, 2일 때 2를 먼저 넣어야 3이 먼저 나옵니다. 거꾸로 넣는 동작을 지워도 조상 집합은 같을 수 있지만 방문 순서가 달라집니다.
+**코드만 읽어서는 이유가 드러나지 않거나, 한 줄을 바꾸면 결과가 달라지는 곳**에 주석을 답니다. [ANCESTORS에서 부모를 거꾸로 넣는 이유](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L66-L70)가 예입니다. 스택은 마지막에 넣은 항목을 먼저 꺼냅니다. 4의 부모가 3, 2일 때 2를 먼저 넣어야 3이 먼저 나옵니다. 거꾸로 넣는 동작을 지워도 조상 집합은 같을 수 있지만 방문 순서가 달라집니다.
 
 <details>
 <summary>코드 보기 · 왜 부모 목록을 역순으로 넣는지 설명하는 주석 · graph.py 63–70행</summary>
@@ -2160,7 +2204,7 @@ while stack:
 
 </details>
 
-> **코드가 이미 보여 주는 사실은 반복하지 않습니다.** 예를 들어 [병합 정렬의 비교식](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37) 옆에 “왼쪽과 오른쪽을 비교한다”라고 써도 새 정보가 없습니다. 실제 주석은 같은 키에서 왼쪽을 먼저 골라야 입력 순서가 유지된다고 설명합니다. 이 이유를 알면 `<=`를 `<`로 바꾸는 순간 동률 처리가 달라진다는 점을 판단할 수 있습니다.
+**코드가 이미 보여 주는 사실은 반복하지 않습니다.** 예를 들어 [병합 정렬의 비교식](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37) 옆에 “왼쪽과 오른쪽을 비교한다”라고 써도 새 정보가 없습니다. 실제 주석은 같은 키에서 왼쪽을 먼저 골라야 입력 순서가 유지된다고 설명합니다. 이 이유를 알면 `<=`를 `<`로 바꾸는 순간 동률 처리가 달라진다는 점을 판단할 수 있습니다.
 
 <details>
 <summary>코드 보기 · 어떤 비교 조건을 바꾸면 안정성이 깨지는지 · sorting.py 31–37행</summary>
@@ -2271,7 +2315,11 @@ print(g.ancestors(a))
 
 ### 3-1. 커밋 그래프는 왜 DAG여야 하며 순환이 생기면 어떻게 되는가?
 
-> **발표 답변** — DAG는 간선에 방향이 있고 그 방향대로 걸어 출발점으로 되돌아올 수 없는 그래프입니다. 방향만 있어도 A→B→A 같은 순환은 가능합니다. 이 프로그램은 [새 커밋을 등록하기 전에 모든 부모가 이미 존재하는지 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L32)해 부모를 따라갈 때마다 생성 순서가 앞당겨지도록 합니다.
+> **발표 답변** — **커밋의 부모는 자식보다 먼저 존재해야 하므로 커밋 이력에는 순환이 없어야 합니다.** 부모 관계에 방향이 있고 그 방향을 따라 자기 자신으로 돌아올 수 없는 그래프를 DAG라고 합니다. A와 B가 서로의 부모라면 A가 B보다 먼저이면서 동시에 B가 A보다 먼저여야 합니다. 이 순서는 만들 수 없습니다. 그래서 [이미 등록된 커밋만 부모로 허용](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L32)하고 [생성 후 부모를 고정합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22). 이미 순환이 생긴 그래프를 [기본 LOG에 넘기면](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L55) 순환에 속한 커밋과 그 자손은 끝까지 부모를 기다려 출력되지 않습니다. 현재 LOG는 순환 오류를 별도로 내지 않습니다.
+
+**코드로 확인하기**
+
+**① 등록할 때 먼저 확인합니다.** 새 ID X가 자기 자신을 부모로 지정하면 [X를 저장하기 전에 X부터 조회](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L32)합니다. 아직 X가 없으므로 [CommandError가 발생](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L18-L21)하고 X는 등록되지 않습니다.
 
 <details>
 <summary>코드 보기 · 부모가 먼저 존재해야 하는 이유 · graph.py 29–36행</summary>
@@ -2291,7 +2339,8 @@ for parent in commit.parents:
 
 </details>
 
-> [frozen=True로 필드 재할당을 막고 부모 ID는 원소를 바꿀 수 없는 튜플에 저장합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22). 4가 [부모 3과 2를 동시에 갖더라도](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L78-L86) 어느 쪽을 따라가든 4보다 먼저 만든 기록에 닿습니다. 두 경로가 1에서 만나는 것은 4로 돌아오는 순환과 다릅니다.
+
+**② 등록한 뒤에도 부모를 바꿀 수 없습니다.** [frozen=True는 부모 필드의 재할당을 막고 튜플은 원소 변경을 막습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22). 4가 3과 2를 병합해 생겼다면 두 부모 모두 4보다 먼저 등록됐습니다. 어느 부모를 선택해도 생성 순서가 계속 작아지므로 출발점인 4로 돌아올 수 없습니다.
 
 <details>
 <summary>코드 보기 · 등록 후 부모를 바꾸지 못하게 하는 두 장치 · models.py 13–22행</summary>
@@ -2313,7 +2362,8 @@ class Commit:
 
 </details>
 
-> A와 B가 서로의 부모라면 두 커밋 모두 상대가 먼저 나와야 합니다. [남은 부모 수가 0인 커밋만 처리하는 LOG](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L55)에서는 둘 다 대기열에 들어가지 못합니다. 정상 등록은 이를 미리 막습니다. 그래프 내부를 강제로 손상시키면 현재 LOG는 순환 오류를 별도로 내지 않고 일부 기록을 빠뜨릴 수 있습니다.
+
+**③ 이미 순환이 있다면 일부 로그가 빠집니다.** 부모에서 자식으로 화살표를 그려 A → B → C → B이고 C → D도 있다고 가정합니다. [남은 부모 수가 0인 A만 처리](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L55)한 뒤 B는 C를, C는 B를, D는 C를 기다립니다. 큐가 비면 반복문이 끝나므로 무한 반복하지 않습니다. D는 순환 밖에 있지만 부모 C가 나오지 않아 함께 빠집니다.
 
 <details>
 <summary>코드 보기 · 순환이 생겼을 때 로그가 멈추는 지점 · graph.py 40–55행</summary>
@@ -2357,17 +2407,16 @@ python demo.py 3-1
   확인  자기 참조는 새 커밋을 넣기 전 부모 조회에서 막힙니다.
 ```
 
-**용어 풀이**
+**정상적인 병합과 순환의 차이**
 
-DAG의 D는 방향, A는 순환 없음, G는 정점과 간선의 집합을 뜻합니다. 순환 여부는 한 번 이상 화살표를 따라 출발점으로 되돌아올 수 있는지로 판정합니다. 합쳐지는 두 경로가 있어도 이 조건만 지키면 됩니다.
+| 부모를 따라가는 경로 | 판정 | 이유 |
+|---|---|---|
+| 4→3→1 또는 4→2→1 | 정상 병합 | 두 길이 1에서 만나지만, 1은 부모가 없어 멈춥니다. |
+| B→C→B | 순환 | 부모 방향만 따라가도 시작한 B로 되돌아옵니다. |
 
-**예제에 적용하기** — 부모는 커밋을 만들 때 [이미 존재하는 과거 상태](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L32)입니다. 새 노드에서 부모로 갈 때마다 생성 순서가 줄고 [부모 목록이 고정](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22)되므로 시작점으로 돌아올 수 없습니다. [자기 자신을 부모로 지정](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L151-L153)한 새 해시는 기존 부모 조회에 실패합니다.
+[PATH는 부모와 자식을 모두 이웃으로 보기 때문에](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79) 1→2→4→3→1처럼 왕복할 수 있습니다. DAG 여부를 판단할 때는 방향을 섞지 않습니다. 생성 시각도 판단 기준이 아닙니다. [부모가 이미 등록됐는지](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L32)가 기준입니다.
 
-**왜 생성 시각 대신 생성 순서로 설명하나요?** 같은 시각에 생성된 두 커밋에도 부모와 자식이 있을 수 있습니다. 새 커밋을 넣기 전에 [부모가 이미 등록](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L32)되어야 한다는 조건이 순서를 결정합니다. 순환이 있다고 가정하고 그 안에서 가장 먼저 등록된 커밋을 고르면, 그 커밋조차 순환 안의 다른 커밋을 먼저 등록해야 했다는 모순이 생깁니다.
-
-**반례.** A의 부모가 B이고 B의 부모가 A라면 둘 중 누구도 먼저 출력할 수 없습니다. 손상된 그래프에 현재 Kahn 탐색을 적용하면 두 노드의 [남은 부모 수가 0이 되지 않아](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L55) 로그에서 빠집니다. [정상 삽입 경로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L32)가 이런 관계를 사전에 막습니다. [자기 참조 거부 · test_mini_git.py L152–153](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L152-L153)
-
-**병합하면 원이 생기지 않나요?** 1–2–4–3–1은 도중에 방향을 바꿔야만 걸을 수 있습니다. [부모만 따라가면](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L67-L70) 4에서 2 또는 3을 거쳐 1에서 멈춥니다. [PATH는 부모와 자식을 모두 이웃으로 보지만](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79) 커밋에 저장된 부모 관계는 바꾸지 않습니다.
+**왜 데모에서는 오류가 나는데 순환이 있는 로그에서는 오류가 안 나나요?** 데모는 잘못된 연결을 **추가하려는 순간**을 보여 줍니다. [자기 참조 거부 테스트](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L151-L153)도 등록이 실패하고 새 ID가 남지 않는지 확인합니다. 반면 위의 A·B·C·D 예시는 검사 절차를 우회해 **이미 잘못된 그래프가 주어진 경우**입니다. 검출 기능을 추가한다면 [큐를 다 처리한 뒤](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L55) 출력 건수를 전체 커밋 수와 비교하겠습니다. 예시에서는 4개 중 1개만 출력되므로 순환이 있음을 알 수 있습니다. 이 건수 비교는 개선안입니다.
 
 <details>
 <summary>현재 코드 펼치기 · mini_git/graph.py 23–36행</summary>
@@ -2436,7 +2485,11 @@ print('X' in g.commits)
 
 ### 3-2. LOG의 부모 우선 순서를 어떻게 보장하는가?
 
-> **발표 답변** — 위상 정렬은 부모가 항상 자식보다 앞에 오도록 순서를 정하는 방법입니다. Kahn 방식은 부모→자식 방향으로 들어오는 간선 수인 **진입차수**를 셉니다. [각 커밋의 부모 수로 시작하고 0인 루트만 먼저 큐에 넣습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46).
+> **발표 답변** — [Kahn 위상 정렬은 각 커밋이 아직 기다리는 부모 수를 세어 0인 커밋만 큐에 넣습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L38-L46). [부모 하나를 꺼낼 때마다 그 자식들의 수를 1씩 줄입니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L55). 부모가 둘인 4는 2→1→0이 되어야 큐에 들어가므로 두 부모보다 먼저 나올 수 없습니다. 각 커밋을 한 번 꺼내고 각 연결을 한 번 처리해 시간은 O(V+E)입니다.
+
+**코드로 확인하기**
+
+위상 정렬은 부모가 항상 자식보다 앞에 오도록 순서를 정하는 방법입니다. Kahn 방식은 부모→자식 방향으로 들어오는 간선 수인 **진입차수**를 셉니다. [각 커밋의 부모 수로 시작하고 0인 루트만 먼저 큐에 넣습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46).
 
 <details>
 <summary>코드 보기 · 진입차수를 부모 수로 세는 이유 · graph.py 40–46행</summary>
@@ -2455,7 +2508,7 @@ for commit_hash, commit in self.commits.items():
 
 </details>
 
-> 큐는 먼저 들어온 항목부터 꺼내는 대기열입니다. [한 커밋을 출력하면 그 자식들의 남은 부모 수를 1씩 줄이고 0이 된 자식만 뒤에 넣습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L55). 4의 부모가 2와 3이면 2를 출력한 뒤에도 1이 남습니다. 3까지 출력해야 4가 큐에 들어갑니다.
+큐는 먼저 들어온 항목부터 꺼내는 대기열입니다. [한 커밋을 출력하면 그 자식들의 남은 부모 수를 1씩 줄이고 0이 된 자식만 뒤에 넣습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L55). 4의 부모가 2와 3이면 2를 출력한 뒤에도 1이 남습니다. 3까지 출력해야 4가 큐에 들어갑니다.
 
 <details>
 <summary>코드 보기 · 부모가 두 개일 때 2에서 1을 거쳐 0으로 · graph.py 48–55행</summary>
@@ -2475,7 +2528,7 @@ while ready:
 
 </details>
 
-> 서로 선후 관계가 없는 2와 3은 어느 쪽이 먼저 나와도 위상 정렬 조건을 지킵니다. 이 구현은 [자식을 등록한 순서](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L35-L36)와 [큐에 들어온 순서](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L43-L50)를 따릅니다. 시스템 시계가 뒤로 가도 부모 수는 변하지 않으므로 [날짜 정렬과 달리](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95) 기본 로그의 선후 관계는 유지됩니다.
+서로 선후 관계가 없는 2와 3은 어느 쪽이 먼저 나와도 위상 정렬 조건을 지킵니다. 이 구현은 [자식을 등록한 순서](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L35-L36)와 [큐에 들어온 순서](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L43-L50)를 따릅니다. 시스템 시계가 뒤로 가도 부모 수는 변하지 않으므로 [날짜 정렬과 달리](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95) 기본 로그의 선후 관계는 유지됩니다.
 
 <details>
 <summary>코드 보기 · 여러 커밋이 동시에 준비됐을 때 · graph.py 43–50행</summary>
@@ -2495,7 +2548,7 @@ while ready:
 
 </details>
 
-> [각 커밋을 한 번씩 꺼내고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L50) [해당 커밋의 자식 목록만 확인합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L51-L55). 정점이 V개, 간선이 E개라면 안쪽 반복 횟수의 합은 E입니다. 따라서 시간은 O(V+E), [남은 수를 저장하는 표와 큐](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46)의 추가 공간은 O(V)입니다.
+[각 커밋을 한 번씩 꺼내고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L50) [해당 커밋의 자식 목록만 확인합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L51-L55). 정점이 V개, 간선이 E개라면 안쪽 반복 횟수의 합은 E입니다. 따라서 시간은 O(V+E), [남은 수를 저장하는 표와 큐](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46)의 추가 공간은 O(V)입니다.
 
 <details>
 <summary>코드 보기 · 반복문이 중첩돼도 간선 전체를 한 번만 보는 이유 · graph.py 51–55행</summary>
@@ -2631,7 +2684,11 @@ for x in g.topological_order():
 
 ### 3-3. PATH에서 BFS를 쓰고 연결을 무방향으로 보는 이유는?
 
-> **발표 답변** — 커밋의 방향은 누가 누구의 부모인지 기록합니다. PATH가 묻는 것은 두 커밋 사이의 최소 이동 횟수입니다. 예를 들어 형제 2에서 3으로 가려면 2에서 부모 1로 올라간 뒤 1에서 자식 3으로 내려갑니다. 그래서 [PATH에서는 부모와 자식을 모두 이웃으로 읽습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79).
+> **발표 답변** — 연결 한 개를 건너는 비용이 모두 1이므로 [가까운 정점부터 방문하는 BFS에서 처음 기록한 거리가 최단 거리입니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97). 형제 2에서 3으로 가려면 부모 1로 올라갔다가 자식 3으로 내려가야 하므로 [양쪽 이동을 허용합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79). 목적지부터 거리를 구한 뒤 [출발점에서 거리가 1씩 줄어드는 이웃 중 사전순으로 가장 앞선 것을 골라](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L114) 길이와 동률 조건을 모두 지킵니다.
+
+**코드로 확인하기**
+
+커밋의 방향은 누가 누구의 부모인지 기록합니다. PATH가 묻는 것은 두 커밋 사이의 최소 이동 횟수입니다. 예를 들어 형제 2에서 3으로 가려면 2에서 부모 1로 올라간 뒤 1에서 자식 3으로 내려갑니다. 그래서 [PATH에서는 부모와 자식을 모두 이웃으로 읽습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79).
 
 <details>
 <summary>코드 보기 · 부모와 자식을 모두 허용해야 하는 경로 · graph.py 74–79행</summary>
@@ -2649,7 +2706,7 @@ def _neighbors(self, commit_hash: str) -> Iterator[str]:
 
 </details>
 
-> 너비 우선 탐색인 BFS는 큐를 사용해 한 걸음 거리부터 차례로 방문합니다. [연결 하나를 건널 때마다 거리에 1을 더하므로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97) 처음 도착한 거리가 최소입니다. [이미 거리 표에 있는 정점은 다시 넣지 않아](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L95-L97) 2와 1을 계속 오가지 않습니다. 깊이 우선 탐색은 긴 길의 끝에 먼저 닿을 수 있어 첫 발견만으로 최단임을 판단할 수 없습니다.
+너비 우선 탐색인 BFS는 큐를 사용해 한 걸음 거리부터 차례로 방문합니다. [연결 하나를 건널 때마다 거리에 1을 더하므로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97) 처음 도착한 거리가 최소입니다. [이미 거리 표에 있는 정점은 다시 넣지 않아](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L95-L97) 2와 1을 계속 오가지 않습니다. 깊이 우선 탐색은 긴 길의 끝에 먼저 닿을 수 있어 첫 발견만으로 최단임을 판단할 수 없습니다.
 
 <details>
 <summary>코드 보기 · 너비 우선 탐색과 무한 반복 방지 · graph.py 90–97행</summary>
@@ -2669,7 +2726,7 @@ while queue:
 
 </details>
 
-> [목적지 4에서 BFS를 한 번 실행](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L99)하면 1의 거리는 2, 2와 3의 거리는 각각 1입니다. 출발점 1에서 [남은 거리가 1 줄어드는 이웃을 골라](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L109) [사전순으로 작은 2를 선택합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L111-L113). 다음 갈림길에서도 같은 규칙을 반복하므로 모든 경로를 만들어 비교할 필요가 없습니다.
+[목적지 4에서 BFS를 한 번 실행](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L99)하면 1의 거리는 2, 2와 3의 거리는 각각 1입니다. 출발점 1에서 [남은 거리가 1 줄어드는 이웃을 골라](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L109) [사전순으로 작은 2를 선택합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L111-L113). 다음 갈림길에서도 같은 규칙을 반복하므로 모든 경로를 만들어 비교할 필요가 없습니다.
 
 <details>
 <summary>코드 보기 · 사전순 비교 전에 최단 거리부터 확인 · graph.py 101–114행</summary>
@@ -2815,7 +2872,11 @@ print(g.shortest_path(b, c))
 
 ### 3-4. 직접 구현한 정렬의 평균·최악 복잡도와 안정성은?
 
-> **발표 답변** — 정렬 키는 두 항목을 비교할 때 꺼내는 값입니다. [날짜순은 시각, 작성자순은 이름을 키로 써서 둘 다 병합 정렬합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95). [삽입 정렬은 성능 비교에 사용합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/benchmark.py#L20-L29). 안정 정렬은 작성자가 같은 3과 4처럼 키가 같은 항목끼리 원래 순서를 유지합니다.
+> **발표 답변** — [병합 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L18-L43)은 매 단계 n개를 약 log₂n단계에 걸쳐 처리해 평균·최악 O(n log n)입니다. [삽입 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L49-L59)은 원소마다 앞의 값을 밀 수 있어 평균·최악 O(n²), 이미 정렬됐을 때 O(n)입니다. 둘 다 같은 키의 원래 순서를 유지합니다. 병합은 [같으면 왼쪽을 먼저 선택](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37)하고 삽입은 [더 큰 값만 이동](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L54-L58)하기 때문입니다.
+
+**코드로 확인하기**
+
+정렬 키는 두 항목을 비교할 때 꺼내는 값입니다. [날짜순은 시각, 작성자순은 이름을 키로 써서 둘 다 병합 정렬합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95). [삽입 정렬은 성능 비교에 사용합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/benchmark.py#L20-L29). 안정 정렬은 작성자가 같은 3과 4처럼 키가 같은 항목끼리 원래 순서를 유지합니다.
 
 <details>
 <summary>코드 보기 · 정렬 키와 실제 사용처 · repository.py 88–95행</summary>
@@ -2835,7 +2896,7 @@ def log(self, order: str | None = None) -> Iterable[Commit]:
 
 </details>
 
-> 병합 정렬은 [정렬된 이웃 구간 두 개를 합치고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L18-L25) [매 단계 구간 폭을 두 배로 늘립니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L41-L43). 8개라면 1→2→4→8로 세 번 합치며 매 단계 8개를 씁니다. 따라서 평균·최악 모두 O(n log n)이고 [결과를 적을 배열](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L14-L16)에 O(n) 공간이 듭니다.
+병합 정렬은 [정렬된 이웃 구간 두 개를 합치고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L18-L25) [매 단계 구간 폭을 두 배로 늘립니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L41-L43). 8개라면 1→2→4→8로 세 번 합치며 매 단계 8개를 씁니다. 따라서 평균·최악 모두 O(n log n)이고 [결과를 적을 배열](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L14-L16)에 O(n) 공간이 듭니다.
 
 <details>
 <summary>코드 보기 · 한 단계에서 모든 원소를 한 번씩 처리 · sorting.py 18–25행</summary>
@@ -2855,7 +2916,7 @@ while width < length:
 
 </details>
 
-> 왼쪽의 Kim과 오른쪽의 Kim은 서로 다른 커밋이어도 작성자 키는 같습니다. [비교 조건이 <=이므로 왼쪽 Kim이 먼저 들어갑니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37). 이를 <로 바꾸면 같은 경우 오른쪽이 먼저 들어가 입력 순서가 뒤집힐 수 있습니다.
+왼쪽의 Kim과 오른쪽의 Kim은 서로 다른 커밋이어도 작성자 키는 같습니다. [비교 조건이 <=이므로 왼쪽 Kim이 먼저 들어갑니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37). 이를 <로 바꾸면 같은 경우 오른쪽이 먼저 들어가 입력 순서가 뒤집힐 수 있습니다.
 
 <details>
 <summary>코드 보기 · 병합에서 같은 키는 어느 쪽이 먼저인가 · sorting.py 27–40행</summary>
@@ -2881,7 +2942,7 @@ else:
 
 </details>
 
-> 삽입 정렬은 [현재 값보다 큰 원소만 오른쪽으로 밀어](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L50-L58) 같은 키의 순서를 보존합니다. 이미 정렬된 경우 O(n), 역순이면 1+2+…+(n−1)번 이동해 O(n²)이고 무작위 입력에서도 평균 O(n²)입니다. 이동 자체는 O(1) 공간으로 되지만 [원본을 보존하는 복사본](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L49-L50)에 O(n)이 듭니다.
+삽입 정렬은 [현재 값보다 큰 원소만 오른쪽으로 밀어](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L50-L58) 같은 키의 순서를 보존합니다. 이미 정렬된 경우 O(n), 역순이면 1+2+…+(n−1)번 이동해 O(n²)이고 무작위 입력에서도 평균 O(n²)입니다. 이동 자체는 O(1) 공간으로 되지만 [원본을 보존하는 복사본](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L49-L50)에 O(n)이 듭니다.
 
 <details>
 <summary>코드 보기 · 삽입에서 같은 키는 왜 밀지 않는가 · sorting.py 49–59행</summary>
@@ -3016,7 +3077,11 @@ print('original', items)
 
 ### 3-5. 역색인은 순회 검색보다 왜 빠른가?
 
-> **발표 답변** — 역색인은 단어에서 그 단어가 나온 커밋을 찾는 표입니다. 순회 검색은 질의할 때마다 전체 메시지를 확인합니다. 대신 [커밋을 저장할 때 단어별·작성자별로 ID를 등록](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L20-L31)하면 검색 시 관련 ID부터 읽을 수 있습니다. 그 대가로 쓰기 시간과 목록 저장 공간이 필요합니다.
+> **발표 답변** — [커밋을 쓸 때 단어별 ID 목록을 만들어 두므로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L20-L31) 검색할 때 매번 전체 메시지를 읽지 않아도 됩니다. 검색어 길이와 건당 출력량을 고정하면 [단어 한 개의 목록 조회](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L42-L51)는 평균 O(1), [k건 출력](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L144-L146)은 O(k)입니다. 흔한 단어는 출력 비용이 크고 저장 공간도 추가로 듭니다. [여러 단어라면 가장 짧은 목록에서 후보를 추린 뒤](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L53-L62) 원문으로 순서와 연속성을 확인합니다.
+
+**코드로 확인하기**
+
+역색인은 단어에서 그 단어가 나온 커밋을 찾는 표입니다. 순회 검색은 질의할 때마다 전체 메시지를 확인합니다. 대신 [커밋을 저장할 때 단어별·작성자별로 ID를 등록](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L20-L31)하면 검색 시 관련 ID부터 읽을 수 있습니다. 그 대가로 쓰기 시간과 목록 저장 공간이 필요합니다.
 
 <details>
 <summary>코드 보기 · 검색하기 전에 만들어 두는 정보 · index.py 20–31행</summary>
@@ -3040,7 +3105,7 @@ def add(self, commit: Commit) -> None:
 
 </details>
 
-> 100만 건 중 login이 10건에만 있다면 [딕셔너리에서 목록 하나를 찾아 해시 10개를 꺼냅니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L44-L51). 키 길이와 건당 출력량을 일정하게 보면 조회는 평균 O(1), [결과 k건을 가져와 출력하는 비용](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L144-L146)은 O(k)입니다. 따라서 평균 O(1+k)이며, 흔한 단어가 90만 건과 일치하면 90만 건을 출력해야 합니다.
+100만 건 중 login이 10건에만 있다면 [딕셔너리에서 목록 하나를 찾아 해시 10개를 꺼냅니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L44-L51). 키 길이와 건당 출력량을 일정하게 보면 조회는 평균 O(1), [결과 k건을 가져와 출력하는 비용](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L144-L146)은 O(k)입니다. 따라서 평균 O(1+k)이며, 흔한 단어가 90만 건과 일치하면 90만 건을 출력해야 합니다.
 
 <details>
 <summary>코드 보기 · 한 단어를 찾을 때 조회와 출력 비용 · index.py 42–51행</summary>
@@ -3062,7 +3127,7 @@ if len(phrase) == 1:
 
 </details>
 
-> 검색 문구가 fix login error이고 각 목록이 90만·10·50만 건이면 [10건인 login부터 시작합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L53-L57). 후보가 나머지 두 목록에도 있는지 보면 됩니다. 실제 함수는 [시작 목록까지 포함해 세 목록을 검사](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L65-L69)하므로 최대 30번 확인합니다. 중간에 하나라도 빠지면 즉시 탈락합니다.
+검색 문구가 fix login error이고 각 목록이 90만·10·50만 건이면 [10건인 login부터 시작합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L53-L57). 후보가 나머지 두 목록에도 있는지 보면 됩니다. 실제 함수는 [시작 목록까지 포함해 세 목록을 검사](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L65-L69)하므로 최대 30번 확인합니다. 중간에 하나라도 빠지면 즉시 탈락합니다.
 
 <details>
 <summary>코드 보기 · 가장 짧은 목록으로 후보를 줄이는 이유 · index.py 53–62행</summary>
@@ -3084,7 +3149,7 @@ for commit_hash in smallest:
 
 </details>
 
-> 세 단어를 모두 포함한 fix critical login error는 순서가 맞아도 연속하지 않습니다. [길이 3인 구간을 한 칸씩 비교](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L72-L79)하면 fix critical login과 critical login error 모두 불일치합니다. 반대로 fix login error today는 첫 세 단어가 일치하므로 통과합니다.
+세 단어를 모두 포함한 fix critical login error는 순서가 맞아도 연속하지 않습니다. [길이 3인 구간을 한 칸씩 비교](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L72-L79)하면 fix critical login과 critical login error 모두 불일치합니다. 반대로 fix login error today는 첫 세 단어가 일치하므로 통과합니다.
 
 <details>
 <summary>코드 보기 · 모든 단어가 있는데도 탈락하는 경우 · index.py 72–79행</summary>
@@ -3230,7 +3295,11 @@ print(list(r.index.by_keyword('login feature', g)))
 
 ### 4-1. 커밋 수가 10배 늘면 어디가 병목이고 어떻게 개선하는가?
 
-> **발표 답변 · 변경 제안** — 커밋당 부모 수와 메시지 길이가 비슷하면 [저장하는 커밋과 연결 정보](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L14-L16)는 대략 10배가 됩니다. 현재 PATH는 [출발점을 발견한 뒤에도 큐가 빌 때까지 계속 탐색합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L99). 둘이 가까워도 목적지와 연결된 이력이 크면 거리 표가 커집니다.
+> **발표 답변 · 변경 제안** — 커밋당 부모 수와 메시지 길이가 비슷하면 커밋이 10배일 때 [전체 로그 처리량](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L38-L55)도 대략 10배입니다. 먼저 [PATH가 목적지와 연결된 모든 정점을 방문하는 비용](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L99)을 확인하겠습니다. 일자 이력과 가지가 많은 이력에서 방문 수, 최대 큐 길이, 응답 시간을 비교해 단건 조회에는 조기 종료를, 같은 목적지의 반복 조회에는 거리 표 재사용을 검토하겠습니다. [새 기록을 넣을 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69) 저장한 거리 표를 비우면 오래된 결과를 피할 수 있습니다.
+
+**코드로 확인하기**
+
+커밋당 부모 수와 메시지 길이가 비슷하면 [저장하는 커밋과 연결 정보](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L14-L16)는 대략 10배가 됩니다. 현재 PATH는 [출발점을 발견한 뒤에도 큐가 빌 때까지 계속 탐색합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L99). 둘이 가까워도 목적지와 연결된 이력이 크면 거리 표가 커집니다.
 
 <details>
 <summary>코드 보기 · 현재 PATH가 가까운 두 점을 찾아도 계속 도는 이유 · graph.py 90–99행</summary>
@@ -3252,7 +3321,7 @@ if start not in distance:
 
 </details>
 
-> 먼저 [새 정점을 발견하는 시점](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L94-L97)에 방문 수와 최대 큐 길이를 측정하겠습니다. 끝에서 시작한 일자 이력 1,000개에서는 대기열이 한 개여도 거리 표는 1,000개입니다. 부모 하나에 자식 999개인 그래프는 부모에서 시작하면 한꺼번에 999개가 큐에 들어갈 수 있습니다.
+먼저 [새 정점을 발견하는 시점](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L94-L97)에 방문 수와 최대 큐 길이를 측정하겠습니다. 끝에서 시작한 일자 이력 1,000개에서는 대기열이 한 개여도 거리 표는 1,000개입니다. 부모 하나에 자식 999개인 그래프는 부모에서 시작하면 한꺼번에 999개가 큐에 들어갈 수 있습니다.
 
 <details>
 <summary>코드 보기 · 거리 표 크기와 큐 최대 길이를 구분할 지점 · graph.py 94–97행</summary>
@@ -3268,7 +3337,7 @@ for neighbor in self._neighbors(current):
 
 </details>
 
-> 단건 PATH가 느리다면 출발점의 거리가 확정된 뒤 탐색을 멈추겠습니다. 이때 [복원 코드는 이웃마다 거리 표를 직접 조회](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L109)합니다. 아직 기록되지 않은 이웃이 있을 수 있어 조회 방식도 함께 바꿔야 합니다. 변경 후에는 같은 거리의 후보 중 사전순 결과가 이전과 일치하는지 확인하겠습니다.
+단건 PATH가 느리다면 출발점의 거리가 확정된 뒤 탐색을 멈추겠습니다. 이때 [복원 코드는 이웃마다 거리 표를 직접 조회](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L109)합니다. 아직 기록되지 않은 이웃이 있을 수 있어 조회 방식도 함께 바꿔야 합니다. 변경 후에는 같은 거리의 후보 중 사전순 결과가 이전과 일치하는지 확인하겠습니다.
 
 <details>
 <summary>코드 보기 · 조기 종료를 도입할 때 지켜야 할 조건 · graph.py 101–109행</summary>
@@ -3289,7 +3358,7 @@ while current != target:
 
 </details>
 
-> 같은 목적지를 반복 조회하면 거리 표를 저장해 재사용하는 방법도 있습니다. [새 커밋이 등록될 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69) 해당 저장소의 표를 폐기하면 [병합으로 새 지름길이 생긴 뒤](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L78-L86) 옛 거리를 잘못 쓰는 일을 막을 수 있습니다. 캐시와 조기 종료는 실제 조회 패턴을 측정한 후 선택할 개선안입니다.
+같은 목적지를 반복 조회하면 거리 표를 저장해 재사용하는 방법도 있습니다. [새 커밋이 등록될 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69) 해당 저장소의 표를 폐기하면 [병합으로 새 지름길이 생긴 뒤](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L78-L86) 옛 거리를 잘못 쓰는 일을 막을 수 있습니다. 캐시와 조기 종료는 실제 조회 패턴을 측정한 후 선택할 개선안입니다.
 
 <details>
 <summary>코드 보기 · 캐시를 비울 후보 지점 · repository.py 65–69행</summary>
@@ -3383,7 +3452,11 @@ for size in (100, 1000):
 
 ### 4-2. PATH를 부모 방향으로만 허용하면 결과와 구현은 어떻게 달라지는가?
 
-> **발표 답변 · 변경 제안** — 현재 [부모도 자식도 따라갈 수 있어서](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79) 1에서 4로 내려가거나 형제 2에서 3으로 갈 수 있습니다. 부모 방향만 허용하면 출발점과 그 조상만 도달 가능합니다. 1→4와 2→3은 No path, 4→1은 4→2→1, 같은 4끼리는 4 하나가 됩니다.
+> **발표 답변 · 변경 제안** — 부모 쪽으로만 이동하면 자신과 조상만 도달 가능합니다. 1→4와 2→3은 No path이고 4→1은 4→2→1입니다. [목적지에서 거꾸로 거리를 계산하는 단계](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97)는 자식만, [출발점에서 실제 경로를 만드는 단계](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L114)는 부모만 따라가도록 바꾸겠습니다. 두 단계 모두 부모를 따라가면 목적지가 루트인 순간 거리 계산이 끝나 버립니다.
+
+**코드로 확인하기**
+
+현재 [부모도 자식도 따라갈 수 있어서](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79) 1에서 4로 내려가거나 형제 2에서 3으로 갈 수 있습니다. 부모 방향만 허용하면 출발점과 그 조상만 도달 가능합니다. 1→4와 2→3은 No path, 4→1은 4→2→1, 같은 4끼리는 4 하나가 됩니다.
 
 <details>
 <summary>코드 보기 · 현재 양방향 이웃을 만드는 부분 · graph.py 74–79행</summary>
@@ -3401,7 +3474,7 @@ def _neighbors(self, commit_hash: str) -> Iterator[str]:
 
 </details>
 
-> 현재 [목적지에서 출발하는 BFS](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97)를 유지한다면 거리 계산에서는 **자식**을 따라가겠습니다. 목적지가 루트 1일 때 부모를 따라가면 첫 단계에서 끝납니다. 반대로 [자식 목록](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L34-L36)을 읽으면 2와 3은 거리 1, 4는 거리 2로 계산됩니다.
+현재 [목적지에서 출발하는 BFS](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97)를 유지한다면 거리 계산에서는 **자식**을 따라가겠습니다. 목적지가 루트 1일 때 부모를 따라가면 첫 단계에서 끝납니다. 반대로 [자식 목록](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L34-L36)을 읽으면 2와 3은 거리 1, 4는 거리 2로 계산됩니다.
 
 <details>
 <summary>코드 보기 · 목적지에서 탐색할 때 바꿀 반복문 · graph.py 90–97행</summary>
@@ -3421,7 +3494,7 @@ while queue:
 
 </details>
 
-> [출발점에서 복원하는 단계](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L112)에서는 **부모** 중 거리가 1 작은 후보만 남기겠습니다. 같은 커밋의 부모 중 목적지에 도달하지 못하는 쪽도 있으므로 거리 표에 없는 부모는 건너뜁니다. 4의 두 부모가 모두 1에 닿는 예제에서는 2가 3보다 사전순으로 앞섭니다.
+[출발점에서 복원하는 단계](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L112)에서는 **부모** 중 거리가 1 작은 후보만 남기겠습니다. 같은 커밋의 부모 중 목적지에 도달하지 못하는 쪽도 있으므로 거리 표에 없는 부모는 건너뜁니다. 4의 두 부모가 모두 1에 닿는 예제에서는 2가 3보다 사전순으로 앞섭니다.
 
 <details>
 <summary>코드 보기 · 출발점에서 복원할 때 바꿀 반복문 · graph.py 104–112행</summary>
@@ -3546,7 +3619,11 @@ for start, end in ((a,d), (d,a), (b,c), (d,d)):
 
 ### 4-3. 작성자 정렬에도 부모 우선 조건을 추가하면 어떻게 해결하는가?
 
-> **발표 답변 · 변경 제안** — 현재 [모든 커밋을 작성자순으로 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L92-L95)하면 Ada의 3이 부모 Alice의 1보다 앞섭니다. [안정 정렬은 같은 이름 사이의 순서만 보존](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37)하므로 위상 정렬 결과를 작성자순으로 다시 정렬해도 이 문제는 남습니다.
+> **발표 답변 · 변경 제안** — **부모 조건을 먼저 지키고, 지금 출력할 수 있는 커밋끼리만 작성자 이름을 비교합니다.** [남은 부모 수가 0인 커밋만 넣는 규칙](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L51-L55)을 유지하고 [다음 커밋을 꺼내는 큐](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L50)를 작성자명과 생성 순번으로 비교하는 최소 힙으로 바꾸겠습니다. 예제에서 3과 4는 모두 Ada지만 4는 2를 기다려야 하므로 1·3·2·4가 됩니다.
+
+**코드로 확인하기**
+
+현재 [모든 커밋을 작성자순으로 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L92-L95)하면 Ada의 3이 부모 Alice의 1보다 앞섭니다. [안정 정렬은 같은 이름 사이의 순서만 보존](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37)하므로 위상 정렬 결과를 작성자순으로 다시 정렬해도 이 문제는 남습니다.
 
 <details>
 <summary>코드 보기 · 현재 작성자순이 부모보다 자식을 먼저 보여 줄 수 있는 이유 · repository.py 88–95행</summary>
@@ -3566,7 +3643,7 @@ def log(self, order: str | None = None) -> Iterable[Commit]:
 
 </details>
 
-> 부모 조건을 먼저 지키겠습니다. [남은 부모가 0인 정점만 넣는 규칙](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L51-L55)은 유지하고 [먼저 들어온 항목을 꺼내는 큐](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L50)를 가장 작은 키를 꺼내는 최소 힙으로 바꾸겠습니다. 키는 작성자명과 생성 순번의 쌍입니다. 이름이 같으면 먼저 생성된 후보를 선택합니다.
+부모 조건을 먼저 지키겠습니다. [남은 부모가 0인 정점만 넣는 규칙](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L51-L55)은 유지하고 [먼저 들어온 항목을 꺼내는 큐](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L48-L50)를 가장 작은 키를 꺼내는 최소 힙으로 바꾸겠습니다. 키는 작성자명과 생성 순번의 쌍입니다. 이름이 같으면 먼저 생성된 후보를 선택합니다.
 
 <details>
 <summary>코드 보기 · 먼저 준비된 순서 대신 작성자명으로 선택할 곳 · graph.py 48–55행</summary>
@@ -3586,7 +3663,7 @@ while ready:
 
 </details>
 
-> [처음 준비된 루트](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46)는 Alice의 1뿐입니다. 1을 꺼낸 뒤에는 Bora의 2와 Ada의 3 중 3을 고릅니다. 4도 Ada지만 아직 2를 기다리므로 2가 먼저입니다. 예상 순서는 1·3·2·4이고 힙 삽입과 삭제가 각 정점당 한 번씩이므로 O(E+V log V)입니다.
+[처음 준비된 루트](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46)는 Alice의 1뿐입니다. 1을 꺼낸 뒤에는 Bora의 2와 Ada의 3 중 3을 고릅니다. 4도 Ada지만 아직 2를 기다리므로 2가 먼저입니다. 예상 순서는 1·3·2·4이고 힙 삽입과 삭제가 각 정점당 한 번씩이므로 O(E+V log V)입니다.
 
 <details>
 <summary>코드 보기 · 현재 준비 가능한 후보만 비교하는 이유 · graph.py 40–46행</summary>
@@ -3687,7 +3764,11 @@ for order in (None, 'author'):
 
 ### 4-4. 카운터와 난수 ID를 교체하면 테스트·재현성·디버깅은 어떻게 변하는가?
 
-> **발표 답변 · 변경 제안** — 현재는 [증가하는 번호를 16진수로 표시](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L57-L63)하므로 같은 작업 순서를 반복하면 같은 ID가 나옵니다. 난수 ID로 바꾸면 하드코딩한 00000001이 유효하지 않을 수 있고, [해시로 동률을 푸는 PATH](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L111-L114)에서 같은 모양의 그래프도 선택되는 길이 달라질 수 있습니다.
+> **발표 답변 · 변경 제안** — [카운터는 같은 순서로 실행하면 같은 ID가 나옵니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L54-L69). 난수로 바꾸면 ID와 [동률 경로의 선택](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L114)이 달라질 수 있으므로 실제 ID와 부모를 기록하고, 테스트에는 고정 시드나 지정한 후보열을 쓰겠습니다. [현재 중복 검사는 예외만 발생](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L23-L26)시키므로 등록 전 재시도가 필요합니다. A·A·B를 순서대로 주면 두 번째 A를 버리고 B가 저장돼야 합니다.
+
+**코드로 확인하기**
+
+현재는 [증가하는 번호를 16진수로 표시](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L57-L63)하므로 같은 작업 순서를 반복하면 같은 ID가 나옵니다. 난수 ID로 바꾸면 하드코딩한 00000001이 유효하지 않을 수 있고, [해시로 동률을 푸는 PATH](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L111-L114)에서 같은 모양의 그래프도 선택되는 길이 달라질 수 있습니다.
 
 <details>
 <summary>코드 보기 · 현재 커밋 ID 발급 위치 · repository.py 54–63행</summary>
@@ -3709,7 +3790,7 @@ def _record(self, message: str, parents: tuple[str, ...]) -> Commit:
 
 </details>
 
-> 현재 [중복 검사는 기존 기록을 지키고 예외를 냅니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L25-L26). 난수 방식에서는 등록 전에 중복 후보를 버리고 다시 뽑겠습니다. 후보가 A, A, B라면 첫 커밋은 A, 둘째는 중복 A를 건너뛴 B가 되어야 합니다. 재시도 상한을 넘기면 등록 전 상태를 유지하고 실패를 알리겠습니다.
+현재 [중복 검사는 기존 기록을 지키고 예외를 냅니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L25-L26). 난수 방식에서는 등록 전에 중복 후보를 버리고 다시 뽑겠습니다. 후보가 A, A, B라면 첫 커밋은 A, 둘째는 중복 A를 건너뛴 B가 되어야 합니다. 재시도 상한을 넘기면 등록 전 상태를 유지하고 실패를 알리겠습니다.
 
 <details>
 <summary>코드 보기 · 중복을 거부하는 현재 코드와 재시도 제안 · graph.py 23–32행</summary>
@@ -3731,7 +3812,7 @@ def add(self, commit: Commit) -> None:
 
 </details>
 
-> 테스트에는 고정 시드나 정해진 후보열을 넣고 [저장 결과로 반환된 커밋](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69)에서 실제 ID를 읽어 부모와 경로를 검사하겠습니다. 디버깅에는 ID와 부모 쌍을 남기고, 카운터로 복귀할 때도 기존 ID를 건너뛰겠습니다. 고정 시드는 시험을 반복하기 위한 설정이며 충돌 가능성 자체를 없애지는 않습니다.
+테스트에는 고정 시드나 정해진 후보열을 넣고 [저장 결과로 반환된 커밋](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69)에서 실제 ID를 읽어 부모와 경로를 검사하겠습니다. 디버깅에는 ID와 부모 쌍을 남기고, 카운터로 복귀할 때도 기존 ID를 건너뛰겠습니다. 고정 시드는 시험을 반복하기 위한 설정이며 충돌 가능성 자체를 없애지는 않습니다.
 
 <details>
 <summary>코드 보기 · 테스트에서 재현할 상태 변화 · repository.py 65–69행</summary>
@@ -3850,7 +3931,11 @@ for user in ('A', 'B'):
 
 #### Diff
 
-> **발표 답변** — DIFF는 두 파일에서 줄의 순서를 유지하면서 공통으로 남길 수 있는 가장 긴 줄 목록을 찾습니다. 이것이 최장 공통 부분 수열입니다. [두 줄이 같으면 대각선 다음 칸에 1을 더하고, 다르면 한쪽 줄을 건너뛴 두 값 중 큰 쪽을 저장합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/diff.py#L14-L26). m줄과 n줄이면 표의 크기는 (m+1)×(n+1)입니다.
+> **발표 답변** — DIFF는 [두 파일에서 순서를 지키면서 가장 많이 남길 수 있는 공통 줄을 계산](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/diff.py#L14-L26)하고 나머지 줄만 삭제하거나 추가합니다. [두 선택의 공통 길이가 같으면 삭제부터 표시합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/diff.py#L31-L41). keep와 old가 keep와 new로 바뀌면 keep를 유지하고 `- old`, `+ new` 순으로 출력합니다.
+
+**코드로 확인하기**
+
+DIFF는 두 파일에서 줄의 순서를 유지하면서 공통으로 남길 수 있는 가장 긴 줄 목록을 찾습니다. 이것이 최장 공통 부분 수열입니다. [두 줄이 같으면 대각선 다음 칸에 1을 더하고, 다르면 한쪽 줄을 건너뛴 두 값 중 큰 쪽을 저장합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/diff.py#L14-L26). m줄과 n줄이면 표의 크기는 (m+1)×(n+1)입니다.
 
 <details>
 <summary>코드 보기 · 공통으로 남길 줄 수를 계산하는 표 · diff.py 14–26행</summary>
@@ -3875,7 +3960,7 @@ for i in range(m - 1, -1, -1):
 
 </details>
 
-> [표를 앞에서부터 읽을 때 공통 줄은 양쪽을 함께 넘깁니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/diff.py#L31-L41). 다르면 공통 줄을 더 많이 남기는 방향을 고릅니다. keep 다음의 old와 new처럼 어느 쪽을 건너뛰어도 공통 길이가 같으면 >= 조건 때문에 먼저 old를 삭제하고 [남은 new를 추가합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/diff.py#L42-L46).
+[표를 앞에서부터 읽을 때 공통 줄은 양쪽을 함께 넘깁니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/diff.py#L31-L41). 다르면 공통 줄을 더 많이 남기는 방향을 고릅니다. keep 다음의 old와 new처럼 어느 쪽을 건너뛰어도 공통 길이가 같으면 >= 조건 때문에 먼저 old를 삭제하고 [남은 new를 추가합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/diff.py#L42-L46).
 
 <details>
 <summary>코드 보기 · 같은 길이면 삭제가 먼저 나오는 이유 · diff.py 31–41행</summary>
@@ -3955,7 +4040,11 @@ mini-git> quit
 
 #### Merge
 
-> **발표 답변** — [분기는 기존 해시에 새 이름만 붙이지만](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L44-L48), [병합은 두 브랜치의 마지막 커밋을 부모로 삼아 새 기록을 만듭니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L78-L86). 한쪽이 비어 있거나 두 해시가 같으면 거부합니다. 현재 main이 3이고 대상 feature가 2이면 부모 순서는 3, 2입니다.
+> **발표 답변** — [MERGE는 현재 끝과 상대 끝을 차례대로 부모로 삼아 새 커밋을 만듭니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L78-L86). main이 3, feature가 2이면 4의 부모는 3과 2이며 [main만 4로 이동](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69)합니다. 어느 한쪽이 비었거나 두 끝이 같으면 거부합니다. 파일 내용이나 충돌 해결은 이 과제에서 다루지 않습니다.
+
+**코드로 확인하기**
+
+[분기는 기존 해시에 새 이름만 붙이지만](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L44-L48), [병합은 두 브랜치의 마지막 커밋을 부모로 삼아 새 기록을 만듭니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L78-L86). 한쪽이 비어 있거나 두 해시가 같으면 거부합니다. 현재 main이 3이고 대상 feature가 2이면 부모 순서는 3, 2입니다.
 
 <details>
 <summary>코드 보기 · 두 부모의 순서와 병합을 거부하는 조건 · repository.py 78–86행</summary>
@@ -3976,7 +4065,7 @@ def merge(self, name: str) -> Commit:
 
 </details>
 
-> [현재 선택한 브랜치 하나만 새 해시로 옮기므로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69) main은 4가 되고 feature는 2에 남습니다. 이후 feature에서 커밋 5를 만들면 [직전 끝인 2가 부모](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L71-L76)가 됩니다. 이 과제의 병합은 이력 관계를 기록하며 실제 파일 내용을 합치거나 충돌을 해결하지 않습니다.
+[현재 선택한 브랜치 하나만 새 해시로 옮기므로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69) main은 4가 되고 feature는 2에 남습니다. 이후 feature에서 커밋 5를 만들면 [직전 끝인 2가 부모](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L71-L76)가 됩니다. 이 과제의 병합은 이력 관계를 기록하며 실제 파일 내용을 합치거나 충돌을 해결하지 않습니다.
 
 <details>
 <summary>코드 보기 · 병합 대상 브랜치가 제자리에 남는 이유 · repository.py 65–69행</summary>
@@ -4091,7 +4180,11 @@ mini-git> quit
 
 #### Benchmark
 
-> **발표 답변** — [크기를 생략하면 250, 1,000, 2,500개를 사용합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L158-L170). [난수 시작값을 42로 고정하고 크기마다 목록을 한 번 만든 뒤 같은 입력으로 각각 다섯 번 측정합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/benchmark.py#L11-L20). 입력 생성 시간은 제외되며 각 정렬 내부의 복사 시간은 포함됩니다.
+> **발표 답변** — [같은 입력을 두 정렬에 주어 각각 다섯 번 측정하고 결과가 다르면 중단합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/benchmark.py#L11-L29). 한 번의 긴 지연에 덜 흔들리도록 [측정값을 정렬해 세 번째 값인 중앙값을 밀리초로 표시합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/benchmark.py#L31-L35). 기본 입력 크기는 [250, 1,000, 2,500개](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L158-L170)이며 실행마다 시간이 달라지므로 크기에 따른 증가 폭을 비교합니다.
+
+**코드로 확인하기**
+
+[크기를 생략하면 250, 1,000, 2,500개를 사용합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L158-L170). [난수 시작값을 42로 고정하고 크기마다 목록을 한 번 만든 뒤 같은 입력으로 각각 다섯 번 측정합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/benchmark.py#L11-L20). 입력 생성 시간은 제외되며 각 정렬 내부의 복사 시간은 포함됩니다.
 
 <details>
 <summary>코드 보기 · 반복 횟수와 입력을 고정하는 위치 · benchmark.py 11–20행</summary>
@@ -4113,7 +4206,7 @@ def benchmark(sizes: list[int], repeats: int = 5) -> None:
 
 </details>
 
-> [정렬 전후 시간 차이를 기록하고 두 결과가 다르면 중단합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/benchmark.py#L20-L29). 잘못 정렬해서 짧게 끝난 시간을 성능 향상으로 해석하지 않기 위해서입니다. 두 결과가 같다는 사실만으로 모든 입력에서 정답이라는 보장은 없으므로 별도 정렬 테스트도 필요합니다.
+[정렬 전후 시간 차이를 기록하고 두 결과가 다르면 중단합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/benchmark.py#L20-L29). 잘못 정렬해서 짧게 끝난 시간을 성능 향상으로 해석하지 않기 위해서입니다. 두 결과가 같다는 사실만으로 모든 입력에서 정답이라는 보장은 없으므로 별도 정렬 테스트도 필요합니다.
 
 <details>
 <summary>코드 보기 · 결과가 다르면 시간을 보고하지 않는 이유 · benchmark.py 20–29행</summary>
@@ -4135,7 +4228,7 @@ for _ in range(repeats):
 
 </details>
 
-> [다섯 값을 정렬한 뒤 인덱스 2의 값을 골라 1,000을 곱합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/benchmark.py#L31-L35). 예를 들어 1·2·2·3·50ms라면 중앙값은 2ms이고 평균은 11.6ms입니다. 한 번의 긴 지연이 덜 반영되므로 입력 크기를 늘리며 중앙값이 어떻게 변하는지 비교합니다.
+[다섯 값을 정렬한 뒤 인덱스 2의 값을 골라 1,000을 곱합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/benchmark.py#L31-L35). 예를 들어 1·2·2·3·50ms라면 중앙값은 2ms이고 평균은 11.6ms입니다. 한 번의 긴 지연이 덜 반영되므로 입력 크기를 늘리며 중앙값이 어떻게 변하는지 비교합니다.
 
 <details>
 <summary>코드 보기 · 세 번째 값을 선택하고 밀리초로 바꾸는 계산 · benchmark.py 31–35행</summary>
