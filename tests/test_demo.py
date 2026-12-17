@@ -21,6 +21,24 @@ class TestDemo(unittest.TestCase):
         expected = [f"{part}-{n}" for part, size in enumerate((6, 5, 5, 4, 3), 1)
                     for n in range(1, size + 1)]
         self.assertEqual(re.findall(r"^=== (\d-\d) ", output, re.M), expected)
+        sections = output.split("=== ")[1:]
+        for section in sections:
+            self.assertIn("mini-git> ", section)
+            self.assertTrue(section.rstrip().endswith("mini-git> quit"))
+        self.assertNotIn("변경 후 예상", output)
+        self.assertNotIn("제안 코드 실행", output)
+        self.assertEqual(output.count("mini-git> quit"), 24)
+
+    def test_search_shows_real_messages_and_hashes(self):
+        output = demo("2-3")
+        self.assertIn("mini-git> search login\nNo matches", output)
+        phrase = output.split('mini-git> search "login feature"')[1].split("mini-git>")[0]
+        self.assertIn("commit 00000001 (Ada Lee,", phrase)
+        self.assertIn("Login login feature", phrase)
+        self.assertNotIn("00000002", phrase)
+
+    def test_explanations_are_separate(self):
+        output = demo("review", "--explain")
         self.assertIn("HEAD=feature(2)", output)
         self.assertIn("대기 [3, 5]", output)
         self.assertIn("변경 후 예상", output)

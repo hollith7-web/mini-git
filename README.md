@@ -18,7 +18,7 @@ python main.py
 
 ### PowerShell 동료평가 시연
 
-`main.py`가 있는 폴더에서 **PowerShell 프롬프트**에 아래 명령을 입력합니다. 이미 `mini-git>`가 보이면 먼저 `quit`으로 나옵니다. [시연 도구](demo.py)는 문항별로 핵심 결과와 확인할 점을 함께 보여 줍니다. [모든 문항의 실제 출력 예시](docs/evaluation-answers.md#questions)도 답변서에 있습니다. `main.py` 옆에 `mini_git`과 `review` 폴더를 함께 두세요.
+`main.py`가 있는 폴더에서 **PowerShell 프롬프트**에 아래 명령을 입력합니다. 이미 `mini-git>`가 보이면 먼저 `quit`으로 나옵니다. [시연 도구](demo.py)는 23문항 모두 실제 `main.py`에 명령을 보내고 `mini-git>` 입력 바로 아래에 응답을 그대로 표시합니다. [모든 문항의 실제 출력 예시](docs/evaluation-answers.md#questions)도 답변서에 있습니다. `main.py` 옆에 `mini_git`과 `review` 폴더를 함께 두세요.
 
 ```powershell
 python demo.py review --step
@@ -28,15 +28,16 @@ Enter로 다음 문항에 넘어가고 q로 종료합니다. `review`는 23개 �
 
 | PowerShell 명령 | 화면에서 확인할 내용 |
 | --- | --- |
-| `python demo.py 2-1` | SWITCH, COMMIT, INIT 뒤의 HEAD와 브랜치별 끝, 지금 사용자와 과거 작성자 |
-| `python demo.py 3-2` | 실제 LOG 순서로 재구성한 대기열과 남은 부모 수 |
-| `python demo.py 3-3` | 최단 거리, 동률 후보, 실제 선택 경로 |
-| `python demo.py 4-2` | 양방향 PATH 결과와 부모 방향으로 제한했을 때의 예상 결과 |
-| `python demo.py 4-3` | 기본 LOG, 기존 작성자순, 부모 조건을 먼저 지키는 작성자순 제안 코드 비교 |
+| `python demo.py 2-1 --explain` | SWITCH, COMMIT, INIT 뒤의 HEAD와 브랜치별 끝, 지금 사용자와 과거 작성자 |
+| `python demo.py 3-2 --explain` | 실제 LOG 순서로 재구성한 대기열과 남은 부모 수 |
+| `python demo.py 3-3 --explain` | 최단 거리, 동률 후보, 실제 선택 경로 |
+| `python demo.py 4-2 --explain` | 양방향 PATH 결과와 부모 방향으로 제한했을 때의 예상 결과 |
+| `python demo.py 4-3 --explain` | 기본 LOG, 기존 작성자순, 부모 조건을 먼저 지키는 작성자순 제안 코드 비교 |
+| `python demo.py 2-3` | 저장 전후의 검색, 단어 순서와 연속성 확인 |
 | `python demo.py 1-2 --raw` | 해당 문항의 전체 CLI 입력과 응답 |
 | `python demo.py --raw` | 기존 9개 CLI 시연의 전체 기록 |
 
-**아래 9개 시연**은 실제 CLI 결과를 요약합니다. 별도로 표시한 내부 상태는 같은 예제를 저장소에 재현한 값입니다. 2~4번은 구현 함수를 직접 호출하며 4-3은 [평가용 최소 힙 코드](review/author_order.py)의 실행 결과, 4-2와 4-4는 변경 후 예상 결과를 표시합니다. 보너스도 5-1, 5-2, 5-3 번호로 실행할 수 있습니다.
+기본 화면은 명령 사이에 빈 줄을 둡니다. `--raw`는 빈 줄 없이 출력합니다. `--explain`은 별도 해설 모드입니다. 4-3은 [평가용 최소 힙 코드](review/author_order.py)를 실행하고 4-2와 4-4는 변경 후 예상 결과를 표시합니다. 보너스는 5-1, 5-2, 5-3 번호로도 실행할 수 있습니다.
 
 | PowerShell 명령 | 화면에서 확인할 내용 |
 | --- | --- |
@@ -438,7 +439,7 @@ Windows, Python 3.12.10에서 얻은 한 번의 측정입니다. 이 입력에�
 
 ### 검증 결과
 
-저장소 루트에서 아래 명령을 실행하면 표준 라이브러리만으로 동료평가 테스트를 재현할 수 있습니다. Windows와 Python **3.12.10**에서 실행한 결과는 **16개 통과** (기능 13개, 데모 3개)입니다. Python 3.10에 대해서는 문법 호환성을 검사했습니다.
+저장소 루트에서 아래 명령을 실행하면 표준 라이브러리만으로 동료평가 테스트를 재현할 수 있습니다. Windows와 Python **3.12.10**에서 실행한 결과는 **18개 통과** (기능 13개, 데모 5개)입니다. Python 3.10에 대해서는 문법 호환성을 검사했습니다.
 
 ```sh
 python -B -m unittest discover -s tests -v
@@ -548,6 +549,7 @@ quit
 | 2026-12-17 | 초보자를 위한 코드 정리 | 탐색, 문구 검색, 정렬, 명령 처리를 단계별로 풀었습니다. 기존 테스트 13개가 통과했고 데모 9개의 출력은 시각과 측정값을 제외하고 이전과 같았습니다. | [코드 변경](https://github.com/hollith7-web/mini-git/commit/2654519120657e6fd40c6a6f8e9f87c5078aa2bd) · [읽는 순서](#first-read) |
 | 2026-12-17 | 기능별 모듈 분리 | 실행 방법과 기존 import를 유지하고 기능을 8개 모듈로 분리했습니다. Python 3.10 문법과 정렬 제한 검사를 모든 모듈로 확대했습니다. | [변경 코드](https://github.com/hollith7-web/mini-git/commit/36c2ef5d28064d186d32e20258a767ccad0f2c4b) |
 | 2026-12-17 | 문항별 데모 | 23개 문항의 실행 명령과 출력 예시를 추가하고 원본 CLI 시연은 --raw로 보존했습니다. | [데모 테스트](tests/test_demo.py) |
+| 2026-12-17 | 시연 가독성 개선 | 23문항 모두 기본 실행에서 명령과 전체 응답을 표시하고 내부 상태와 제안 실험을 --explain으로 분리했습니다. | [시연 도구](demo.py) |
 
 로컬 저장소에서 이력을 순서대로 확인할 수 있습니다.
 

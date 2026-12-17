@@ -34,10 +34,10 @@ python demo.py review --step
 | `python main.py` | 새 세션을 열고 직접 명령 입력 |
 | `python demo.py review --step` | 23문항을 한 문항씩 진행. Enter로 다음 문항, q로 종료 |
 | `python demo.py review` | 23문항을 쉬지 않고 실행 |
-| `python demo.py 4-1` | 병목 측정 한 문항만 실행. 번호를 1-1~5-3 중 원하는 [문항 번호](#questions)로 교체 |
-| `python demo.py` | 기능 6개와 보너스 3개만 요약해서 실행 |
+| `python demo.py 4-1 --explain` | 병목 측정 한 문항만 실행. 번호를 1-1~5-3 중 원하는 [문항 번호](#questions)로 교체 |
+| `python demo.py` | 기능 6개와 보너스 3개의 CLI 입출력 실행 |
 | `python demo.py 1-6 --raw` | 검색과 정렬의 전체 CLI 입출력 확인. 번호를 빼면 9개 원본 시연 실행 |
-| `python -B -m unittest discover -s tests -v` | 자동 테스트 16개 실행 |
+| `python -B -m unittest discover -s tests -v` | 자동 테스트 18개 실행 |
 
 **Mini Git 안에서 실행** · `python main.py`로 시작해 `mini-git>`가 보이면 입력합니다. 아래는 명령별 예시입니다. 분기와 병합을 순서대로 실행하려면 [전체 입력 예제](../README.md#재현-예제)를 사용하세요.
 
@@ -59,6 +59,17 @@ python demo.py review --step
 | [`DIFF "before file.txt" "after file.txt"`](#q5-1) | 실제로 존재하는 UTF-8 파일 두 개를 비교합니다. 예제 파일은 `python demo.py diff`로 자동 준비해 시연할 수 있습니다. |
 | [`BENCHMARK`](#q5-3) | 기본 250·1,000·2,500개로 두 정렬을 비교합니다. `BENCHMARK 100 500`처럼 크기를 지정할 수도 있습니다. |
 | `EXIT` 또는 `QUIT` | 세션을 종료합니다. 메모리에 보관한 커밋은 사라집니다. |
+
+**언제 위상 정렬을 쓰고 언제 값을 비교하나요?**
+
+| 명령 | 실제 호출과 기준 |
+|---|---|
+| [`LOG`](../mini_git/repository.py#L88-L90) | [Kahn 위상 정렬](../mini_git/graph.py#L38-L55)로 모든 부모가 먼저 나온 커밋부터 출력합니다. |
+| [`LOG --sort-by=date`](../mini_git/repository.py#L92-L94) | 병합 정렬로 저장된 UTC 시각이 이른 순서대로 출력합니다. |
+| [`LOG --sort-by=author`](../mini_git/repository.py#L92-L95) | 병합 정렬로 전체 작성자명을 오름차순 비교합니다. |
+| [`BENCHMARK`](../mini_git/benchmark.py#L11-L35) | 병합 정렬과 삽입 정렬의 시간을 비교하고 삽입 정렬로 측정값의 중앙값을 구합니다. |
+
+**이미 순서대로 등록하는데 왜 날짜순으로 정렬하나요?** 두 순서가 같을 때가 많지만 등록 순서가 시각 순서를 보장하지는 않습니다. [현재 시각을 읽어 저장](../mini_git/repository.py#L54-L69)하므로 시스템 시계가 뒤로 조정될 수도 있습니다. [단위 테스트](../tests/test_mini_git.py#L139-L150)에서는 01·02·03·04에 기준 시각으로부터 각각 5초·10초·1초·10초를 지정합니다. 날짜순은 **03 → 01 → 02 → 04**입니다. 같은 10초인 02와 04는 [안정 정렬](#q3-4) 덕분에 등록 순서를 유지합니다. 두 정렬 옵션은 기본 LOG의 위상 정렬을 거치지 않습니다.
 
 **작성자 검색과 정렬은 어떻게 다른가요?** [1-6 예제](#q1-6)에서 `SEARCH --author="Ada Lee"`는 Ada의 3·4 두 건만 남깁니다. `LOG --sort-by=author`는 Ada Lee → Alice Kim → Bora Park 순으로 3·4·1·2 네 건을 모두 출력합니다. [작성자 조회](../mini_git/index.py#L33-L34) · [정렬 키 선택](../mini_git/repository.py#L88-L95)
 
@@ -90,11 +101,11 @@ PowerShell의 `PS ...>`에 아래 한 줄을 입력합니다.
 python demo.py review --step
 ```
 
-각 문항은 **질문 → 핵심 결과 → 확인할 점** 순서로 읽습니다. 1-1의 첫 `Repository not initialized`는 초기화 전 동작입니다. Enter로 다음 문항에 넘어가고 q를 입력하면 종료합니다. 특정 문항만 보려면 `python demo.py 2-1`처럼 번호를 지정합니다.
+각 문항은 **문항 제목 → mini-git> 입력 → 실제 응답** 순서로 읽습니다. 1-1의 첫 `Repository not initialized`는 초기화 전 동작입니다. Enter로 다음 문항에 넘어가고 q를 입력하면 종료합니다. 특정 문항만 보려면 `python demo.py 2-1`처럼 번호를 지정합니다.
 
-- **1번과 보너스**는 실제 `main.py` 실행 결과에서 필요한 부분을 추립니다. 브랜치 상태는 같은 명령을 별도 저장소에서 다시 실행해 읽습니다. 앞의 0을 뺀 숫자는 커밋 해시를 짧게 표기한 값입니다.
-- **2~4번**은 저장소와 알고리즘 함수를 직접 호출해 값을 비교합니다. 3-2 대기열은 실제 LOG 순서를 따라 재구성하고, 3-3 거리는 실제 경로의 이동 횟수로 계산합니다. 4번의 **변경 후 예상**은 설계 설명용이며 4-3의 **제안 코드 실행**은 별도 구현을 직접 실행한 결과입니다.
-- **원본 대조**가 필요하면 `python demo.py 1-4 --raw`처럼 실행합니다. 명령 프롬프트와 전체 응답은 이 모드에 표시됩니다. 항목 2~4의 독립 실행용 PowerShell 코드도 각 문항 하단에 있습니다.
+- **기본 실행**은 모든 문항에서 `main.py`를 실행합니다. 해시, 메시지, 시각, 오류를 그대로 표시하고 명령 사이를 한 줄 띄웁니다. `python demo.py 2-3`으로 검색부터 확인할 수 있습니다.
+- **해설**은 `python demo.py 2-3 --explain`처럼 실행합니다. 별도 예제로 내부 상태를 확인합니다. 4-1의 100개·1,000개 측정과 4-3의 제안 코드도 이 모드에서 실행합니다.
+- **연속 출력**은 `python demo.py 1-4 --raw`처럼 실행합니다. 명령 사이의 빈 줄을 생략합니다.
 
 | 보여 줄 내용 | PowerShell에서 따로 실행할 명령 |
 | --- | --- |
@@ -139,7 +150,7 @@ quit
 python -B -m unittest discover -s tests -v
 ```
 
-마지막에 `Ran 16 tests`와 `OK`가 표시되면 16개 테스트가 모두 통과한 것입니다. `Unknown command: PYTHON`이 뜨면 `mini-git>`에서 `quit`으로 나온 뒤 다시 실행하세요. `can't open file`이 뜨면 1단계의 파일 목록을 확인하세요.
+마지막에 `Ran 18 tests`와 `OK`가 표시되면 18개 테스트가 모두 통과한 것입니다. `Unknown command: PYTHON`이 뜨면 `mini-git>`에서 `quit`으로 나온 뒤 다시 실행하세요. `can't open file`이 뜨면 1단계의 파일 목록을 확인하세요.
 
 처음 코드를 읽는다면 [명령 한 줄을 따라가는 연습](../README.md#first-read)에서 시작하세요. `COMMIT "B"`를 입력한 뒤 브랜치, 그래프, 검색 결과가 어떻게 달라지는지 단계별로 확인할 수 있습니다.
 
@@ -213,7 +224,7 @@ Alice가 첫 기록 1을 만듭니다. 그 상태에서 Bora가 로그인 기능
 | 사람이 확인하는 일 | 시연에서는 출력된 해시와 부모 관계를 대조하고, 같은 거리의 두 경로 중 선택된 이유를 설명합니다. 성능은 입력 크기별 변화 추세를 읽습니다. 시연 중 명령이 끝났다는 사실만으로 채점이 끝나지는 않습니다. |
 | 항목 4의 설계 제안 | 현재 실행 화면을 먼저 확인한 뒤, 가정을 바꿨을 때 예상되는 값과 바꿀 코드를 설명합니다. 링크는 현행 동작의 근거입니다. |
 
-**실행 기록 읽는 법** — 각 문항의 첫 데모 화면은 2026년 12월 17일 실행 결과입니다. 뒤에 나오는 CLI 원문과 함수별 대조 기록은 12월 16일의 예시입니다. 커밋 시각은 UTC로 표시되고 정렬 측정값은 실행마다 달라집니다. 항목 1과 보너스는 실제 시연 화면을, 항목 2~4는 같은 구현을 PowerShell에서 직접 호출해 얻은 관찰값을 실었습니다. 각 명령은 저장소 루트에서 독립적으로 실행할 수 있습니다. 항목 4의 가정에 따른 변화는 예상 결과로 표시했습니다.
+**실행 기록 읽는 법** — 각 문항의 첫 데모 화면은 2026년 12월 17일 실행 결과입니다. 뒤에 나오는 CLI 원문과 함수별 대조 기록은 12월 16일의 예시입니다. 커밋 시각은 UTC로 표시되고 정렬 측정값은 실행마다 달라집니다. 각 문항은 실제 CLI 기록을 먼저 보여 줍니다. 긴 준비 과정과 기존 해설은 따로 펼칠 수 있습니다. 각 명령은 저장소 루트에서 독립적으로 실행할 수 있습니다. 항목 4의 가정에 따른 변화는 예상 결과로 표시했습니다.
 
 구현 설명 중에는 저장소와 색인에 `1-2`와 `1-6`, 위상 정렬에 `1-3`, BFS에 `1-4`, 조상 탐색에 `1-5`를 다시 실행하면 됩니다. 4-3은 평가용 코드의 실제 결과를, 4-2와 4-4는 변경 후 예상 결과를 구분해 표시합니다.
 
@@ -319,6 +330,37 @@ python demo.py 1-1
 
 ```text
 === 1-1  초기화와 첫 커밋 ===
+
+mini-git> log
+Repository not initialized
+
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+
+mini-git> log
+No commits
+
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+
+mini-git> log
+commit 00000001 (Alice Kim, 2026-12-17 12:30:15.392959+00:00)
+Initial commit
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 1-1 --explain
+```
+
+```text
+=== 1-1  초기화와 첫 커밋 ===
   질문  INIT 전과 첫 커밋 전의 LOG가 어떻게 다른가?
   log  →  Repository not initialized
   초기화 직후   main=없음  |  HEAD=main(없음)  |  사용자=Alice Kim
@@ -328,6 +370,8 @@ python demo.py 1-1
   추가 확인  INIT Bob 후 사용자=Bob, 첫 작성자=Alice Kim
   확인  초기화 전에는 명령 거부, 초기화 후에는 빈 로그입니다.
 ```
+
+</details>
 
 **용어 풀이**
 
@@ -450,6 +494,71 @@ return commit
 python demo.py 1-2
 ```
 
+<details>
+<summary>준비 명령과 실제 응답 펼치기</summary>
+
+```text
+=== 1-2  브랜치 전환과 분기 ===
+
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+
+mini-git> branch island
+Created branch: island
+
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+```
+
+</details>
+
+```text
+mini-git> branch feature
+Created branch: feature
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+
+mini-git> ancestors 00000002
+Ancestors: 00000001
+
+mini-git> ancestors 00000003
+Ancestors: 00000001
+
+mini-git> path 00000002 00000003
+Path: 00000002 -> 00000001 -> 00000003
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 1-2 --explain
+```
+
 ```text
 === 1-2  브랜치 전환과 분기 ===
   질문  어느 브랜치의 끝이 이동하는가?
@@ -469,6 +578,8 @@ python demo.py 1-2
   path 00000002 00000003  →  Path: 00000002 -> 00000001 -> 00000003
   확인  두 브랜치에서 만든 2와 3의 부모는 모두 1입니다.
 ```
+
+</details>
 
 **용어 풀이**
 
@@ -632,6 +743,94 @@ for commit_hash, commit in self.commits.items():
 python demo.py 1-3
 ```
 
+<details>
+<summary>준비 명령과 실제 응답 펼치기</summary>
+
+```text
+=== 1-3  연속 병합과 부모 우선 로그 ===
+
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+
+mini-git> branch island
+Created branch: island
+
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+
+mini-git> branch feature
+Created branch: feature
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+```
+
+</details>
+
+```text
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> commit "Update login"
+[feature 00000005] Update login
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> merge feature
+[main 00000006] Merge branch 'feature'
+
+mini-git> log
+commit 00000001 (Alice Kim, 2026-12-17 12:30:15.642651+00:00)
+Initial commit
+commit 00000002 (Bora Park, 2026-12-17 12:30:15.642651+00:00)
+Add login feature
+commit 00000003 (Ada Lee, 2026-12-17 12:30:15.642651+00:00)
+Add payment feature
+commit 00000005 (Ada Lee, 2026-12-17 12:30:15.642651+00:00)
+Update login
+commit 00000004 (Ada Lee, 2026-12-17 12:30:15.642651+00:00)
+Merge branch 'feature'
+commit 00000006 (Ada Lee, 2026-12-17 12:30:15.642651+00:00)
+Merge branch 'feature'
+
+mini-git> ancestors 00000006
+Ancestors: 00000004, 00000003, 00000001, 00000002, 00000005
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 1-3 --explain
+```
+
 ```text
 === 1-3  연속 병합과 부모 우선 로그 ===
   질문  두 번 병합한 뒤에도 모든 부모가 먼저 나오는가?
@@ -645,6 +844,8 @@ python demo.py 1-3
   출력 6    부모 4, 5      아직 안 나온 부모 0개
   확인  5는 2만 기다리고 4는 2와 3을 기다립니다. 6은 4와 5 모두 필요합니다.
 ```
+
+</details>
 
 **용어 풀이**
 
@@ -847,6 +1048,89 @@ return path
 python demo.py 1-4
 ```
 
+<details>
+<summary>준비 명령과 실제 응답 펼치기</summary>
+
+```text
+=== 1-4  최단 경로, 동률, 연결 단절 ===
+
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+
+mini-git> branch island
+Created branch: island
+
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+
+mini-git> branch feature
+Created branch: feature
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+```
+
+</details>
+
+```text
+mini-git> path 00000001 00000004
+Path: 00000001 -> 00000002 -> 00000004
+
+mini-git> path 00000002 00000003
+Path: 00000002 -> 00000001 -> 00000003
+
+mini-git> path 00000004 00000001
+Path: 00000004 -> 00000002 -> 00000001
+
+mini-git> switch island
+Switched to branch: island
+
+mini-git> commit "Independent root"
+[island 00000005] Independent root
+
+mini-git> path 00000001 00000005
+No path
+
+mini-git> path 00000005 00000005
+Path: 00000005
+
+mini-git> path 00000001 deadbeef
+Unknown commit: deadbeef
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 1-4 --explain
+```
+
 ```text
 === 1-4  최단 경로, 동률, 연결 단절 ===
   부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
@@ -860,6 +1144,8 @@ python demo.py 1-4
   없는 ID  |  path 00000001 deadbeef  |  Unknown commit: deadbeef
   확인  동률이면 2를 거칩니다. No path와 Unknown commit은 다릅니다.
 ```
+
+</details>
 
 **용어 풀이**
 
@@ -1025,6 +1311,71 @@ return order[1:]
 python demo.py 1-5
 ```
 
+<details>
+<summary>준비 명령과 실제 응답 펼치기</summary>
+
+```text
+=== 1-5  병합 조상과 공통 루트 ===
+
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+
+mini-git> branch island
+Created branch: island
+
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+
+mini-git> branch feature
+Created branch: feature
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+```
+
+</details>
+
+```text
+mini-git> ancestors 00000004
+Ancestors: 00000003, 00000001, 00000002
+
+mini-git> ancestors 00000001
+No ancestors
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 1-5 --explain
+```
+
 ```text
 === 1-5  병합 조상과 공통 루트 ===
   부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
@@ -1034,6 +1385,8 @@ python demo.py 1-5
   루트  |  ancestors 00000001  |  No ancestors
   확인  공통 조상 1은 한 번만 나오고 시작점 4는 빠집니다.
 ```
+
+</details>
 
 **용어 풀이**
 
@@ -1201,6 +1554,102 @@ def log(self, order: str | None = None) -> Iterable[Commit]:
 python demo.py 1-6
 ```
 
+<details>
+<summary>준비 명령과 실제 응답 펼치기</summary>
+
+```text
+=== 1-6  키워드와 작성자 검색, 두 가지 정렬 ===
+
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+
+mini-git> branch island
+Created branch: island
+
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+
+mini-git> branch feature
+Created branch: feature
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+```
+
+</details>
+
+```text
+mini-git> search login
+commit 00000002 (Bora Park, 2026-12-17 12:30:15.939326+00:00)
+Add login feature
+
+mini-git> search "LOGIN FEATURE"
+commit 00000002 (Bora Park, 2026-12-17 12:30:15.939326+00:00)
+Add login feature
+
+mini-git> search "feature login"
+No matches
+
+mini-git> search --author="Ada Lee"
+commit 00000003 (Ada Lee, 2026-12-17 12:30:15.939326+00:00)
+Add payment feature
+commit 00000004 (Ada Lee, 2026-12-17 12:30:15.939326+00:00)
+Merge branch 'feature'
+
+mini-git> log --sort-by=date
+commit 00000001 (Alice Kim, 2026-12-17 12:30:15.939326+00:00)
+Initial commit
+commit 00000002 (Bora Park, 2026-12-17 12:30:15.939326+00:00)
+Add login feature
+commit 00000003 (Ada Lee, 2026-12-17 12:30:15.939326+00:00)
+Add payment feature
+commit 00000004 (Ada Lee, 2026-12-17 12:30:15.939326+00:00)
+Merge branch 'feature'
+
+mini-git> log --sort-by=author
+commit 00000003 (Ada Lee, 2026-12-17 12:30:15.939326+00:00)
+Add payment feature
+commit 00000004 (Ada Lee, 2026-12-17 12:30:15.939326+00:00)
+Merge branch 'feature'
+commit 00000001 (Alice Kim, 2026-12-17 12:30:15.939326+00:00)
+Initial commit
+commit 00000002 (Bora Park, 2026-12-17 12:30:15.939326+00:00)
+Add login feature
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 1-6 --explain
+```
+
 ```text
 === 1-6  키워드와 작성자 검색, 두 가지 정렬 ===
   질문  SEARCH와 LOG는 결과 수와 순서가 어떻게 다른가?
@@ -1214,6 +1663,8 @@ python demo.py 1-6
   log --sort-by=author        →  3, 4, 1, 2
   확인  역순 문구는 탈락합니다. 작성자순에서도 Ada의 3 다음은 4입니다.
 ```
+
+</details>
 
 **용어 풀이**
 
@@ -1518,6 +1969,88 @@ def _record(self, message: str, parents: tuple[str, ...]) -> Commit:
 python demo.py 2-1
 ```
 
+<details>
+<summary>준비 명령과 실제 응답 펼치기</summary>
+
+```text
+=== 2-1  브랜치 전환과 작성자 변경 ===
+
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+
+mini-git> branch island
+Created branch: island
+
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+
+mini-git> branch feature
+Created branch: feature
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+```
+
+</details>
+
+```text
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> commit "Continue feature"
+[feature 00000005] Continue feature
+
+mini-git> init Kim
+Updated current user.
+Current branch: feature
+Current user: Kim
+
+mini-git> log
+commit 00000001 (Alice Kim, 2026-12-17 12:30:16.044880+00:00)
+Initial commit
+commit 00000002 (Bora Park, 2026-12-17 12:30:16.044880+00:00)
+Add login feature
+commit 00000003 (Ada Lee, 2026-12-17 12:30:16.044880+00:00)
+Add payment feature
+commit 00000005 (Ada Lee, 2026-12-17 12:30:16.044880+00:00)
+Continue feature
+commit 00000004 (Ada Lee, 2026-12-17 12:30:16.044880+00:00)
+Merge branch 'feature'
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 2-1 --explain
+```
+
 ```text
 === 2-1  HEAD와 현재 사용자는 어떻게 다른가? ===
   부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
@@ -1530,6 +2063,8 @@ python demo.py 2-1
   저장된 커밋 5의 작성자 = Ada Lee
   확인  SWITCH는 위치만, INIT은 다음 작성자만 바꿉니다.
 ```
+
+</details>
 
 **각 값은 어디에 들어갈까요?**
 
@@ -1697,6 +2232,36 @@ python demo.py 2-2
 ```
 
 ```text
+=== 2-2  같은 메시지로 두 번 커밋해도 ID가 다른가? ===
+
+mini-git> init Ada
+Initialized repository.
+Current branch: main
+Current user: Ada
+
+mini-git> commit same
+[main 00000001] same
+
+mini-git> commit same
+[main 00000002] same
+
+mini-git> log
+commit 00000001 (Ada, 2026-12-17 12:30:16.183452+00:00)
+same
+commit 00000002 (Ada, 2026-12-17 12:30:16.183452+00:00)
+same
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 2-2 --explain
+```
+
+```text
 === 2-2  같은 해시를 다시 넣을 수 있는가? ===
   부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
   조회 00000002 → Add login feature
@@ -1705,6 +2270,8 @@ python demo.py 2-2
   등록 후  건수=4  다음 번호=5
   확인  중복 예외 전후의 건수와 다음 번호를 비교하세요.
 ```
+
+</details>
 
 **용어 풀이**
 
@@ -1881,6 +2448,71 @@ python demo.py 2-3
 ```
 
 ```text
+=== 2-3  저장 전후의 단어 검색과 문구 검색 ===
+
+mini-git> init "Ada Lee"
+Initialized repository.
+Current branch: main
+Current user: Ada Lee
+
+mini-git> search login
+No matches
+
+mini-git> commit "Login login feature"
+[main 00000001] Login login feature
+
+mini-git> search login
+commit 00000001 (Ada Lee, 2026-12-17 12:30:16.318794+00:00)
+Login login feature
+
+mini-git> commit "feature login added"
+[main 00000002] feature login added
+
+mini-git> commit "login new feature added"
+[main 00000003] login new feature added
+
+mini-git> commit "login added"
+[main 00000004] login added
+
+mini-git> search login
+commit 00000001 (Ada Lee, 2026-12-17 12:30:16.318794+00:00)
+Login login feature
+commit 00000002 (Ada Lee, 2026-12-17 12:30:16.318794+00:00)
+feature login added
+commit 00000003 (Ada Lee, 2026-12-17 12:30:16.318794+00:00)
+login new feature added
+commit 00000004 (Ada Lee, 2026-12-17 12:30:16.318794+00:00)
+login added
+
+mini-git> search "login feature"
+commit 00000001 (Ada Lee, 2026-12-17 12:30:16.318794+00:00)
+Login login feature
+
+mini-git> search "login login"
+commit 00000001 (Ada Lee, 2026-12-17 12:30:16.318794+00:00)
+Login login feature
+
+mini-git> search --author="Ada Lee"
+commit 00000001 (Ada Lee, 2026-12-17 12:30:16.318794+00:00)
+Login login feature
+commit 00000002 (Ada Lee, 2026-12-17 12:30:16.318794+00:00)
+feature login added
+commit 00000003 (Ada Lee, 2026-12-17 12:30:16.318794+00:00)
+login new feature added
+commit 00000004 (Ada Lee, 2026-12-17 12:30:16.318794+00:00)
+login added
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 2-3 --explain
+```
+
+```text
 === 2-3  커밋 직후 검색할 수 있는가? ===
   부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
   저장 전  login → 2
@@ -1890,6 +2522,8 @@ python demo.py 2-3
   병합 메시지 merge → 4
   확인  login이 두 번 있어도 새 ID는 한 번만 등록됩니다.
 ```
+
+</details>
 
 **용어 풀이**
 
@@ -2162,6 +2796,81 @@ case "ANCESTORS":
 python demo.py 2-4
 ```
 
+<details>
+<summary>준비 명령과 실제 응답 펼치기</summary>
+
+```text
+=== 2-4  같은 이력에서 LOG, PATH, ANCESTORS 비교 ===
+
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+
+mini-git> branch island
+Created branch: island
+
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+
+mini-git> branch feature
+Created branch: feature
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+```
+
+</details>
+
+```text
+mini-git> log
+commit 00000001 (Alice Kim, 2026-12-17 12:30:16.437971+00:00)
+Initial commit
+commit 00000002 (Bora Park, 2026-12-17 12:30:16.437971+00:00)
+Add login feature
+commit 00000003 (Ada Lee, 2026-12-17 12:30:16.438970+00:00)
+Add payment feature
+commit 00000004 (Ada Lee, 2026-12-17 12:30:16.438970+00:00)
+Merge branch 'feature'
+
+mini-git> path 00000002 00000003
+Path: 00000002 -> 00000001 -> 00000003
+
+mini-git> ancestors 00000004
+Ancestors: 00000003, 00000001, 00000002
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 2-4 --explain
+```
+
 ```text
 === 2-4  같은 그래프에서 무엇을 다르게 읽는가? ===
   부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
@@ -2171,6 +2880,8 @@ python demo.py 2-4
   ANCESTORS 4  부모만 따라가기      3, 1, 2
   확인  쉼표는 출력 순서입니다. 화살표만 실제 이동이며 2와 3은 형제입니다.
 ```
+
+</details>
 
 **함수 직접 호출 결과**
 
@@ -2329,6 +3040,83 @@ docstring은 모듈·클래스·함수의 첫 문장으로 두는 설명 문자�
 python demo.py 2-5
 ```
 
+<details>
+<summary>준비 명령과 실제 응답 펼치기</summary>
+
+```text
+=== 2-5  경로 없음, 자기 경로, 조상 없음, 잘못된 ID ===
+
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+
+mini-git> branch island
+Created branch: island
+
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+
+mini-git> branch feature
+Created branch: feature
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+```
+
+</details>
+
+```text
+mini-git> switch island
+Switched to branch: island
+
+mini-git> commit "Independent root"
+[island 00000005] Independent root
+
+mini-git> path 00000001 00000005
+No path
+
+mini-git> path 00000001 00000001
+Path: 00000001
+
+mini-git> ancestors 00000001
+No ancestors
+
+mini-git> path 00000001 deadbeef
+Unknown commit: deadbeef
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 2-5 --explain
+```
+
 ```text
 === 2-5  함수의 반환값과 예외는 어떻게 다른가? ===
   부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
@@ -2339,6 +3127,8 @@ python demo.py 2-5
   미등록      CommandError Unknown commit: deadbeef
   확인  None, 한 원소 목록, 빈 목록, 예외를 구분하세요.
 ```
+
+</details>
 
 **함수 직접 호출 결과**
 
@@ -2470,6 +3260,77 @@ while ready:
 python demo.py 3-1
 ```
 
+<details>
+<summary>준비 명령과 실제 응답 펼치기</summary>
+
+```text
+=== 3-1  병합 커밋에서 루트까지의 조상 관계 ===
+
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+
+mini-git> branch island
+Created branch: island
+
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+
+mini-git> branch feature
+Created branch: feature
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+```
+
+</details>
+
+```text
+mini-git> ancestors 00000004
+Ancestors: 00000003, 00000001, 00000002
+
+mini-git> ancestors 00000003
+Ancestors: 00000001
+
+mini-git> ancestors 00000002
+Ancestors: 00000001
+
+mini-git> ancestors 00000001
+No ancestors
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 3-1 --explain
+```
+
 ```text
 === 3-1  순환을 어떻게 예방하는가? ===
   부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
@@ -2479,6 +3340,8 @@ python demo.py 3-1
   거부 후 X가 그래프에 있는가? False
   확인  자기 참조는 새 커밋을 넣기 전 부모 조회에서 막힙니다.
 ```
+
+</details>
 
 **정상적인 병합과 순환의 차이**
 
@@ -2644,6 +3507,94 @@ for child in self.children[commit_hash]:
 python demo.py 3-2
 ```
 
+<details>
+<summary>준비 명령과 실제 응답 펼치기</summary>
+
+```text
+=== 3-2  연속 병합 후 부모 우선 출력 ===
+
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+
+mini-git> branch island
+Created branch: island
+
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+
+mini-git> branch feature
+Created branch: feature
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+```
+
+</details>
+
+```text
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> commit "Update login"
+[feature 00000005] Update login
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> merge feature
+[main 00000006] Merge branch 'feature'
+
+mini-git> log
+commit 00000001 (Alice Kim, 2026-12-17 12:30:16.843791+00:00)
+Initial commit
+commit 00000002 (Bora Park, 2026-12-17 12:30:16.843791+00:00)
+Add login feature
+commit 00000003 (Ada Lee, 2026-12-17 12:30:16.843791+00:00)
+Add payment feature
+commit 00000005 (Ada Lee, 2026-12-17 12:30:16.843791+00:00)
+Update login
+commit 00000004 (Ada Lee, 2026-12-17 12:30:16.843791+00:00)
+Merge branch 'feature'
+commit 00000006 (Ada Lee, 2026-12-17 12:30:16.843791+00:00)
+Merge branch 'feature'
+
+mini-git> ancestors 00000006
+Ancestors: 00000004, 00000003, 00000001, 00000002, 00000005
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 3-2 --explain
+```
+
 ```text
 === 3-2  왜 5가 4보다 먼저 나오는가? ===
   부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
@@ -2657,6 +3608,8 @@ python demo.py 3-2
   6 출력  |  대기 []  |  끝
   확인  2를 꺼내면 5는 준비되고 4는 3을 기다립니다.
 ```
+
+</details>
 
 **용어 풀이**
 
@@ -2831,6 +3784,71 @@ return path
 python demo.py 3-3
 ```
 
+<details>
+<summary>준비 명령과 실제 응답 펼치기</summary>
+
+```text
+=== 3-3  같은 길이의 경로 중 선택 ===
+
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+
+mini-git> branch island
+Created branch: island
+
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+
+mini-git> branch feature
+Created branch: feature
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+```
+
+</details>
+
+```text
+mini-git> path 00000004 00000001
+Path: 00000004 -> 00000002 -> 00000001
+
+mini-git> path 00000002 00000003
+Path: 00000002 -> 00000001 -> 00000003
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 3-3 --explain
+```
+
 ```text
 === 3-3  가장 먼저 발견한 이웃을 고르는가? ===
   부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
@@ -2843,6 +3861,8 @@ python demo.py 3-3
   형제 2→3    2 → 1 → 3
   확인  거리부터 비교하고 동률일 때 사전순으로 고릅니다.
 ```
+
+</details>
 
 **용어 풀이**
 
@@ -3045,6 +4065,54 @@ python demo.py 3-4
 ```
 
 ```text
+=== 3-4  작성자 정렬에서 같은 이름의 순서 ===
+
+mini-git> init B
+Initialized repository.
+Current branch: main
+Current user: B
+
+mini-git> commit first
+[main 00000001] first
+
+mini-git> init A
+Updated current user.
+Current branch: main
+Current user: A
+
+mini-git> commit second
+[main 00000002] second
+
+mini-git> commit third
+[main 00000003] third
+
+mini-git> log
+commit 00000001 (B, 2026-12-17 12:30:17.112766+00:00)
+first
+commit 00000002 (A, 2026-12-17 12:30:17.112766+00:00)
+second
+commit 00000003 (A, 2026-12-17 12:30:17.112766+00:00)
+third
+
+mini-git> log --sort-by=author
+commit 00000002 (A, 2026-12-17 12:30:17.112766+00:00)
+second
+commit 00000003 (A, 2026-12-17 12:30:17.112766+00:00)
+third
+commit 00000001 (B, 2026-12-17 12:30:17.112766+00:00)
+first
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 3-4 --explain
+```
+
+```text
 === 3-4  같은 정렬 키의 순서는 유지되는가? ===
   (정렬 키, 입력 순번)
   입력              [('B', 1), ('A', 2), ('A', 3)]
@@ -3053,6 +4121,8 @@ python demo.py 3-4
   정렬 후 원본      [('B', 1), ('A', 2), ('A', 3)]
   확인  두 정렬에서 A의 순번 2, 3과 원본을 확인하세요.
 ```
+
+</details>
 
 **실제로 어디에 쓰나요?** [기본 `LOG`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L89-L90)는 부모부터 출력합니다. 날짜순과 작성자순은 [둘 다 병합 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L92-L95)을 호출합니다. `key`는 비교할 값을 꺼내는 함수입니다. 예를 들어 [`lambda commit: commit.author`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L95)는 커밋에서 작성자 이름만 꺼냅니다. [삽입 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/benchmark.py#L20-L35)은 `BENCHMARK`에서 병합 정렬과 속도를 비교하고 측정 시간의 중앙값을 구할 때 사용합니다.
 
@@ -3262,6 +4332,54 @@ python demo.py 3-5
 ```
 
 ```text
+=== 3-5  단어 순서와 연속성 ===
+
+mini-git> init Ada
+Initialized repository.
+Current branch: main
+Current user: Ada
+
+mini-git> commit "login feature added"
+[main 00000001] login feature added
+
+mini-git> commit "feature login added"
+[main 00000002] feature login added
+
+mini-git> commit "login new feature added"
+[main 00000003] login new feature added
+
+mini-git> commit "login added"
+[main 00000004] login added
+
+mini-git> search login
+commit 00000001 (Ada, 2026-12-17 12:30:17.239839+00:00)
+login feature added
+commit 00000002 (Ada, 2026-12-17 12:30:17.239839+00:00)
+feature login added
+commit 00000003 (Ada, 2026-12-17 12:30:17.239839+00:00)
+login new feature added
+commit 00000004 (Ada, 2026-12-17 12:30:17.239839+00:00)
+login added
+
+mini-git> search "login feature"
+commit 00000001 (Ada, 2026-12-17 12:30:17.239839+00:00)
+login feature added
+
+mini-git> search "feature login"
+commit 00000002 (Ada, 2026-12-17 12:30:17.239839+00:00)
+feature login added
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 3-5 --explain
+```
+
+```text
 === 3-5  단어가 같으면 문구도 일치하는가? ===
   부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
   add      후보   2, 3
@@ -3272,6 +4390,8 @@ python demo.py 3-5
   feature login  결과   없음
   확인  후보가 같아도 순서가 다르면 탈락합니다.
 ```
+
+</details>
 
 **용어 풀이**
 
@@ -3405,6 +4525,56 @@ python demo.py 4-1
 ```
 
 ```text
+=== 4-1  짧은 이력에서 경로와 검색 결과 수 비교 ===
+
+mini-git> init A
+Initialized repository.
+Current branch: main
+Current user: A
+
+mini-git> commit "item rare"
+[main 00000001] item rare
+
+mini-git> commit item
+[main 00000002] item
+
+mini-git> commit item
+[main 00000003] item
+
+mini-git> path 00000002 00000003
+Path: 00000002 -> 00000003
+
+mini-git> log
+commit 00000001 (A, 2026-12-17 12:30:17.331905+00:00)
+item rare
+commit 00000002 (A, 2026-12-17 12:30:17.331905+00:00)
+item
+commit 00000003 (A, 2026-12-17 12:30:17.331905+00:00)
+item
+
+mini-git> search rare
+commit 00000001 (A, 2026-12-17 12:30:17.331905+00:00)
+item rare
+
+mini-git> search item
+commit 00000001 (A, 2026-12-17 12:30:17.331905+00:00)
+item rare
+commit 00000002 (A, 2026-12-17 12:30:17.331905+00:00)
+item
+commit 00000003 (A, 2026-12-17 12:30:17.331905+00:00)
+item
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 4-1 --explain
+```
+
+```text
 === 4-1  일자 이력이 10배가 되면? ===
   일자 이력의 마지막 두 커밋 사이를 조회합니다.
   커밋 수   PATH 이동   이웃 조회 정점   LOG 건수   희귀어   흔한 단어
@@ -3415,7 +4585,9 @@ python demo.py 4-1
   확인  실제 개수입니다. 응답 시간이나 메모리 측정값은 아닙니다.
 ```
 
-**결과 해석** — 모든 커밋에 `item`, 첫 커밋에만 `rare`를 넣었습니다. 매번 바로 앞 커밋에서 마지막 커밋까지의 길을 물었습니다.
+</details>
+
+**해설 모드의 100개·1,000개 측정 결과** — 모든 커밋에 `item`, 첫 커밋에만 `rare`를 넣었습니다. 매번 바로 앞 커밋에서 마지막 커밋까지의 길을 물었습니다.
 
 - **PATH**는 답에 필요한 이동이 1회로 같아도 조회한 정점 수가 10배였습니다. 같은 커밋의 이웃을 두 번 읽어도 한 번으로 셌습니다.
 - **LOG**는 전체 기록을 요청했으므로 결과가 100건에서 1,000건으로 늘었습니다. 모든 결과를 다 보여 줘야 한다면 이 출력 자체는 생략할 수 없습니다.
@@ -3633,6 +4805,77 @@ while current != target:
 python demo.py 4-2
 ```
 
+<details>
+<summary>준비 명령과 실제 응답 펼치기</summary>
+
+```text
+=== 4-2  현재 PATH가 허용하는 이동 방향 ===
+
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+
+mini-git> branch island
+Created branch: island
+
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+
+mini-git> branch feature
+Created branch: feature
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+```
+
+</details>
+
+```text
+mini-git> path 00000001 00000004
+Path: 00000001 -> 00000002 -> 00000004
+
+mini-git> path 00000004 00000001
+Path: 00000004 -> 00000002 -> 00000001
+
+mini-git> path 00000002 00000003
+Path: 00000002 -> 00000001 -> 00000003
+
+mini-git> path 00000004 00000004
+Path: 00000004
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 4-2 --explain
+```
+
 ```text
 === 4-2  부모 방향만 허용하면? ===
   부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
@@ -3643,6 +4886,8 @@ python demo.py 4-2
   4→4     4               4
   확인  현재는 양방향입니다. 오른쪽은 설계 변경 예상입니다.
 ```
+
+</details>
 
 **현재 코드에서 변경할 부분** [CommitGraph._neighbors, CommitGraph.shortest_path · graph.py L74–97](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L97) [CommitGraph.shortest_path · graph.py L101–114](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L101-L114)
 
@@ -3733,7 +4978,7 @@ for start, end in ((a,d), (d,a), (b,c), (d,d)):
 
 > **발표 답변** — **부모가 모두 나온 커밋만 후보로 넣고 그중 작성자 이름이 가장 앞서는 커밋을 꺼내겠습니다.** 지금은 [작성자순 LOG가 전체 커밋을 한 번에 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)하기 때문에 자식 Ada가 부모 Alice보다 먼저 나옵니다. 이를 고치려면 [Kahn 위상 정렬에서 부모 수가 0이 되는 조건](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L55)은 유지하고, 먼저 들어온 순서대로 꺼내던 큐를 [작성자명과 등록 순번을 비교하는 최소 힙](https://github.com/hollith7-web/mini-git/blob/3361e53e6b3b78bbda68833d6f40c070c08633dd/review/author_order.py#L9-L27)으로 바꿉니다. 예제에서는 1 다음에 Ada의 3이 먼저 나오지만 같은 Ada의 4는 부모 2가 아직 남아 있어 기다립니다. 최종 순서는 **1 → 3 → 2 → 4**입니다.
 
-**현재 동작과 제안 코드의 범위** — 실제 `LOG --sort-by=author`는 기존대로 작성자명으로 전체 정렬합니다. 아래 변경안은 [평가용 파일](https://github.com/hollith7-web/mini-git/blob/3361e53e6b3b78bbda68833d6f40c070c08633dd/review/author_order.py)에 따로 구현했고 `python demo.py 4-3`에서 기존 결과와 비교할 수 있습니다. 아래 두 단계는 요구사항이 바뀌었을 때 실제 프로그램에 적용하는 방법입니다.
+**현재 동작과 제안 코드의 범위** — 실제 `LOG --sort-by=author`는 기존대로 작성자명으로 전체 정렬합니다. 아래 변경안은 [평가용 파일](https://github.com/hollith7-web/mini-git/blob/3361e53e6b3b78bbda68833d6f40c070c08633dd/review/author_order.py)에 따로 구현했고 `python demo.py 4-3 --explain`에서 기존 결과와 비교할 수 있습니다. 아래 두 단계는 요구사항이 바뀌었을 때 실제 프로그램에 적용하는 방법입니다.
 
 **코드로 확인하기**
 
@@ -3877,6 +5122,85 @@ def pop_smallest(heap):
 python demo.py 4-3
 ```
 
+<details>
+<summary>준비 명령과 실제 응답 펼치기</summary>
+
+```text
+=== 4-3  현재 기본 로그와 작성자순 로그 비교 ===
+
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+
+mini-git> branch island
+Created branch: island
+
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+
+mini-git> branch feature
+Created branch: feature
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+```
+
+</details>
+
+```text
+mini-git> log
+commit 00000001 (Alice Kim, 2026-12-17 12:30:17.521721+00:00)
+Initial commit
+commit 00000002 (Bora Park, 2026-12-17 12:30:17.521721+00:00)
+Add login feature
+commit 00000003 (Ada Lee, 2026-12-17 12:30:17.521721+00:00)
+Add payment feature
+commit 00000004 (Ada Lee, 2026-12-17 12:30:17.521721+00:00)
+Merge branch 'feature'
+
+mini-git> log --sort-by=author
+commit 00000003 (Ada Lee, 2026-12-17 12:30:17.521721+00:00)
+Add payment feature
+commit 00000004 (Ada Lee, 2026-12-17 12:30:17.521721+00:00)
+Merge branch 'feature'
+commit 00000001 (Alice Kim, 2026-12-17 12:30:17.521721+00:00)
+Initial commit
+commit 00000002 (Bora Park, 2026-12-17 12:30:17.521721+00:00)
+Add login feature
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 4-3 --explain
+```
+
 ```text
 === 4-3  작성자순에도 부모 우선 조건을 넣으면? ===
   부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
@@ -3886,7 +5210,9 @@ python demo.py 4-3
   확인  4도 Ada지만 부모 2가 나오기 전에는 선택할 수 없습니다.
 ```
 
-앞의 두 줄은 제출 프로그램의 기본 LOG와 작성자순 LOG입니다. **제안 코드 실행** 줄은 같은 그래프를 평가용 `author_first`에 넘겨 실제로 얻은 결과입니다.
+</details>
+
+해설 모드에서 비교한 앞의 두 줄은 제출 프로그램의 기본 LOG와 작성자순 LOG입니다. **제안 코드 실행** 줄은 같은 그래프를 평가용 `author_first`에 넘겨 실제로 얻은 결과입니다.
 
 **실제 적용 시 바뀌어야 하는 테스트** — [기존 작성자순 테스트](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L139-L150)의 그래프는 위 데모와 다릅니다. 여기서는 01(C)과 03(A)이 루트이고 02(A)는 01의 자식입니다. 따라서 새 조건에서 기대 순서는 `03, 01, 02, 04`입니다. 현재 제출물은 기존 요구를 유지하므로 그 테스트의 기대값도 유지했습니다. 적용 후에는 모든 부모가 자식보다 먼저 나왔는지, 동시에 준비된 동일 작성자끼리 등록 순번을 따르는지, 기본 LOG와 날짜순은 그대로인지 따로 확인합니다.
 
@@ -4003,12 +5329,55 @@ python demo.py 4-4
 ```
 
 ```text
+=== 4-4  새 세션에서 ID 발급 순서 비교 ===
+
+[세션 A]
+
+mini-git> init A
+Initialized repository.
+Current branch: main
+Current user: A
+
+mini-git> commit same
+[main 00000001] same
+
+mini-git> commit same
+[main 00000002] same
+
+mini-git> quit
+
+[세션 B]
+
+mini-git> init B
+Initialized repository.
+Current branch: main
+Current user: B
+
+mini-git> commit same
+[main 00000001] same
+
+mini-git> commit same
+[main 00000002] same
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 4-4 --explain
+```
+
+```text
 === 4-4  카운터를 난수 ID로 바꾸면? ===
   세션 A  00000001 → 00000002  둘째의 부모=00000001
   세션 B  00000001 → 00000002  둘째의 부모=00000001
   변경 후 예상  난수 후보 A, A, B → 둘째 A를 거부하고 B로 재시도
   확인  현재 두 세션은 같은 번호를 발급합니다. 난수 재시도는 제안입니다.
 ```
+
+</details>
 
 **현재 코드에서 변경할 부분** [Repository.__init__ · repository.py L17–24](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L17-L24) [Repository._record · repository.py L54–69](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L54-L69) [CommitGraph.add · graph.py L23–31](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L23-L31)
 
@@ -4224,6 +5593,32 @@ old
 keep
 new
 
+
+mini-git> diff "before file.txt" "after file.txt"
+  keep
+- old
++ new
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 5-1 --explain
+```
+
+```text
+=== 5-1 diff  보너스 · 두 파일의 줄 비교 ===
+[before file.txt]
+keep
+old
+
+[after file.txt]
+keep
+new
+
   질문  어느 줄이 유지·삭제·추가되는가?
 mini-git> diff "before file.txt" "after file.txt"
   keep
@@ -4231,6 +5626,8 @@ mini-git> diff "before file.txt" "after file.txt"
 + new
   확인  공백은 유지, -는 이전 파일에서 삭제, +는 새 파일에 추가입니다.
 ```
+
+</details>
 
 ```powershell
 python .\demo.py diff --raw
@@ -4313,6 +5710,77 @@ return commit
 python demo.py 5-2
 ```
 
+<details>
+<summary>준비 명령과 실제 응답 펼치기</summary>
+
+```text
+=== 5-2 merge  보너스 · 두 부모와 브랜치 포인터 ===
+
+mini-git> init "Alice Kim"
+Initialized repository.
+Current branch: main
+Current user: Alice Kim
+
+mini-git> branch island
+Created branch: island
+
+mini-git> commit "Initial commit"
+[main 00000001] Initial commit
+
+mini-git> branch feature
+Created branch: feature
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> init "Bora Park"
+Updated current user.
+Current branch: feature
+Current user: Bora Park
+
+mini-git> commit "Add login feature"
+[feature 00000002] Add login feature
+
+mini-git> switch main
+Switched to branch: main
+
+mini-git> init "Ada Lee"
+Updated current user.
+Current branch: main
+Current user: Ada Lee
+
+mini-git> commit "Add payment feature"
+[main 00000003] Add payment feature
+```
+
+</details>
+
+```text
+mini-git> merge feature
+[main 00000004] Merge branch 'feature'
+
+mini-git> ancestors 00000004
+Ancestors: 00000003, 00000001, 00000002
+
+mini-git> switch feature
+Switched to branch: feature
+
+mini-git> commit "Continue feature"
+[feature 00000005] Continue feature
+
+mini-git> ancestors 00000005
+Ancestors: 00000002, 00000001
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 5-2 --explain
+```
+
 ```text
 === 5-2 merge  보너스 · 두 부모와 브랜치 포인터 ===
   질문  어느 브랜치의 끝이 이동하는가?
@@ -4328,6 +5796,8 @@ python demo.py 5-2
   ancestors 00000005  →  Ancestors: 00000002, 00000001
   확인  feature는 2에 남아 다음 커밋 5의 부모가 됩니다.
 ```
+
+</details>
 
 ```powershell
 python .\demo.py merge --raw
@@ -4478,6 +5948,26 @@ python demo.py 5-3
 
 ```text
 === 5-3 benchmark  보너스 · 정렬 시간 비교 ===
+
+mini-git> benchmark 250 1000 2500
+Median of 5 runs per sort (ms)
+     Size     Merge sort   Insertion sort
+      250          0.313            1.203
+     1000          1.510           20.066
+     2500          3.877          120.966
+
+mini-git> quit
+```
+
+<details>
+<summary>별도 해설과 내부 동작 확인 · --explain</summary>
+
+```powershell
+python demo.py 5-3 --explain
+```
+
+```text
+=== 5-3 benchmark  보너스 · 정렬 시간 비교 ===
   질문  입력이 늘 때 두 정렬의 실행 시간은 얼마나 달라지는가?
 mini-git> benchmark 250 1000 2500
 Median of 5 runs per sort (ms)
@@ -4489,7 +5979,9 @@ Median of 5 runs per sort (ms)
   확인  같은 입력에서 각 5회 측정한 중앙값입니다. 실행마다 달라집니다.
 ```
 
-배수는 이번 화면의 2,500개 측정값을 250개 측정값으로 나눈 수입니다. 아래 원본 기록은 다른 실행이므로 시간이 다릅니다.
+</details>
+
+해설 모드의 배수는 해당 화면의 2,500개 측정값을 250개 측정값으로 나눈 수입니다. 아래 원본 기록은 다른 실행이므로 시간이 다릅니다.
 
 ```powershell
 python .\demo.py benchmark --raw
