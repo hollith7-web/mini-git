@@ -1219,6 +1219,8 @@ python demo.py 1-6
 
 토큰은 메시지를 [공백에서 자른 단어](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L22) 하나입니다. 구문은 [연속한 여러 토큰](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L72-L79)입니다. 정렬 키는 두 기록의 순서를 결정하기 위해 꺼내는 값으로 여기서는 [시각 또는 작성자](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L92-L95)입니다.
 
+**왜 Ada Lee의 커밋은 4보다 3이 먼저 나오나요?** [커밋 3이 등록된 뒤에야 이를 부모로 둔 4를 등록할 수 있습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L36). [작성자순 LOG는 등록 순서대로 커밋을 받아 이름만 비교합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95). 두 이름이 같으므로 [병합 정렬이 입력 순서 3 → 4를 유지합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37). 이처럼 동률일 때 입력 순서를 지키는 성질이 [안정성](#q3-4)입니다. 숫자 3과 4의 크기는 비교하지 않습니다.
+
 **예제에 적용하기** — 검색은 [조건을 만족한 커밋만 반환](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L131-L146)하고, 정렬은 [전체 커밋의 표시 순서](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L92-L95)를 바꿉니다. 예를 들어 [작성자 검색](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L33-L34)은 Ada의 두 건으로 끝나지만 [작성자 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L95)은 Ada의 두 건 뒤에 Alice와 Bora까지 이어집니다.
 
 | 입력 | 병합 직후의 결과 | 확인 의미 |
@@ -2913,7 +2915,7 @@ print(g.shortest_path(b, c))
 
 ### 3-4. 직접 구현한 정렬의 평균·최악 복잡도와 안정성은?
 
-> **발표 답변** — [병합 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L18-L43)은 매 단계 n개를 약 log₂n단계에 걸쳐 처리해 평균·최악 O(n log n)입니다. [삽입 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L49-L59)은 원소마다 앞의 값을 밀 수 있어 평균·최악 O(n²), 이미 정렬됐을 때 O(n)입니다. 둘 다 같은 키의 원래 순서를 유지합니다. 병합은 [같으면 왼쪽을 먼저 선택](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37)하고 삽입은 [더 큰 값만 이동](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L54-L58)하기 때문입니다.
+> **발표 답변** — [병합 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L18-L43)은 매 단계 n개를 약 log₂n단계에 걸쳐 처리해 평균·최악 O(n log n)입니다. [삽입 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L49-L59)은 원소마다 앞의 값을 밀 수 있어 평균·최악 O(n²), 이미 정렬됐을 때 O(n)입니다. **안정 정렬은 비교 기준인 키가 같은 항목끼리 입력 순서를 유지하고, 불안정 정렬은 그 순서를 보장하지 않습니다.** 이 프로젝트의 두 구현은 모두 안정적입니다. 병합은 [같으면 왼쪽을 먼저 선택](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37)하고 삽입은 [더 큰 값만 이동](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L54-L58)하기 때문입니다.
 
 **코드로 확인하기**
 
@@ -3032,7 +3034,20 @@ python demo.py 3-4
 
 **삽입 정렬.** 이미 정렬된 앞부분에서 현재 키보다 [큰 값만 한 칸씩](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L54-L58) 밀어 넣습니다. 역순 입력은 이동 횟수가 1+2+…+(n−1)이므로 [최악 O(n²)](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L50-L58), 일반적인 무작위 입력에서도 평균 O(n²)입니다. [이미 정렬된 입력](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L55)은 O(n)입니다. 동률 원소를 밀지 않아 안정적이며 [결과 복사본](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L49)은 O(n)입니다.
 
-**더 살펴볼 점** — 동률 원소를 `[(B, 1), (A, 2), (A, 3)]`처럼 구별해 보면 [이름으로 정렬한 결과](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L195-L203)는 `[(A, 2), (A, 3), (B, 1)]`입니다. 병합에서 동률일 때 [오른쪽을 먼저 선택](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37)하거나 삽입에서 [같은 값까지 밀면](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L54-L58) 두 A의 순서가 뒤집힐 수 있습니다. 테스트는 [원본 목록의 순서](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L195-L203)도 다시 확인합니다. [안정성 및 원본 검사 · test_mini_git.py L195–203](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L195-L203)
+**같은 키인데 어떻게 순서가 바뀐 걸 알 수 있나요?** 아래에서 알파벳만 비교합니다. 숫자는 같은 A 두 개를 구별하도록 붙인 입력 순번입니다.
+
+| 구분 | 순서 | 두 A의 순번 |
+|---|---|---|
+| 입력 | `(B, 1) → (A, 2) → (A, 3)` | 2 → 3 |
+| 두 정렬의 실제 출력 | `(A, 2) → (A, 3) → (B, 1)` | 2 → 3 유지 |
+| 불안정 정렬에서 가능한 출력 예시 | `(A, 3) → (A, 2) → (B, 1)` | 3 → 2 역전 |
+
+두 출력 모두 알파벳은 A, A, B 순입니다. **불안정 정렬도 입력에 따라 동률 순서를 유지할 수 있습니다.** 그래서 한 번의 실행 결과만으로 안정성을 증명할 수는 없습니다. 모든 입력에서 동률을 어떻게 처리하는지 코드를 확인해야 합니다.
+
+- **병합 정렬**은 [`<=`로 왼쪽을 먼저 선택합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37). 왼쪽 구간은 입력에서 오른쪽 구간보다 앞에 있었습니다. 여기서 `<`로 바꾸면 두 A가 만날 때 오른쪽의 3번이 먼저 나옵니다.
+- **삽입 정렬**은 [`>`로 현재 값보다 큰 항목만 오른쪽으로 밉니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L54-L58). `>=`로 바꾸면 3번 A를 끼워 넣을 때 앞에 있던 2번 A까지 밀어냅니다.
+
+[단위 테스트](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/tests/test_mini_git.py#L195-L203)는 **반환값에서 동률 순서가 유지되는지**와 **원본 목록이 그대로인지**를 각각 검사합니다. 안정성은 첫 번째 조건입니다.
 
 <details>
 <summary>현재 코드 펼치기 · mini_git/sorting.py 12–44행</summary>
@@ -3820,7 +3835,9 @@ def pop_smallest(heap):
 | 2 Bora | 2 | 4는 부모 2가 남아 후보가 아닙니다. 2를 출력하면 4의 남은 부모 수가 0이 됩니다. |
 | 4 Ada | 4 | 이제 부모 2와 3이 모두 나왔습니다. |
 
-**기본 LOG를 한 뒤 작성자순으로 다시 정렬하면 안 되나요?** [안정 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L31-L37)이 유지하는 것은 같은 키의 상대 순서입니다. Alice와 Ada의 이름은 다르므로 전체를 다시 정렬하면 자식 Ada가 부모 Alice보다 앞섭니다. 따라서 **매번 후보 하나를 고르는 순간에만** 작성자명을 비교합니다.
+**기본 LOG를 한 뒤 작성자순으로 안정 정렬하면 안 되나요?** [안정 정렬](#q3-4)은 같은 작성자 안에서만 기존 순서를 지킵니다. 기본 LOG의 `1 → 2 → 3 → 4`를 [작성자명으로 다시 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)하면 `3 → 4 → 1 → 2`가 됩니다. 같은 Ada Lee의 3과 4는 순서를 지켰지만, 3은 부모 1(Alice Kim)보다 앞섰습니다. **작성자가 달라도 부모가 먼저 나와야 한다면** 전체를 다시 정렬할 수 없습니다.
+
+[제안 코드의 `author_first`](https://github.com/hollith7-web/mini-git/blob/3361e53e6b3b78bbda68833d6f40c070c08633dd/review/author_order.py#L9-L27)는 부모가 모두 출력된 후보끼리만 이름을 비교합니다. 후보 중 이름이 같으면 우선순위 튜플의 두 번째 값인 등록 순번 `sequence`가 작은 쪽이 먼저입니다. 이 예제에서 4가 3 다음에 바로 나오지 못하는 이유는 부모 2가 아직 남아 있어 4가 후보에 들어가지 못했기 때문입니다.
 
 **시간과 공간** — 커밋 V개가 힙에 한 번씩 들어갔다 나오고 연결 E개를 한 번씩 확인합니다. 이름 비교 비용을 상수로 보면 시간은 O(E + V log V), 남은 부모 수와 우선순위 표, 힙의 추가 공간은 O(V)입니다.
 
