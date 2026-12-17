@@ -2,6 +2,15 @@
 
 [README의 재현 예제](../README.md#재현-예제)를 실행하면 분기와 병합, 최단 경로의 동률, 검색, 연결되지 않은 이력을 한 세션에서 시연할 수 있다. 아래의 커밋 번호는 그 예제와 같다. [실행 코드](../main.py)
 
+처음 읽을 때는 [COMMIT 한 줄 따라가기](../README.md#first-read)에서 브랜치가 바뀌는 시점을 확인한 뒤 아래 예제를 본다.
+
+| 확인할 질문 | 코드를 읽는 순서 |
+|---|---|
+| 부모가 둘이면 언제 로그에 나올까? | [topological_order](../main.py#L67-L84)에서 `remaining`이 2에서 1로, 1에서 0으로 바뀔 때 `ready`에 언제 들어가는지 본다. |
+| 최단 경로가 여러 개라면? | [shortest_path](../main.py#L110-L143)에서 `distance`를 채운 다음 `candidates`에 거리가 1 작은 이웃만 들어가는지 본다. [사전순 BFS와 비교](evaluation-answers.md#path-bfs-alternative) |
+| 단어가 전부 있어도 왜 탈락할까? | [by_keyword](../main.py#L171-L214)의 `_has_all_words`는 단어의 존재를, `_contains_phrase`는 순서와 연속성을 검사한다. |
+| 삽입 정렬은 어디에 쓰일까? | [LOG](../main.py#L341-L348)의 두 정렬 옵션은 병합 정렬을 쓰고 [BENCHMARK](../main.py#L398-L422)에서 삽입 정렬을 실행한다. |
+
 ## 1. 커밋 그래프와 브랜치
 
 커밋은 `hash`, `message`, `author`, `timestamp`, `parents`를 가진다. `CommitGraph`는 해시를 키로 커밋 레코드를 저장해 평균 `O(1)`에 조회한다. 자식 목록도 함께 갱신한다. ID는 세션 카운터를 16진수로 표시하며 첫 값은 `00000001`이다. `INIT`을 다시 실행해 작성자를 바꿔도 그래프와 ID 카운터를 유지한다.
