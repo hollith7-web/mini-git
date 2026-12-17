@@ -1794,7 +1794,25 @@ print(len(g.commits), r.next_id)
 
 ### 2-3. 커밋 추가 시 역색인을 언제, 어떻게 갱신하는가?
 
-> **발표 답변** — [커밋을 그래프에 넣은 직후, 브랜치를 옮기기 전에 역색인을 갱신합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69). 그래서 새 커밋을 즉시 검색할 수 있습니다. [단어는 소문자로 바꾸고 중복을 제거하며 작성자명은 그대로 저장합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L20-L31). [안쪽 딕셔너리의 키는 커밋 ID이고 값은 None](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L14-L18)입니다. 키만으로 중복 방지, 삽입 순서 유지, 평균 O(1)의 포함 검사가 가능하기 때문입니다.
+> **발표 답변** — [커밋을 그래프에 넣은 직후, 브랜치를 옮기기 전에 역색인을 갱신합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69). 그래서 새 커밋을 즉시 검색할 수 있습니다. [단어는 소문자로 바꾸고 중복을 제거하며 작성자명은 그대로 저장합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L20-L31). [안쪽 딕셔너리의 키는 커밋 ID이고 값은 None](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L14-L18)입니다. 키만으로 중복 방지, 삽입 순서 유지, 평균 O(1)의 포함 검사가 가능하기 때문입니다. [단어 하나는 색인에서 바로 답을 얻지만](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L49-L51), 여러 단어는 색인에 위치 정보가 없어 [모든 단어가 있는 커밋만 추린 뒤 원문에서 순서와 연속성을 확인합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L53-L62).
+
+**꼬리질문. 커밋 등록 순서가 유지되는데 왜 메시지를 다시 읽나요?**
+
+[안쪽 딕셔너리](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L14-L27)가 기억하는 순서는 **커밋이 등록된 순서**입니다. 한 메시지 안에서 단어가 몇 번째에 나왔는지, 몇 번 나왔는지는 저장하지 않습니다.
+
+- [`SEARCH login`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L38-L51)은 `login` 목록에 ID가 있다는 사실만으로 일치가 확정됩니다. 검색 중 원문을 재검사하지 않습니다. [CLI가 결과를 화면에 표시할 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L142-L146)는 해당 ID로 커밋을 가져옵니다.
+- [`SEARCH "login feature"`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L41-L57)는 각 단어의 ID 목록 중 가장 짧은 목록부터 순회합니다. [나머지 목록에도 같은 ID가 있는지 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L65-L69)한 뒤, 통과한 후보만 [원문을 두 단어씩 한 칸 옮겨 가며 비교](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L72-L79)합니다.
+
+| 커밋 | 원본 메시지 | 두 단어가 모두 있는가? | 원문 검사 결과 |
+|---|---|---|---|
+| A | `login feature added` | 예 | 순서대로 붙어 있어 반환 |
+| B | `feature login added` | 예 | 순서가 반대여서 제외 |
+| C | `login new feature added` | 예 | 중간에 `new`가 있어 제외 |
+| D | `login added` | 아니요 | 후보에서 제외되어 원문을 읽지 않음 |
+
+이 예에서 `login` 목록은 A·B·C·D, `feature` 목록은 A·B·C입니다. 따라서 **원문을 검사하는 대상은 A·B·C이고 최종 결과는 A 하나**입니다. C에서 비교하는 구간은 `login new`, `new feature`, `feature added`입니다. 어느 구간도 `login feature`와 같지 않습니다.
+
+**같은 단어를 두 번 검색하면요?** `SEARCH "login login"`은 [색인 조회만 한 번 하고 검색 문구는 두 단어로 유지](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L43-L51)합니다. 따라서 `login` 한 번만 있는 메시지는 통과하지 못합니다.
 
 **코드로 확인하기**
 
