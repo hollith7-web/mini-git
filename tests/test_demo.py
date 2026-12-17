@@ -1,0 +1,39 @@
+"""문항별 시연의 범위와 기존 CLI 출력 모드를 확인한다."""
+
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+
+def demo(*args, stdin=""):
+    script = Path(__file__).resolve().parents[1] / "demo.py"
+    return subprocess.run(
+        [sys.executable, str(script), *args], input=stdin, capture_output=True,
+        encoding="utf-8", check=True, timeout=60,
+    ).stdout
+
+
+class TestDemo(unittest.TestCase):
+    def test_review_covers_each_question_once(self):
+        output = demo("review")
+        expected = [f"{part}-{n}" for part, size in enumerate((6, 5, 5, 4, 3), 1)
+                    for n in range(1, size + 1)]
+        self.assertEqual(re.findall(r"^=== (\d-\d) ", output, re.M), expected)
+        self.assertIn("HEAD=feature(2)", output)
+        self.assertIn("대기 [3, 5]", output)
+        self.assertIn("변경 후 예상", output)
+        self.assertIn("Median of 5 runs", output)
+
+    def test_raw_mode_keeps_cli_transcript(self):
+        output = demo("1-4", "--raw")
+        self.assertIn("Path: 00000001 -> 00000002 -> 00000004", output)
+        self.assertIn("No path", output)
+        self.assertIn("Unknown commit: deadbeef", output)
+        self.assertIn("mini-git> quit", output)
+
+    def test_step_and_quit(self):
+        output = demo("review", "--step", stdin="\nq\n")
+        self.assertIn("=== 1-2 ", output)
+        self.assertNotIn("=== 1-3 ", output)

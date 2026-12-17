@@ -55,10 +55,12 @@ CASES = {
 }
 
 
-def run_case(case: str, directory: Path) -> None:
+def run_case(case: str, directory: Path, raw: bool = False) -> None:
     """명령 목록을 별도 프로세스에 보내고 실제 출력에 입력한 명령을 덧붙인다."""
     title, commands = CASES[case]
-    print(f"\n=== {case}  {title} ===", flush=True)
+    prefix = {"diff": "5-1 ", "merge": "5-2 ", "benchmark": "5-3 "}.get(case, "")
+    label = case if raw else prefix + case
+    print(f"\n=== {label}  {title} ===", flush=True)
     if case == "diff":
         for name, content in (("before file.txt", "keep\nold\n"), ("after file.txt", "keep\nnew\n")):
             (directory / name).write_text(content, encoding="utf-8")
@@ -78,7 +80,12 @@ def run_case(case: str, directory: Path) -> None:
     replies = process.stdout.split(prompt)
     if replies[0] or len(replies) != len(lines) + 1:
         raise RuntimeError(f"CLI 출력 형식을 확인하세요.\n{process.stdout}")
-    for command, reply in zip(lines, replies[1:]):
+    pairs = list(zip(lines, replies[1:], strict=True))
+    if not raw:
+        from review.display import show_cli
+        show_cli(case, pairs)
+        return
+    for command, reply in pairs:
         print(prompt + command)
         print(reply, end="")
 
@@ -87,17 +94,29 @@ def main() -> None:
     # PowerShell에서 결과를 파일로 받을 때도 한글이 깨지지 않도록 한다.
     if not sys.stdout.isatty():
         sys.stdout.reconfigure(encoding="utf-8")
+    from review.display import QUESTIONS, show_question
+
     parser = argparse.ArgumentParser(description="Mini Git 동료평가 시연")
-    parser.add_argument("case", nargs="?", default="all", choices=["all", *CASES])
+    bonuses = {"5-1": "diff", "5-2": "merge", "5-3": "benchmark"}
+    parser.add_argument("case", nargs="?", default="all",
+                        choices=["all", "review", *CASES, *QUESTIONS, *bonuses])
     parser.add_argument("--step", action="store_true", help="각 시연 후 Enter로 진행")
+    parser.add_argument("--raw", action="store_true", help="기능 및 보너스의 전체 CLI 기록")
     args = parser.parse_args()
-    if args.case == "all":
+    if args.raw and (args.case in QUESTIONS or args.case == "review"):
+        parser.error("--raw는 CLI와 보너스 9개 시연에만 사용할 수 있습니다.")
+    if args.case == "review":
+        cases = [case for case in CASES if case.startswith("1-")] + list(QUESTIONS) + list(bonuses)
+    elif args.case == "all":
         cases = list(CASES)
     else:
         cases = [args.case]
     with TemporaryDirectory(prefix="mini-git-demo-") as directory:
         for index, case in enumerate(cases):
-            run_case(case, Path(directory))
+            if case in QUESTIONS:
+                show_question(case)
+            else:
+                run_case(bonuses.get(case, case), Path(directory), args.raw)
             if args.step and index + 1 < len(cases):
                 if input("\nEnter로 다음 문항 진행, q로 종료 > ").strip().lower() == "q":
                     break
