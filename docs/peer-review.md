@@ -6,10 +6,10 @@
 
 | 확인할 질문 | 코드를 읽는 순서 |
 |---|---|
-| 부모가 둘이면 언제 로그에 나올까? | [topological_order](../main.py#L67-L84)에서 `remaining`이 2에서 1로, 1에서 0으로 바뀔 때 `ready`에 언제 들어가는지 본다. |
-| 최단 경로가 여러 개라면? | [shortest_path](../main.py#L110-L143)에서 `distance`를 채운 다음 `candidates`에 거리가 1 작은 이웃만 들어가는지 본다. [사전순 BFS와 비교](evaluation-answers.md#path-bfs-alternative) |
-| 단어가 전부 있어도 왜 탈락할까? | [by_keyword](../main.py#L171-L214)의 `_has_all_words`는 단어의 존재를, `_contains_phrase`는 순서와 연속성을 검사한다. |
-| 삽입 정렬은 어디에 쓰일까? | [LOG](../main.py#L341-L348)의 두 정렬 옵션은 병합 정렬을 쓰고 [BENCHMARK](../main.py#L398-L422)에서 삽입 정렬을 실행한다. |
+| 부모가 둘이면 언제 로그에 나올까? | [topological_order](../mini_git/graph.py#L38-L55)에서 `remaining`이 2에서 1로, 1에서 0으로 바뀔 때 `ready`에 언제 들어가는지 본다. |
+| 최단 경로가 여러 개라면? | [shortest_path](../mini_git/graph.py#L81-L114)에서 `distance`를 채운 다음 `candidates`에 거리가 1 작은 이웃만 들어가는지 본다. [사전순 BFS와 비교](evaluation-answers.md#path-bfs-alternative) |
+| 단어가 전부 있어도 왜 탈락할까? | [by_keyword](../mini_git/index.py#L36-L79)의 `_has_all_words`는 단어의 존재를, `_contains_phrase`는 순서와 연속성을 검사한다. |
+| 삽입 정렬은 어디에 쓰일까? | [LOG](../mini_git/repository.py#L88-L95)의 두 정렬 옵션은 병합 정렬을 쓰고 [BENCHMARK](../mini_git/benchmark.py#L11-L35)에서 삽입 정렬을 실행한다. |
 
 ## 1. 커밋 그래프와 브랜치
 
