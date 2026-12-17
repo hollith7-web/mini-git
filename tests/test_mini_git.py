@@ -239,11 +239,19 @@ class TestMiniGit(unittest.TestCase):
                          ["8", "16", "32"])
 
     def test_python_310_syntax_and_sort_restriction(self):
-        tree = ast.parse(entry.read_text(encoding="utf-8"), feature_version=(3, 10))
-        calls = [node.func for node in ast.walk(tree) if isinstance(node, ast.Call)]
-        self.assertFalse(any(isinstance(func, ast.Name) and func.id == "sorted" or
-                             isinstance(func, ast.Attribute) and func.attr == "sort"
-                             for func in calls))
+        # 분리한 모듈도 같은 파이썬 버전과 직접 정렬 구현 조건을 지켜야 한다.
+        sources = [entry, *(entry.parent / "mini_git").rglob("*.py")]
+        for path in sources:
+            with self.subTest(source=path.name):
+                tree = ast.parse(path.read_text(encoding="utf-8"), feature_version=(3, 10))
+                for node in ast.walk(tree):
+                    if not isinstance(node, ast.Call):
+                        continue
+                    func = node.func
+                    if isinstance(func, ast.Name):
+                        self.assertNotEqual(func.id, "sorted")
+                    if isinstance(func, ast.Attribute):
+                        self.assertNotEqual(func.attr, "sort")
 
 
 if __name__ == "__main__":
