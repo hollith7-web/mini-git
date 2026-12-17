@@ -3295,14 +3295,54 @@ print(list(r.index.by_keyword('login feature', g)))
 
 ### 4-1. 커밋 수가 10배 늘면 어디가 병목이고 어떻게 개선하는가?
 
-> **발표 답변 · 변경 제안** — 커밋당 부모 수와 메시지 길이가 비슷하면 커밋이 10배일 때 [전체 로그 처리량](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L38-L55)도 대략 10배입니다. 먼저 [PATH가 목적지와 연결된 모든 정점을 방문하는 비용](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L99)을 확인하겠습니다. 일자 이력과 가지가 많은 이력에서 방문 수, 최대 큐 길이, 응답 시간을 비교해 단건 조회에는 조기 종료를, 같은 목적지의 반복 조회에는 거리 표 재사용을 검토하겠습니다. [새 기록을 넣을 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69) 저장한 거리 표를 비우면 오래된 결과를 피할 수 있습니다.
+> **발표 답변 · 병목과 개선안** — 이 예제에서 가장 먼저 줄일 비용은 **PATH가 답을 찾은 뒤에도 계속하는 탐색**입니다. [현재 BFS는 출발점을 발견해도 큐가 빌 때까지 돕니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L99). 마지막 두 커밋의 거리는 항상 1인데 커밋을 100개에서 1,000개로 늘리자 이웃을 조회한 커밋 수도 100개에서 1,000개로 늘었습니다. **출발점의 최단 거리가 정해지는 즉시 탐색을 멈추고, [경로 복원 때는 거리 표에 없는 이웃을 건너뛰겠습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L109).**
+>
+> **LOG는 반복 정렬과 전체 출력이 병목입니다.** [날짜순·작성자순은 조회할 때마다 전체를 다시 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)하므로 새 커밋이 없으면 이전 정렬 결과를 재사용하겠습니다. 전체 이력을 화면에 쓰는 비용은 한 번에 50건씩 보여 주는 선택 옵션으로 줄이겠습니다. **SEARCH는 흔한 단어의 결과 출력이 병목입니다.** [색인에서 단어를 찾는 단계](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L44-L51)가 빨라도 [일치한 커밋은 모두 꺼내 출력](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L144-L146)해야 하므로 결과가 많은 검색에도 같은 옵션을 적용하겠습니다.
+
+**어디가 느려지고, 무엇을 바꾸면 어떤 비용이 줄어드나요?**
+
+병목은 실제로 응답을 늦추거나 메모리 사용량을 제한하는 작업입니다. 아래 표는 커밋당 평균 부모 수와 메시지 길이가 비슷하다고 가정합니다. 어떤 명령이 전체 실행 시간에서 가장 큰 비중을 차지하는지는 사용 빈도와 측정값에 따라 달라집니다.
+
+| 사용 상황 | 현재 병목 | 개선할 부분 | 효과를 판단할 지표 |
+|---|---|---|---|
+| 가까운 두 커밋의 [PATH](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L99) | 짧은 경로에도 연결된 전체 이력을 방문하고 거리를 저장 | 출발점 최초 발견 시 BFS 종료 | 이웃을 읽은 커밋 수, 거리 표 크기, 응답 시간 |
+| 같은 목적지로 PATH 반복 | 매 요청마다 [같은 거리 표를 다시 계산](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97) | 자주 쓰는 목적지의 완성된 거리 표만 제한적으로 보관 | 반복 계산 횟수, 재사용 비율, 보관한 표의 메모리 |
+| [기본 LOG](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L38-L55) | 모든 커밋의 남은 부모 수 계산과 [모든 메시지 출력](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L46-L55) | 일부만 읽을 때는 페이지 단위로 출력하고 이어서 읽을 위치 보존 | 첫 화면이 나오는 시간, 실제 출력 건수 |
+| [날짜·작성자순 LOG](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L92-L95) | 변경이 없어도 전체 병합 정렬 반복 | 정렬 기준별 해시 순서를 보관하고 새 커밋을 쓰면 폐기 | 같은 조회를 두 번 했을 때 정렬 호출 횟수 |
+| [흔한 단어 SEARCH](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L44-L51) | 결과 k건의 레코드를 가져와 출력 | 처음 50건을 보여 주고 다음 요청에서 이어서 조회 | 첫 화면에 읽은 레코드 수, 첫 응답 시간 |
+| 긴 문구 SEARCH | [공통 후보마다 원문을 읽고](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L53-L62) [연속 구간을 다시 비교](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L72-L79) | 문구 검색이 잦을 때만 단어 등장 위치도 색인에 저장 | 원문을 다시 읽은 수, 색인 크기, 커밋 등록 시간 |
+
+**4-1 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 4-1
+```
+
+```text
+=== 4-1  일자 이력이 10배가 되면? ===
+  일자 이력의 마지막 두 커밋 사이를 조회합니다.
+  커밋 수   PATH 이동   이웃 조회 정점   LOG 건수   희귀어   흔한 단어
+      100           1              100        100        1         100
+     1000           1             1000       1000        1        1000
+  병목  한 칸 이동에도 PATH가 연결된 이력을 모두 훑습니다.
+  개선안  출발점의 거리가 정해지면 탐색을 멈추고 미방문 이웃은 건너뜁니다.
+  확인  실제 개수입니다. 응답 시간이나 메모리 측정값은 아닙니다.
+```
+
+**결과 해석** — 모든 커밋에 `item`, 첫 커밋에만 `rare`를 넣었습니다. 매번 바로 앞 커밋에서 마지막 커밋까지의 길을 물었습니다.
+
+- **PATH**는 답에 필요한 이동이 1회로 같아도 조회한 정점 수가 10배였습니다. 같은 커밋의 이웃을 두 번 읽어도 한 번으로 셌습니다.
+- **LOG**는 전체 기록을 요청했으므로 결과가 100건에서 1,000건으로 늘었습니다. 모든 결과를 다 보여 줘야 한다면 이 출력 자체는 생략할 수 없습니다.
+- **SEARCH**는 `rare`가 1건으로 그대로이고 `item`만 100건에서 1,000건으로 늘었습니다. 전체 커밋 수만 보고 검색 비용이 항상 10배가 된다고 답할 수 없습니다.
+
+[측정 코드 · review/questions.py 167–198행](https://github.com/hollith7-web/mini-git/blob/07b2dc99eb26a466e442677213f244cbcc5bcccf/review/questions.py#L167-L198)은 실제 PATH가 이웃을 읽은 서로 다른 정점 수와 각 명령의 결과 건수를 셉니다. **실행 시간과 메모리 사용량, 개선 후 속도는 측정하지 않았습니다.**
 
 **코드로 확인하기**
 
-커밋당 부모 수와 메시지 길이가 비슷하면 [저장하는 커밋과 연결 정보](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L14-L16)는 대략 10배가 됩니다. 현재 PATH는 [출발점을 발견한 뒤에도 큐가 빌 때까지 계속 탐색합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L99). 둘이 가까워도 목적지와 연결된 이력이 크면 거리 표가 커집니다.
+**1. PATH에서 줄일 작업** — [목적지를 큐에 넣고 시작한 뒤, 큐가 모두 빌 때까지 이웃을 확인합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L99). 출발점이 있는지 확인하는 줄은 반복문 밖에 있습니다. 단건 조회라면 출발점의 거리를 처음 기록했을 때 탐색을 끝내겠습니다. 비용이 모두 1인 BFS는 가까운 순서로 방문하므로 이때 출발점보다 목적지에 한 걸음 더 가까운 후보들은 모두 거리 표에 들어 있습니다.
 
 <details>
-<summary>코드 보기 · 현재 PATH가 가까운 두 점을 찾아도 계속 도는 이유 · graph.py 90–99행</summary>
+<summary>코드 보기 · 현재 BFS가 출발점을 발견해도 종료하지 않는 이유 · graph.py 90–99행</summary>
 
 [원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L99)
 
@@ -3321,28 +3361,12 @@ if start not in distance:
 
 </details>
 
-먼저 [새 정점을 발견하는 시점](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L94-L97)에 방문 수와 최대 큐 길이를 측정하겠습니다. 끝에서 시작한 일자 이력 1,000개에서는 대기열이 한 개여도 거리 표는 1,000개입니다. 부모 하나에 자식 999개인 그래프는 부모에서 시작하면 한꺼번에 999개가 큐에 들어갈 수 있습니다.
+**같이 고칠 조건** — 예를 들어 1–2–3에서 2→3을 찾으면 3에서 2를 발견한 순간 멈출 수 있습니다. 이때 1은 거리 표에 없습니다. [현재 복원 코드는 2의 이웃 1도 distance[neighbor]로 읽기 때문에](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L109) 종료 조건만 바꾸면 KeyError가 날 수 있습니다. `distance.get(neighbor) == next_distance`로 검사해 미방문 이웃을 건너뛰고 [기존 사전순 선택](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L111-L114)은 유지하겠습니다. 경로가 없으면 출발점을 발견하지 못하므로 여전히 해당 연결 전체를 탐색합니다.
 
 <details>
-<summary>코드 보기 · 거리 표 크기와 큐 최대 길이를 구분할 지점 · graph.py 94–97행</summary>
+<summary>코드 보기 · 미방문 이웃 확인과 사전순 비교 · graph.py 101–114행</summary>
 
-[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L94-L97)
-
-```python
-for neighbor in self._neighbors(current):
-    if neighbor not in distance:
-        distance[neighbor] = distance[current] + 1
-        queue.append(neighbor)
-```
-
-</details>
-
-단건 PATH가 느리다면 출발점의 거리가 확정된 뒤 탐색을 멈추겠습니다. 이때 [복원 코드는 이웃마다 거리 표를 직접 조회](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L109)합니다. 아직 기록되지 않은 이웃이 있을 수 있어 조회 방식도 함께 바꿔야 합니다. 변경 후에는 같은 거리의 후보 중 사전순 결과가 이전과 일치하는지 확인하겠습니다.
-
-<details>
-<summary>코드 보기 · 조기 종료를 도입할 때 지켜야 할 조건 · graph.py 101–109행</summary>
-
-[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L101-L109)
+[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L101-L114)
 
 ```python
 # 2. 출발점부터 매번 남은 거리를 1 줄인다. 이렇게 해야 최단 경로를 유지한다.
@@ -3354,14 +3378,56 @@ while current != target:
     for neighbor in self._neighbors(current):
         if distance[neighbor] == next_distance:
             candidates.append(neighbor)
+
+    # 같은 거리라면 경로 문자열에서 먼저 달라지는 부분을 비교한다.
+    current = min(candidates, key=lambda neighbor: neighbor + "->")
+    path.append(current)
+return path
 ```
 
 </details>
 
-같은 목적지를 반복 조회하면 거리 표를 저장해 재사용하는 방법도 있습니다. [새 커밋이 등록될 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69) 해당 저장소의 표를 폐기하면 [병합으로 새 지름길이 생긴 뒤](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L78-L86) 옛 거리를 잘못 쓰는 일을 막을 수 있습니다. 캐시와 조기 종료는 실제 조회 패턴을 측정한 후 선택할 개선안입니다.
+**2. LOG에서 줄일 작업** — [기본 LOG는 위상 정렬이고 두 정렬 옵션은 병합 정렬입니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95). 기본 LOG는 O(V+E)이며 첫 50건만 표시해도 [초기 부모 수 계산](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L40-L46)은 남습니다. 날짜·작성자순은 [O(V log V)의 전체 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L18-L43)이 남으므로 페이지 출력만으로 반복 정렬까지 줄일 수 없습니다. 커밋 수가 1만에서 10만으로 늘면 V log₂V의 비율은 약 12.5배입니다. 연산량 추정치이며 실행 시간이 12.5배라는 뜻은 아닙니다.
 
 <details>
-<summary>코드 보기 · 캐시를 비울 후보 지점 · repository.py 65–69행</summary>
+<summary>코드 보기 · 기본 LOG와 정렬 옵션의 서로 다른 비용 · repository.py 88–95행</summary>
+
+[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)
+
+```python
+def log(self, order: str | None = None) -> Iterable[Commit]:
+    if order is None:
+        return self.graph.topological_order()
+    # 옵션이 있는 두 경우 모두 병합 정렬을 사용하고 비교 기준만 바꾼다.
+    commits = self.graph.commits.values()
+    if order == "date":
+        return merge_sort(commits, key=lambda commit: commit.timestamp)
+    return merge_sort(commits, key=lambda commit: commit.author)
+```
+
+</details>
+
+**3. SEARCH에서 줄일 작업** — [단일 단어의 ID 목록은 바로 찾지만](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L44-L51) [일치한 ID를 한 건씩 커밋으로 바꿔 출력합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L144-L146). 따라서 처음 50건만 요청한 경우 50건을 꺼낸 시점에 멈춰야 합니다. 1,000건을 모두 읽은 뒤 화면에서만 950건을 숨기면 조회 비용은 그대로입니다. 기본 명령은 기존처럼 전체 결과를 반환하고, 제한은 사용자가 선택하는 기능으로 추가하겠습니다.
+
+<details>
+<summary>코드 보기 · 색인 결과를 실제 커밋으로 가져오는 단계 · cli.py 142–146행</summary>
+
+[원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L142-L146)
+
+```python
+else:
+    hashes = repo.index.by_keyword(query, repo.graph)
+# 색인에서 받은 해시를 출력할 때마다 실제 커밋으로 바꾼다.
+matches = (repo.graph.get(commit_hash) for commit_hash in hashes)
+print_commits(matches, "No matches")
+```
+
+</details>
+
+**4. 계산 결과를 언제 버릴까요?** 같은 목적지의 질의가 많을 때는 조기 종료로 만든 부분 표를 완성된 표처럼 재사용하면 안 됩니다. 전체 거리를 계산한 표만 저장하고, [COMMIT과 MERGE가 공통으로 기록되는 시점](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69)에 거리 표와 정렬 결과를 폐기하겠습니다. 병합이 새 지름길을 만들 수 있고 정렬 결과에도 새 커밋이 필요하기 때문입니다. 메모리 사용을 제한하려면 최근에 쓴 목적지 몇 개만 보관합니다.
+
+<details>
+<summary>코드 보기 · 두 종류의 캐시를 만료시킬 후보 지점 · repository.py 65–69행</summary>
 
 [원본에서 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69)
 
@@ -3375,51 +3441,11 @@ return commit
 
 </details>
 
-**4-1 데모 실행과 실제 화면**
+**개선 후 검증 기준** — 같은 이력에서 인접한 두 점, 양 끝점, 단절된 두 점, 최단 경로가 여럿인 두 점을 각각 조회합니다. 이전과 같은 경로와 사전순 결과를 반환하면서 가까운 경로의 방문 수가 줄어야 합니다. 같은 정렬을 연속 두 번 요청하면 한 번만 정렬하고, 새 커밋을 쓴 직후에는 다시 정렬해 새 ID가 포함되는지 확인합니다. 첫 화면만 읽을 때와 모든 페이지를 다 읽을 때의 비용은 따로 측정합니다.
 
-```powershell
-python demo.py 4-1
-```
+**추가 대조 · 이력의 양 끝을 조회한 경우**
 
-```text
-=== 4-1  일자 이력이 10배가 되면? ===
-  커밋 수   간선 수   경로 정점 수   이동 횟수
-      100        99            100          99
-     1000       999           1000         999
-  확인  실제 개수입니다. 응답 시간이나 메모리 측정값은 아닙니다.
-```
-
-위 표는 크기와 경로를 직접 센 결과입니다. 처리 시간은 측정하지 않았습니다.
-
-**현재 코드에서 변경할 부분** [CommitGraph.topological_order · graph.py L38–55](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L38-L55) [CommitGraph.shortest_path · graph.py L90–97](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97) [Repository.log · repository.py L88–95](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)
-
-**용어 풀이**
-
-병목은 처리량이나 응답 시간을 제한하는 작업입니다. 캐시는 이전 계산 결과를 저장해 다시 쓰는 공간입니다. 무효화는 데이터가 바뀌어 예전 결과를 더 이상 쓸 수 없을 때 그 결과를 버리는 절차입니다.
-
-**예제에 적용하기** — 커밋당 부모 수와 평균 메시지 길이가 비슷하면 [그래프](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L14-L16)와 [역색인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L14-L31)의 항목 수도 대략 10배가 됩니다. [전체 LOG](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L46-L55)는 출력만으로도 전체 커밋 수에 비례합니다. 한 성분 전체를 훑는 PATH에서는 [거리 표와 큐](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L99)가 커집니다. 날짜·작성자 로그를 반복하면 [매번 전체 병합 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L92-L95)을 수행합니다. 어느 비용이 지배적인지는 조회 종류, 연결 성분 크기와 결과 건수에 달려 있습니다.
-
-**개선 순서.** 양방향 BFS는 출발점과 목적지에서 각각 가까운 정점부터 찾고 두 탐색이 만나는 경로를 검토하는 방식입니다. 같은 목적지에 PATH가 반복되면 거리 표를 재사용하되 [병합으로 지름길](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L78-L86)이 생길 때 무효화해야 합니다. 한 번뿐인 장거리 질의에는 양방향 BFS를 고려하고 동률 후보까지 보존하는지 별도 검증합니다. 읽기가 많은 작성자 로그는 정렬 결과를 캐시하고 [커밋 생성 때](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L68) 만료시킬 수 있습니다. 개선 전후에는 같은 그래프와 질의에서 방문 정점 수, 최대 큐 길이, 응답 시간을 함께 비교합니다.
-
-**더 살펴볼 점** — 커밋이 1만 개에서 10만 개로 늘 때 [n log₂n](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L12-L44)의 비율은 약 12.5배, [n²](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/sorting.py#L47-L59)은 100배입니다. 이는 입력 분포가 비슷하다는 가정의 연산량 추정입니다. 예를 들어 루트에 자식이 집중된 그래프는 [BFS 큐](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97)가 넓어지고, 긴 단일 이력은 큐가 좁아도 거리 표는 전체 길이에 비례합니다. 두 형태를 따로 측정해야 메모리 병목을 구별할 수 있습니다.
-
-<details>
-<summary>현재 코드 펼치기 · mini_git/graph.py 90–99행</summary>
-
-```python
-distance = {target: 0}
-queue = deque([target])
-while queue:
-    current = queue.popleft()
-    for neighbor in self._neighbors(current):
-        if neighbor not in distance:
-            distance[neighbor] = distance[current] + 1
-            queue.append(neighbor)
-if start not in distance:
-    return None
-```
-
-</details>
+위 데모는 두 점의 거리를 1로 고정했습니다. 아래 기존 예제는 첫 커밋에서 마지막 커밋까지 이동하므로 경로 자체가 길어집니다. 이 경우에는 도착할 때까지 거의 모든 정점을 방문해야 해 조기 종료의 효과가 작습니다.
 
 **함수 직접 호출 결과**
 
