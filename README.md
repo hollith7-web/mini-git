@@ -18,13 +18,24 @@ python main.py
 
 ### PowerShell 동료평가 시연
 
-`main.py`가 있는 폴더에서 **PowerShell 프롬프트**에 아래 명령을 입력합니다. 이미 `mini-git>`가 보이면 먼저 `quit`으로 나옵니다. [시연 파일](demo.py)은 문항마다 새 `main.py` 프로세스를 실행하고, 입력한 명령과 그 실행에서 나온 출력을 함께 표시합니다.
+`main.py`가 있는 폴더에서 **PowerShell 프롬프트**에 아래 명령을 입력합니다. 이미 `mini-git>`가 보이면 먼저 `quit`으로 나옵니다. [시연 도구](demo.py)는 문항별로 핵심 결과와 확인할 점을 함께 보여 줍니다. [모든 문항의 실제 출력 예시](docs/evaluation-answers.md#questions)도 답변서에 있습니다. `main.py` 옆에 `mini_git`과 `review` 폴더를 함께 두세요.
 
 ```powershell
-python .\demo.py --step
+python demo.py review --step
 ```
 
-Enter를 누르면 다음 문항으로 넘어가고, `q`를 입력하면 중간에 종료합니다. `--step`을 생략하면 9개 시연이 연속 실행됩니다. 특정 문항만 보려면 아래 명령 중 하나를 실행합니다.
+Enter로 다음 문항에 넘어가고 q로 종료합니다. `review`는 23개 문항 전부, `python demo.py`는 기능과 보너스 9개만 실행합니다. `--step`을 빼면 연속 실행합니다.
+
+| PowerShell 명령 | 화면에서 확인할 내용 |
+| --- | --- |
+| `python demo.py 2-1` | SWITCH, COMMIT, INIT 뒤의 HEAD와 브랜치별 끝, 지금 사용자와 과거 작성자 |
+| `python demo.py 3-2` | 실제 LOG 순서로 재구성한 대기열과 남은 부모 수 |
+| `python demo.py 3-3` | 최단 거리, 동률 후보, 실제 선택 경로 |
+| `python demo.py 4-2` | 양방향 PATH 결과와 부모 방향으로 제한했을 때의 예상 결과 |
+| `python demo.py 1-2 --raw` | 해당 문항의 전체 CLI 입력과 응답 |
+| `python demo.py --raw` | 기존 9개 CLI 시연의 전체 기록 |
+
+**아래 9개 시연**은 실제 CLI 결과를 요약합니다. 별도로 표시한 내부 상태는 같은 예제를 저장소에 재현한 값입니다. 2~4번은 구현 함수를 직접 호출하며 변경 제안은 예상 결과로 표시합니다. 보너스도 5-1, 5-2, 5-3 번호로 실행할 수 있습니다.
 
 | PowerShell 명령 | 화면에서 확인할 내용 |
 | --- | --- |
@@ -426,7 +437,7 @@ Windows, Python 3.12.10에서 얻은 한 번의 측정입니다. 이 입력에�
 
 ### 검증 결과
 
-저장소 루트에서 아래 명령을 실행하면 표준 라이브러리만으로 동료평가 테스트를 재현할 수 있습니다. Windows와 Python **3.12.10**에서 실행한 결과는 **13개 통과**입니다. Python 3.10에 대해서는 문법 호환성을 검사했습니다.
+저장소 루트에서 아래 명령을 실행하면 표준 라이브러리만으로 동료평가 테스트를 재현할 수 있습니다. Windows와 Python **3.12.10**에서 실행한 결과는 **16개 통과** (기능 13개, 데모 3개)입니다. Python 3.10에 대해서는 문법 호환성을 검사했습니다.
 
 ```sh
 python -B -m unittest discover -s tests -v
@@ -535,6 +546,7 @@ quit
 | 2026-12-08 | AI 사전평가 후 보강 | 18개 항목의 통과 결과를 기록하고, 연속 병합의 출력 순서와 검색 경계 사례, 색인 확장 시 고려사항 및 함수 입출력 설명을 추가했습니다. | [커밋 이력](https://github.com/hollith7-web/mini-git/commits/main/) |
 | 2026-12-17 | 초보자를 위한 코드 정리 | 탐색, 문구 검색, 정렬, 명령 처리를 단계별로 풀었습니다. 기존 테스트 13개가 통과했고 데모 9개의 출력은 시각과 측정값을 제외하고 이전과 같았습니다. | [코드 변경](https://github.com/hollith7-web/mini-git/commit/2654519120657e6fd40c6a6f8e9f87c5078aa2bd) · [읽는 순서](#first-read) |
 | 2026-12-17 | 기능별 모듈 분리 | 실행 방법과 기존 import를 유지하고 기능을 8개 모듈로 분리했습니다. Python 3.10 문법과 정렬 제한 검사를 모든 모듈로 확대했습니다. | [변경 코드](https://github.com/hollith7-web/mini-git/commit/36c2ef5d28064d186d32e20258a767ccad0f2c4b) |
+| 2026-12-17 | 문항별 데모 | 23개 문항의 실행 명령과 출력 예시를 추가하고 원본 CLI 시연은 --raw로 보존했습니다. | [데모 테스트](tests/test_demo.py) |
 
 로컬 저장소에서 이력을 순서대로 확인할 수 있습니다.
 
@@ -555,6 +567,8 @@ git log --reverse --date=short --format="%h %ad %s"
 | [sorting.py](mini_git/sorting.py) | 직접 구현한 병합 정렬과 삽입 정렬 |
 | [diff.py](mini_git/diff.py) | 두 텍스트 파일의 줄 비교 |
 | [benchmark.py](mini_git/benchmark.py) | 같은 입력에 대한 두 정렬의 실행 시간 측정 |
+| [review](review) | 문항별 화면과 저장소 상태 비교 |
+| [tests/test_demo.py](tests/test_demo.py) | 전체 23문항, 원본 CLI 모드, 단계별 진행과 종료 검사 |
 | [demo.py](demo.py) | PowerShell에서 문항별 실제 실행을 재현하는 시연 도구 |
 | [README.md](README.md) | 실행과 제출 평가 기준, 재현 기록, 구현 분석, 결과와 이력 |
 | [docs/evaluation-answers.md](docs/evaluation-answers.md) | 문항별 발표 답변, 문장에서 바로 여는 코드 근거, 실행 기록 |

@@ -16,16 +16,16 @@ PowerShell을 열고 아래 두 줄을 그대로 붙여넣으면 위 폴더로 �
 
 ```powershell
 Set-Location -LiteralPath 'C:\Users\Adohi\Documents\Codex\2026-12-08\new-chat\outputs'
-python demo.py --step
+python demo.py review --step
 ```
 
 다른 PC에서는 아래 1단계에서 저장소를 받은 폴더를 사용하세요.
 
-**추천 진행 순서**는 PowerShell에서 `python demo.py --step`으로 기능 6개와 보너스 3개를 보여 주고, 평가자가 요청한 입력은 `python main.py`에서 직접 실행한 뒤, 마지막에 자동 테스트 결과를 확인하는 것입니다. 화면 왼쪽에는 이 답변서를, 오른쪽에는 PowerShell을 열어 두면 문항과 출력을 함께 볼 수 있습니다.
+**추천 진행 순서**는 PowerShell에서 `python demo.py review --step`으로 문항 23개를 순서대로 확인하고, 평가자가 요청한 입력은 `python main.py`에서 직접 실행한 뒤, 마지막에 자동 테스트 결과를 확인하는 것입니다. 화면 왼쪽에는 이 답변서를, 오른쪽에는 PowerShell을 열어 두면 문항과 출력을 함께 볼 수 있습니다.
 
 ### 1. 실행할 폴더에서 PowerShell 열기
 
-**이미 파일을 받았다면** Windows 파일 탐색기에서 `main.py`, `mini_git` 폴더, `demo.py`, `README.md`, `docs`, `tests`가 함께 보이는 폴더를 엽니다. 탐색기 주소 표시줄에 `powershell`을 입력하고 Enter를 누르면 그 폴더에서 PowerShell이 열립니다. 이 문서가 들어 있는 `docs` 폴더를 열었다면 한 단계 위로 올라가세요.
+**이미 파일을 받았다면** Windows 파일 탐색기에서 `main.py`, `mini_git`과 `review` 폴더, `demo.py`, `README.md`, `docs`, `tests`가 함께 보이는 폴더를 엽니다. 탐색기 주소 표시줄에 `powershell`을 입력하고 Enter를 누르면 그 폴더에서 PowerShell이 열립니다. 이 문서가 들어 있는 `docs` 폴더를 열었다면 한 단계 위로 올라가세요.
 
 **처음 받는다면** [GitHub 저장소](https://github.com/hollith7-web/mini-git)에서 **Code → Download ZIP**을 누르고 압축을 푼 뒤 위 방법으로 엽니다. Git이 설치돼 있다면 원하는 상위 폴더에서 PowerShell을 열고 아래 두 줄로 받을 수도 있습니다.
 
@@ -46,15 +46,20 @@ Get-ChildItem -Name
 PowerShell의 `PS ...>`에 아래 한 줄을 입력합니다.
 
 ```powershell
-python demo.py --step
+python demo.py review --step
 ```
 
-첫 화면에 `=== 1-1  초기화와 첫 커밋 ===`이 보입니다. 맨 처음 `log`에서 나오는 `Repository not initialized`는 초기화 전 동작을 보여 주는 의도된 결과입니다. 이어서 `init`이 main과 Alice Kim을 설정하고 첫 커밋을 만듭니다.
+각 문항은 **질문 → 핵심 결과 → 확인할 점** 순서로 읽습니다. 1-1의 첫 `Repository not initialized`는 초기화 전 동작입니다. Enter로 다음 문항에 넘어가고 q를 입력하면 종료합니다. 특정 문항만 보려면 `python demo.py 2-1`처럼 번호를 지정합니다.
 
-각 문항의 `mini-git>` 뒤에는 시연 도구가 보낸 명령이, 다음 줄에는 `main.py`의 실제 출력이 표시됩니다. 문항이 끝나면 결과를 설명하고 **Enter**로 넘어갑니다. 중간에 끝내려면 **q → Enter**를 누릅니다. 각 시연은 새 세션에서 필요한 이력을 자동으로 만듭니다.
+- **1번과 보너스**는 실제 `main.py` 실행 결과에서 필요한 부분을 추립니다. 브랜치 상태는 같은 명령을 별도 저장소에서 다시 실행해 읽습니다. 앞의 0을 뺀 숫자는 커밋 해시를 짧게 표기한 값입니다.
+- **2~4번**은 저장소와 알고리즘 함수를 직접 호출해 값을 비교합니다. 3-2 대기열은 실제 LOG 순서를 따라 재구성하고, 3-3 거리는 실제 경로의 이동 횟수로 계산합니다. 4번의 **변경 후 예상**은 설계 설명용입니다.
+- **원본 대조**가 필요하면 `python demo.py 1-4 --raw`처럼 실행합니다. 명령 프롬프트와 전체 응답은 이 모드에 표시됩니다. 항목 2~4의 독립 실행용 PowerShell 코드도 각 문항 하단에 있습니다.
 
 | 보여 줄 내용 | PowerShell에서 따로 실행할 명령 |
 | --- | --- |
+| 23개 전체를 연속 실행 | `python demo.py review` |
+| 구조, 알고리즘, 설계 변경 중 한 문항 | `python demo.py 2-1`, `python demo.py 3-2`, `python demo.py 4-2` |
+| CLI 9개 전체 입력과 응답 | `python demo.py --raw` |
 | 9개 시연을 멈춤 없이 한 번에 실행 | `python demo.py` |
 | 초기화와 브랜치 전환 | `python demo.py 1-1`, `python demo.py 1-2` |
 | 부모 우선 로그, 최단 경로, 조상 | `python demo.py 1-3`, `python demo.py 1-4`, `python demo.py 1-5` |
@@ -93,13 +98,15 @@ quit
 python -B -m unittest discover -s tests -v
 ```
 
-마지막에 `Ran 13 tests`와 `OK`가 표시되면 13개 테스트가 모두 통과한 것입니다. `Unknown command: PYTHON`이 뜨면 `mini-git>`에서 `quit`으로 나온 뒤 다시 실행하세요. `can't open file`이 뜨면 1단계의 파일 목록을 확인하세요.
+마지막에 `Ran 16 tests`와 `OK`가 표시되면 16개 테스트가 모두 통과한 것입니다. `Unknown command: PYTHON`이 뜨면 `mini-git>`에서 `quit`으로 나온 뒤 다시 실행하세요. `can't open file`이 뜨면 1단계의 파일 목록을 확인하세요.
 
 처음 코드를 읽는다면 [명령 한 줄을 따라가는 연습](../README.md#first-read)에서 시작하세요. `COMMIT "B"`를 입력한 뒤 브랜치, 그래프, 검색 결과가 어떻게 달라지는지 단계별로 확인할 수 있습니다.
 
 <a id="questions"></a>
 
 ## 문항 바로 가기
+
+[전체 데모 코드](../demo.py) · [CLI 결과를 요약하는 부분](../review/display.py) · [저장소와 알고리즘을 직접 확인하는 부분](../review/questions.py)
 
 시연을 건너뛰고 구두 평가를 준비할 때는 **2-1**부터 읽습니다. 코드가 필요한 문장에는 해당 파일의 행 링크를 연결했습니다. 접힌 코드는 인용문 아래에서 선택해 볼 수 있습니다.
 
@@ -165,7 +172,7 @@ Alice가 첫 기록 1을 만듭니다. 그 상태에서 Bora가 로그인 기능
 | 사람이 확인하는 일 | 시연에서는 출력된 해시와 부모 관계를 대조하고, 같은 거리의 두 경로 중 선택된 이유를 설명합니다. 성능은 입력 크기별 변화 추세를 읽습니다. 시연 중 명령이 끝났다는 사실만으로 채점이 끝나지는 않습니다. |
 | 항목 4의 설계 제안 | 현재 실행 화면을 먼저 확인한 뒤, 가정을 바꿨을 때 예상되는 값과 바꿀 코드를 설명합니다. 링크는 현행 동작의 근거입니다. |
 
-**실행 기록 읽는 법** — 2026년 12월 16일 실행한 예시입니다. 커밋 시각은 UTC로 표시되고 정렬 측정값은 실행마다 달라집니다. 항목 1과 보너스는 실제 시연 화면을, 항목 2~4는 같은 구현을 PowerShell에서 직접 호출해 얻은 관찰값을 실었습니다. 각 명령은 저장소 루트에서 독립적으로 실행할 수 있습니다. 항목 4의 가정에 따른 변화는 예상 결과로 표시했습니다.
+**실행 기록 읽는 법** — 각 문항의 첫 데모 화면은 2026년 12월 17일 실행 결과입니다. 뒤에 나오는 CLI 원문과 함수별 대조 기록은 12월 16일의 예시입니다. 커밋 시각은 UTC로 표시되고 정렬 측정값은 실행마다 달라집니다. 항목 1과 보너스는 실제 시연 화면을, 항목 2~4는 같은 구현을 PowerShell에서 직접 호출해 얻은 관찰값을 실었습니다. 각 명령은 저장소 루트에서 독립적으로 실행할 수 있습니다. 항목 4의 가정에 따른 변화는 예상 결과로 표시했습니다.
 
 구현 설명 중에는 저장소와 색인에 `1-2`와 `1-6`, 위상 정렬에 `1-3`, BFS에 `1-4`, 조상 탐색에 `1-5`를 다시 실행하면 됩니다. 항목 4는 현재 실행 결과를 기준으로 제안한 변경의 예상 결과를 설명합니다.
 
@@ -259,6 +266,24 @@ def commit(self, message: str) -> Commit:
 
 </details>
 
+**1-1 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 1-1
+```
+
+```text
+=== 1-1  초기화와 첫 커밋 ===
+  질문  INIT 전과 첫 커밋 전의 LOG가 어떻게 다른가?
+  log  →  Repository not initialized
+  초기화 직후   main=없음  |  HEAD=main(없음)  |  사용자=Alice Kim
+  log  →  No commits
+  commit "Initial commit"  →  [main 00000001] Initial commit  |  부모=()
+  log  →  commit 00000001 (Alice Kim, 2026-12-17 11:00:44.339784+00:00)
+  추가 확인  INIT Bob 후 사용자=Bob, 첫 작성자=Alice Kim
+  확인  초기화 전에는 명령 거부, 초기화 후에는 빈 로그입니다.
+```
+
 **용어 풀이**
 
 세션은 프로그램을 시작해 종료할 때까지의 한 번의 실행입니다. 초기화는 이 세션에 [첫 브랜치와 사용자를 준비하는 작업](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L28-L32)입니다. [None](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L30)은 브랜치가 아직 가리킬 커밋이 없다는 값입니다.
@@ -290,10 +315,10 @@ def head(self) -> str | None:
 </details>
 
 ```powershell
-python .\demo.py 1-1
+python .\demo.py 1-1 --raw
 ```
 
-**실행 결과**
+**CLI 원본 실행 결과**
 
 ```text
 === 1-1  초기화와 첫 커밋 ===
@@ -370,6 +395,32 @@ return commit
 
 </details>
 
+**1-2 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 1-2
+```
+
+```text
+=== 1-2  브랜치 전환과 분기 ===
+  질문  어느 브랜치의 끝이 이동하는가?
+  저장소 상태 재현  (숫자는 커밋 번호)
+  init "Alice Kim"             main=없음  |  HEAD=main(없음)  |  사용자=Alice Kim
+  commit "Initial commit"      main=1  |  HEAD=main(1)  |  사용자=Alice Kim
+  branch feature               main=1  feature=1  |  HEAD=main(1)  |  사용자=Alice Kim
+  switch feature               main=1  feature=1  |  HEAD=feature(1)  |  사용자=Alice Kim
+  init "Bora Park"             main=1  feature=1  |  HEAD=feature(1)  |  사용자=Bora Park
+  commit "Add login feature"   main=1  feature=2  |  HEAD=feature(2)  |  사용자=Bora Park
+  switch main                  main=1  feature=2  |  HEAD=main(1)  |  사용자=Bora Park
+  init "Ada Lee"               main=1  feature=2  |  HEAD=main(1)  |  사용자=Ada Lee
+  commit "Add payment feature" main=3  feature=2  |  HEAD=main(3)  |  사용자=Ada Lee
+  실제 CLI 응답
+  ancestors 00000002  →  Ancestors: 00000001
+  ancestors 00000003  →  Ancestors: 00000001
+  path 00000002 00000003  →  Path: 00000002 -> 00000001 -> 00000003
+  확인  두 브랜치에서 만든 2와 3의 부모는 모두 1입니다.
+```
+
 **용어 풀이**
 
 브랜치의 끝(tip)은 해당 이름이 가리키는 [마지막 커밋](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L34-L37)입니다. [포인터를 복사](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L44-L48)한다는 말은 두 브랜치가 같은 해시 값을 갖게 한다는 뜻입니다. 둘 중 하나에 새 커밋을 만들면 그 이름에 연결된 값만 바뀝니다.
@@ -398,10 +449,10 @@ def switch(self, name: str) -> None:
 </details>
 
 ```powershell
-python .\demo.py 1-2
+python .\demo.py 1-2 --raw
 ```
 
-**실행 결과 발췌**
+**전체 CLI 기록에서 발췌**
 
 ```text
 mini-git> ancestors 00000002
@@ -522,6 +573,26 @@ for commit_hash, commit in self.commits.items():
 
 </details>
 
+**1-3 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 1-3
+```
+
+```text
+=== 1-3  연속 병합과 부모 우선 로그 ===
+  질문  두 번 병합한 뒤에도 모든 부모가 먼저 나오는가?
+  실제 LOG 해시 순서   1, 2, 3, 5, 4, 6
+  같은 이력에서 부모 관계 대조
+  출력 1    부모 없음        아직 안 나온 부모 0개
+  출력 2    부모 1         아직 안 나온 부모 0개
+  출력 3    부모 1         아직 안 나온 부모 0개
+  출력 5    부모 2         아직 안 나온 부모 0개
+  출력 4    부모 3, 2      아직 안 나온 부모 0개
+  출력 6    부모 4, 5      아직 안 나온 부모 0개
+  확인  5는 2만 기다리고 4는 2와 3을 기다립니다. 6은 4와 5 모두 필요합니다.
+```
+
 **용어 풀이**
 
 부모 우선은 부모와 자식의 상대적 순서를 정하는 제약입니다. 시각이 같아도 부모가 먼저 나와야 하고, 서로 조상 관계가 없는 형제끼리는 두 순서가 모두 가능합니다.
@@ -559,10 +630,10 @@ def topological_order(self) -> Iterator[Commit]:
 </details>
 
 ```powershell
-python .\demo.py 1-3
+python .\demo.py 1-3 --raw
 ```
 
-**실행 결과 발췌**
+**전체 CLI 기록에서 발췌**
 
 ```text
 mini-git> log
@@ -713,6 +784,26 @@ return path
 
 </details>
 
+**1-4 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 1-4
+```
+
+```text
+=== 1-4  최단 경로, 동률, 연결 단절 ===
+  부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
+  질문  최단 경로의 동률과 연결 단절은 어떻게 처리하는가?
+  후보  1 → 2 → 4  /  1 → 3 → 4   (각 2회)  |  5는 독립 루트
+  동률  |  path 00000001 00000004  |  Path: 00000001 -> 00000002 -> 00000004
+  형제  |  path 00000002 00000003  |  Path: 00000002 -> 00000001 -> 00000003
+  역방향  |  path 00000004 00000001  |  Path: 00000004 -> 00000002 -> 00000001
+  단절  |  path 00000001 00000005  |  No path
+  시작=끝  |  path 00000005 00000005  |  Path: 00000005
+  없는 ID  |  path 00000001 deadbeef  |  Unknown commit: deadbeef
+  확인  동률이면 2를 거칩니다. No path와 Unknown commit은 다릅니다.
+```
+
 **용어 풀이**
 
 최단 경로는 이동 횟수가 가장 적은 경로입니다. 사전순은 문자열을 왼쪽부터 비교해 첫 차이가 작은 쪽을 고르는 규칙입니다. 이 구현은 [최단 거리 조건](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L105-L113)을 만족한 후보에만 사전순을 적용합니다. [3-3 꼬리 질문에서 출발점부터 사전순으로 탐색하는 방법과 비교하기](#path-bfs-alternative)
@@ -742,10 +833,10 @@ if start not in distance:
 </details>
 
 ```powershell
-python .\demo.py 1-4
+python .\demo.py 1-4 --raw
 ```
 
-**실행 결과 발췌**
+**전체 CLI 기록에서 발췌**
 
 ```text
 mini-git> path 00000001 00000004
@@ -867,6 +958,22 @@ return order[1:]
 
 </details>
 
+**1-5 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 1-5
+```
+
+```text
+=== 1-5  병합 조상과 공통 루트 ===
+  부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
+  질문  직접 부모와 전체 조상은 어떻게 다른가?
+  부모 방향  4 → 3 → 1  /  4 → 2 → 1
+  병합  |  ancestors 00000004  |  Ancestors: 00000003, 00000001, 00000002
+  루트  |  ancestors 00000001  |  No ancestors
+  확인  공통 조상 1은 한 번만 나오고 시작점 4는 빠집니다.
+```
+
 **용어 풀이**
 
 DFS(Depth-First Search, 깊이 우선 탐색)는 한 갈래를 따라가다가 더 진행할 수 없으면 남겨 둔 갈래로 돌아오는 방법입니다. 방문 집합은 이미 처리하기로 예약한 커밋을 기억해 중복을 막습니다.
@@ -902,10 +1009,10 @@ def ancestors(self, commit_hash: str) -> list[str]:
 </details>
 
 ```powershell
-python .\demo.py 1-5
+python .\demo.py 1-5 --raw
 ```
 
-**실행 결과 발췌**
+**전체 CLI 기록에서 발췌**
 
 ```text
 mini-git> ancestors 00000004
@@ -1023,6 +1130,26 @@ def log(self, order: str | None = None) -> Iterable[Commit]:
 
 </details>
 
+**1-6 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 1-6
+```
+
+```text
+=== 1-6  키워드와 작성자 검색, 두 가지 정렬 ===
+  질문  SEARCH와 LOG는 결과 수와 순서가 어떻게 다른가?
+  작성자  1 Alice Kim  /  2 Bora Park  /  3, 4 Ada Lee
+  메시지  2 Add login feature  /  3 Add payment feature
+  search login                →  2
+  search "LOGIN FEATURE"      →  2
+  search "feature login"      →  No matches
+  search --author="Ada Lee"   →  3, 4
+  log --sort-by=date          →  1, 2, 3, 4
+  log --sort-by=author        →  3, 4, 1, 2
+  확인  역순 문구는 탈락합니다. 작성자순에서도 Ada의 3 다음은 4입니다.
+```
+
 **용어 풀이**
 
 토큰은 메시지를 [공백에서 자른 단어](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L22) 하나입니다. 구문은 [연속한 여러 토큰](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L72-L79)입니다. 정렬 키는 두 기록의 순서를 결정하기 위해 꺼내는 값으로 여기서는 [시각 또는 작성자](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L92-L95)입니다.
@@ -1067,10 +1194,10 @@ case "SEARCH":
 </details>
 
 ```powershell
-python .\demo.py 1-6
+python .\demo.py 1-6 --raw
 ```
 
-**실행 결과 발췌**
+**전체 CLI 기록에서 발췌**
 
 ```text
 mini-git> search login
@@ -1314,6 +1441,25 @@ def _record(self, message: str, parents: tuple[str, ...]) -> Commit:
 
 </details>
 
+**2-1 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 2-1
+```
+
+```text
+=== 2-1  HEAD와 현재 사용자는 어떻게 다른가? ===
+  부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
+  병합 직후        main=4  feature=2  |  HEAD=main(4)  |  사용자=Ada Lee
+  SWITCH feature   main=4  feature=2  |  HEAD=feature(2)  |  사용자=Ada Lee
+  이전 커밋 2의 작성자 = Bora Park
+  COMMIT 후        main=4  feature=5  |  HEAD=feature(5)  |  사용자=Ada Lee
+  새 커밋 5의 부모 = 2, 작성자 = Ada Lee
+  INIT Kim 후      main=4  feature=5  |  HEAD=feature(5)  |  사용자=Kim
+  저장된 커밋 5의 작성자 = Ada Lee
+  확인  SWITCH는 위치만, INIT은 다음 작성자만 바꿉니다.
+```
+
 **각 값은 어디에 들어갈까요?**
 
 딕셔너리(`dict`)는 이름표인 **키**를 주면 그에 연결된 **값**을 돌려주는 자료구조입니다. 아래는 1에서 2와 3이 갈라진 뒤 main에서 둘을 병합해 4를 만든 상태입니다. 이해를 돕기 위해 해시에서 앞의 0은 생략했습니다.
@@ -1344,7 +1490,7 @@ def _record(self, message: str, parents: tuple[str, ...]) -> Commit:
 | [COMMIT으로 5 생성](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L71-L76) | feature | 4 | 5 | Ada | 5의 부모는 2이고 작성자는 Ada입니다. |
 | [INIT "Kim"](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L26-L32) | feature | 4 | 5 | Kim | 5의 작성자는 Ada로 유지됩니다. 다음 커밋에 Kim이 들어갑니다. |
 
-마지막 두 행은 아래 출력 이후에 작업을 이어 갔을 때의 예입니다. 이 예제에서 출력한 마지막 행 `feature 00000002 Ada Lee Bora Park`는 왼쪽부터 **선택한 이름 → 현재 해시 → 다음 작성자 → 그 해시를 만든 작성자** 순서입니다.
+마지막 두 행은 아래 함수 직접 호출 결과 이후에 작업을 이어 갔을 때의 예입니다. 함수 직접 호출 결과의 마지막 행 `feature 00000002 Ada Lee Bora Park`는 왼쪽부터 **선택한 이름 → 현재 해시 → 다음 작성자 → 그 해시를 만든 작성자** 순서입니다.
 
 **초기화 전에도 main이라는 이름이 있는데 왜 LOG를 못 쓰나요?** [생성 직후에는 이름만 main이고 브랜치 표는 비어 있습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L17-L24). 이때 [CLI가 저장소 명령을 거부합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L78-L79). [첫 INIT](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L26-L32)이 끝나면 표에 main이 생기고 값은 `None`입니다. 이제 LOG는 정상 실행되며 [기록이 없어 No commits를 출력합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L46-L55).
 
@@ -1364,7 +1510,7 @@ def __init__(self) -> None:
 
 </details>
 
-**현재 구현의 실행 결과**
+**함수 직접 호출 결과**
 
 ```text
 {'main': '00000004', 'feature': '00000002'}
@@ -1469,6 +1615,22 @@ def __init__(self) -> None:
 
 </details>
 
+**2-2 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 2-2
+```
+
+```text
+=== 2-2  같은 해시를 다시 넣을 수 있는가? ===
+  부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
+  조회 00000002 → Add login feature
+  등록 전  건수=4  다음 번호=5
+  재등록  ValueError  Duplicate commit: 00000002
+  등록 후  건수=4  다음 번호=5
+  확인  중복 예외 전후의 건수와 다음 번호를 비교하세요.
+```
+
 **용어 풀이**
 
 딕셔너리는 키 하나로 연결된 값을 찾는 표입니다. 이 과제의 hash는 커밋을 구별하는 [문자열 ID](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22)입니다. 딕셔너리는 내부에서 이 문자열을 해시 함수에 넣어 저장 위치를 찾습니다. 두 값의 역할이 다릅니다.
@@ -1489,7 +1651,7 @@ def __init__(self) -> None:
 | 이미 있는 해시로 새 기록을 넣으면? | [`add`에서 저장 전에 확인](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L23-L26) | `ValueError`가 발생하고 원본이 남습니다. |
 | 부모가 중복되거나 존재하지 않으면? | [부모 검증](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L27-L32) | 중복은 `ValueError`, 미등록 부모는 `CommandError`입니다. 검증이 끝나야 커밋을 넣습니다. |
 
-아래의 중복 실험은 그래프에 직접 같은 객체를 넣습니다. [저장소의 다음 번호를 늘리는 단계](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69)는 실행하지 않으므로 마지막 출력이 `4 5`입니다.
+아래 함수 직접 호출의 중복 실험은 그래프에 직접 같은 객체를 넣습니다. [저장소의 다음 번호를 늘리는 단계](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L65-L69)는 실행하지 않으므로 마지막 출력이 `4 5`입니다.
 
 <details>
 <summary>현재 코드 펼치기 · mini_git/graph.py 23–36행</summary>
@@ -1513,7 +1675,7 @@ def add(self, commit: Commit) -> None:
 
 </details>
 
-**현재 구현의 실행 결과**
+**함수 직접 호출 결과**
 
 ```text
 Add login feature
@@ -1615,6 +1777,23 @@ def __init__(self) -> None:
 
 </details>
 
+**2-3 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 2-3
+```
+
+```text
+=== 2-3  커밋 직후 검색할 수 있는가? ===
+  부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
+  저장 전  login → 2
+  저장한 메시지  5  Login login feature
+  저장 후  login → 2, 5
+  작성자 Ada Lee → 3, 4, 5
+  병합 메시지 merge → 4
+  확인  login이 두 번 있어도 새 ID는 한 번만 등록됩니다.
+```
+
 **용어 풀이**
 
 역색인(Inverted Index)은 단어에서 그 단어가 나온 기록들로 거슬러 찾아가는 표입니다. 특정 단어에 연결된 ID 모음을 포스팅 목록이라고 합니다. 예컨대 add를 키로 찾으면 2와 3을 얻습니다.
@@ -1661,7 +1840,7 @@ def _record(self, message: str, parents: tuple[str, ...]) -> Commit:
 
 </details>
 
-**현재 구현의 실행 결과**
+**함수 직접 호출 결과**
 
 ```text
 ['00000002', '00000003']
@@ -1765,6 +1944,22 @@ case "ANCESTORS":
 
 </details>
 
+**2-4 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 2-4
+```
+
+```text
+=== 2-4  같은 그래프에서 무엇을 다르게 읽는가? ===
+  부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
+  2의 부모=1  자식=4
+  LOG          부모부터 전체 출력   1 → 2 → 3 → 4
+  PATH 2 3     부모와 자식 양쪽     2 → 1 → 3
+  ANCESTORS 4  부모만 따라가기      3 → 1 → 2
+  확인  로그 순서, 연결 경로, 조상 목록은 서로 다른 결과입니다.
+```
+
 **용어 풀이**
 
 메서드는 객체가 가진 데이터를 이용해 작업하는 함수입니다. 반복자(iterator)는 다음 값이 필요할 때 하나씩 꺼내는 객체입니다. 이 구조 덕분에 탐색 결과를 화면에 찍거나 테스트에서 목록으로 모을 수 있습니다.
@@ -1801,7 +1996,7 @@ def _neighbors(self, commit_hash: str) -> Iterator[str]:
 
 </details>
 
-**현재 구현의 실행 결과**
+**함수 직접 호출 결과**
 
 ```text
 ['00000001', '00000002', '00000003', '00000004']
@@ -1903,6 +2098,23 @@ while current != target:
 
 </details>
 
+**2-5 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 2-5
+```
+
+```text
+=== 2-5  함수의 반환값과 예외는 어떻게 다른가? ===
+  부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
+  함수 설명   가장 짧은 경로 중 사전순으로 첫 경로를 반환한다. 연결이 없으면 None이다.
+  단절 1→5    None
+  자기 1→1    ['00000001']
+  1의 조상    []
+  미등록      CommandError Unknown commit: deadbeef
+  확인  None, 한 원소 목록, 빈 목록, 예외를 구분하세요.
+```
+
 **용어 풀이**
 
 [docstring](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L82)은 함수나 클래스 첫머리에 두어 호출 방법과 반환 규칙을 설명하는 문자열입니다. [주석](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L101-L109)은 특정 구현 선택의 이유를 읽는 사람에게 전합니다. 예외는 정상 결과를 돌려줄 수 없을 때 호출자에게 보내는 오류 신호입니다.
@@ -1950,7 +2162,7 @@ def shortest_path(self, start: str, target: str) -> list[str] | None:
 
 </details>
 
-**현재 구현의 실행 결과**
+**함수 직접 호출 결과**
 
 ```text
 None
@@ -2068,6 +2280,22 @@ while ready:
 
 </details>
 
+**3-1 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 3-1
+```
+
+```text
+=== 3-1  순환을 어떻게 예방하는가? ===
+  부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
+  부모 따라가기   4 → 3 → 1
+  부모 따라가기   4 → 2 → 1
+  X의 부모를 X로 등록 시도 → CommandError Unknown commit: X
+  거부 후 X가 그래프에 있는가? False
+  확인  자기 참조는 새 커밋을 넣기 전 부모 조회에서 막힙니다.
+```
+
 **용어 풀이**
 
 DAG의 D는 방향, A는 순환 없음, G는 정점과 간선의 집합을 뜻합니다. 순환 여부는 한 번 이상 화살표를 따라 출발점으로 되돌아올 수 있는지로 판정합니다. 합쳐지는 두 경로가 있어도 이 조건만 지키면 됩니다.
@@ -2102,7 +2330,7 @@ def add(self, commit: Commit) -> None:
 
 </details>
 
-**현재 구현의 실행 결과**
+**함수 직접 호출 결과**
 
 ```text
 CommandError Unknown commit: X
@@ -2223,6 +2451,26 @@ for child in self.children[commit_hash]:
 
 </details>
 
+**3-2 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 3-2
+```
+
+```text
+=== 3-2  왜 5가 4보다 먼저 나오는가? ===
+  부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
+  5의 부모는 2, 6의 부모는 4와 5입니다.
+  LOG에서 재구성한 대기열  (왼쪽부터 출력)
+  1 출력  |  대기 [2, 3]  |  2번 1→0,  3번 1→0
+  2 출력  |  대기 [3, 5]  |  4번 2→1,  5번 1→0
+  3 출력  |  대기 [5, 4]  |  4번 1→0
+  5 출력  |  대기 [4]  |  6번 2→1
+  4 출력  |  대기 [6]  |  6번 1→0
+  6 출력  |  대기 []  |  끝
+  확인  2를 꺼내면 5는 준비되고 4는 3을 기다립니다.
+```
+
 **용어 풀이**
 
 위상 정렬은 먼저 처리해야 할 대상과 그 뒤에 처리할 대상의 순서를 지키는 나열입니다. [Kahn(칸) 알고리즘](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L38-L55)에서는 선행 조건을 모두 만족한 항목부터 하나씩 꺼냅니다. 예를 들어 2와 3이 모두 끝나야 4를 시작할 수 있다면 2, 3, 4와 3, 2, 4가 모두 유효합니다.
@@ -2273,7 +2521,7 @@ def topological_order(self) -> Iterator[Commit]:
 
 </details>
 
-**현재 구현의 실행 결과**
+**함수 직접 호출 결과**
 
 ```text
 00000001 ()
@@ -2386,6 +2634,25 @@ return path
 
 </details>
 
+**3-3 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 3-3
+```
+
+```text
+=== 3-3  가장 먼저 발견한 이웃을 고르는가? ===
+  부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
+  4의 이웃을 읽는 순서   3, 2
+  4까지 최소 이동 횟수   1번=2  2번=1  3번=1  4번=0
+  1의 다음 후보별 경로
+    1 → 2 → 4  (2회)
+    1 → 3 → 4  (2회)
+  실제 선택   1 → 2 → 4
+  형제 2→3    2 → 1 → 3
+  확인  거리부터 비교하고 동률일 때 사전순으로 고릅니다.
+```
+
 **용어 풀이**
 
 BFS(Breadth-First Search, 너비 우선 탐색)는 기준점에서 0번, 1번, 2번 이동해 닿는 정점 순서로 탐색합니다. 무방향 간선은 연결된 두 끝 중 어느 쪽에서든 건널 수 있는 관계입니다.
@@ -2417,7 +2684,7 @@ BFS(Breadth-First Search, 너비 우선 탐색)는 기준점에서 0번, 1번, 2
 
 **비용 비교** — 이웃이 `d`개인 정점에서 매번 비교 정렬을 하면 최악의 경우 `O(d log d)`가 듭니다. 현재 구현은 복원할 때 [이웃을 한 번 훑어](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L113) `O(d)`에 다음 정점을 고릅니다. 남은 거리가 매번 [1씩 줄어](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L105-L109) 같은 정점을 다시 거치지 않으므로 복원까지 합쳐도 `O(V + E)`입니다. 이웃 목록이 이미 사전순이라면 제안한 BFS도 `O(V + E)`입니다. 현재 코드는 [부모 목록 뒤에 자식 목록](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79)을 이어서 읽으므로 전체 이웃의 사전순을 보장하지 않습니다. [이웃을 읽는 순서 · CommitGraph._neighbors L74–79](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79)
 
-**PowerShell 시연** — `python demo.py 1-4`를 실행하면 다음 결과를 확인할 수 있습니다. 제안한 방식은 설계 비교용이며 두 방식의 실행 시간을 실측하지 않았습니다.
+**PowerShell 시연** — `python demo.py 1-4 --raw`를 실행하면 다음 결과를 확인할 수 있습니다. 제안한 방식은 설계 비교용이며 두 방식의 실행 시간을 실측하지 않았습니다.
 
 ```text
 mini-git> path 00000004 00000001
@@ -2446,7 +2713,7 @@ return path
 
 </details>
 
-**현재 구현의 실행 결과**
+**함수 직접 호출 결과**
 
 ```text
 ['00000003', '00000002']
@@ -2576,6 +2843,22 @@ return result
 
 </details>
 
+**3-4 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 3-4
+```
+
+```text
+=== 3-4  같은 정렬 키의 순서는 유지되는가? ===
+  (정렬 키, 입력 순번)
+  입력              [('B', 1), ('A', 2), ('A', 3)]
+  merge_sort      [('A', 2), ('A', 3), ('B', 1)]
+  insertion_sort  [('A', 2), ('A', 3), ('B', 1)]
+  정렬 후 원본      [('B', 1), ('A', 2), ('A', 3)]
+  확인  두 정렬에서 A의 순번 2, 3과 원본을 확인하세요.
+```
+
 **실제로 어디에 쓰나요?** [기본 `LOG`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L89-L90)는 부모부터 출력합니다. 날짜순과 작성자순은 [둘 다 병합 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L92-L95)을 호출합니다. `key`는 비교할 값을 꺼내는 함수입니다. 예를 들어 [`lambda commit: commit.author`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L95)는 커밋에서 작성자 이름만 꺼냅니다. [삽입 정렬](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/benchmark.py#L20-L35)은 `BENCHMARK`에서 병합 정렬과 속도를 비교하고 측정 시간의 중앙값을 구할 때 사용합니다.
 
 **용어 풀이**
@@ -2629,7 +2912,7 @@ def merge_sort(items: Iterable[T], *, key: Callable[[T], Any]) -> list[T]:
 
 </details>
 
-**현재 구현의 실행 결과**
+**함수 직접 호출 결과**
 
 ```text
 merge_sort [('A', 2), ('A', 3), ('B', 1)]
@@ -2760,6 +3043,24 @@ def _contains_phrase(words: list[str], phrase: list[str]) -> bool:
 
 </details>
 
+**3-5 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 3-5
+```
+
+```text
+=== 3-5  단어가 같으면 문구도 일치하는가? ===
+  부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
+  add      후보   2, 3
+  login    후보   2
+  feature  후보   2, 3
+  두 단어의 공통 후보 메시지   Add login feature
+  login feature  결과   2
+  feature login  결과   없음
+  확인  후보가 같아도 순서가 다르면 탈락합니다.
+```
+
 **용어 풀이**
 
 순회 검색은 각 메시지를 읽어 조건을 검사합니다. 역색인은 커밋을 쓸 때 [단어별로 해시를 모아](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/index.py#L20-L31) 둡니다. 교집합은 여러 목록에 모두 들어 있는 해시만 고르는 연산이며 후보 수를 줄이는 데 씁니다.
@@ -2822,7 +3123,7 @@ def _contains_phrase(words: list[str], phrase: list[str]) -> bool:
 
 </details>
 
-**현재 구현의 실행 결과**
+**함수 직접 호출 결과**
 
 ```text
 add ['00000002', '00000003']
@@ -2944,6 +3245,22 @@ return commit
 
 </details>
 
+**4-1 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 4-1
+```
+
+```text
+=== 4-1  일자 이력이 10배가 되면? ===
+  커밋 수   간선 수   경로 정점 수   이동 횟수
+      100        99            100          99
+     1000       999           1000         999
+  확인  실제 개수입니다. 응답 시간이나 메모리 측정값은 아닙니다.
+```
+
+위 표는 크기와 경로를 직접 센 결과입니다. 처리 시간은 측정하지 않았습니다.
+
 **현재 코드에서 변경할 부분** [CommitGraph.topological_order · graph.py L38–55](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L38-L55) [CommitGraph.shortest_path · graph.py L90–97](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L90-L97) [Repository.log · repository.py L88–95](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)
 
 **용어 풀이**
@@ -2974,7 +3291,7 @@ if start not in distance:
 
 </details>
 
-**현재 구현의 실행 결과**
+**함수 직접 호출 결과**
 
 ```text
 100 100 99 100
@@ -3064,6 +3381,23 @@ while current != target:
 
 </details>
 
+**4-2 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 4-2
+```
+
+```text
+=== 4-2  부모 방향만 허용하면? ===
+  부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
+  요청    현재 PATH       변경 후 예상 (부모 방향만)
+  1→4     1 → 2 → 4       No path
+  4→1     4 → 2 → 1       4 → 2 → 1
+  2→3     2 → 1 → 3       No path
+  4→4     4               4
+  확인  현재는 양방향입니다. 오른쪽은 설계 변경 예상입니다.
+```
+
 **현재 코드에서 변경할 부분** [CommitGraph._neighbors, CommitGraph.shortest_path · graph.py L74–97](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L97) [CommitGraph.shortest_path · graph.py L101–114](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L101-L114)
 
 **용어 풀이**
@@ -3110,7 +3444,7 @@ def shortest_path(self, start: str, target: str) -> list[str] | None:
 
 </details>
 
-**현재 구현의 실행 결과**
+**함수 직접 호출 결과**
 
 ```text
 00000001 00000004 ['00000001', '00000002', '00000004']
@@ -3210,6 +3544,21 @@ for commit_hash, commit in self.commits.items():
 
 </details>
 
+**4-3 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 4-3
+```
+
+```text
+=== 4-3  작성자순에도 부모 우선 조건을 넣으면? ===
+  부모 → 자식   1 → 2, 3   |   3과 2를 병합해 4 생성
+  현재 기본 1(Alice Kim) → 2(Bora Park) → 3(Ada Lee) → 4(Ada Lee)
+  현재 작성자순 3(Ada Lee) → 4(Ada Lee) → 1(Alice Kim) → 2(Bora Park)
+  변경 후 예상  1 → 3 → 2 → 4  (준비된 후보끼리만 작성자순)
+  확인  4도 Ada지만 부모 2가 나오기 전에는 선택할 수 없습니다.
+```
+
 **현재 코드에서 변경할 부분** [CommitGraph.topological_order · graph.py L38–55](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L38-L55) [Repository.log · repository.py L88–95](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)
 
 **용어 풀이**
@@ -3238,7 +3587,7 @@ def log(self, order: str | None = None) -> Iterable[Commit]:
 
 </details>
 
-**현재 구현의 실행 결과**
+**함수 직접 호출 결과**
 
 ```text
 None [('00000001', 'Alice Kim'), ('00000002', 'Bora Park'), ('00000003', 'Ada Lee'), ('00000004', 'Ada Lee')]
@@ -3338,6 +3687,20 @@ return commit
 
 </details>
 
+**4-4 데모 실행과 실제 화면**
+
+```powershell
+python demo.py 4-4
+```
+
+```text
+=== 4-4  카운터를 난수 ID로 바꾸면? ===
+  세션 A  00000001 → 00000002  둘째의 부모=00000001
+  세션 B  00000001 → 00000002  둘째의 부모=00000001
+  변경 후 예상  난수 후보 A, A, B → 둘째 A를 거부하고 B로 재시도
+  확인  현재 두 세션은 같은 번호를 발급합니다. 난수 재시도는 제안입니다.
+```
+
 **현재 코드에서 변경할 부분** [Repository.__init__ · repository.py L17–24](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L17-L24) [Repository._record · repository.py L54–69](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L54-L69) [CommitGraph.add · graph.py L23–31](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L23-L31)
 
 **용어 풀이**
@@ -3374,7 +3737,7 @@ def _record(self, message: str, parents: tuple[str, ...]) -> Commit:
 
 </details>
 
-**현재 구현의 실행 결과**
+**함수 직접 호출 결과**
 
 ```text
 A 00000001 00000002
@@ -3474,11 +3837,35 @@ while i < m and j < n:
 
 </details>
 
+**5-1 데모 실행과 실제 화면**
+
 ```powershell
-python .\demo.py diff
+python demo.py 5-1
 ```
 
-**실행 결과**
+```text
+=== 5-1 diff  보너스 · 두 파일의 줄 비교 ===
+[before file.txt]
+keep
+old
+
+[after file.txt]
+keep
+new
+
+  질문  어느 줄이 유지·삭제·추가되는가?
+mini-git> diff "before file.txt" "after file.txt"
+  keep
+- old
++ new
+  확인  공백은 유지, -는 이전 파일에서 삭제, +는 새 파일에 추가입니다.
+```
+
+```powershell
+python .\demo.py diff --raw
+```
+
+**CLI 원본 실행 결과**
 
 ```text
 === diff  보너스 · 두 파일의 줄 비교 ===
@@ -3545,11 +3932,33 @@ return commit
 
 </details>
 
+**5-2 데모 실행과 실제 화면**
+
 ```powershell
-python .\demo.py merge
+python demo.py 5-2
 ```
 
-**실행 결과 발췌**
+```text
+=== 5-2 merge  보너스 · 두 부모와 브랜치 포인터 ===
+  질문  어느 브랜치의 끝이 이동하는가?
+  저장소 상태 재현  (숫자는 커밋 번호)
+  commit "Add payment feature" main=3  feature=2  |  HEAD=main(3)  |  사용자=Ada Lee
+  merge feature                main=4  feature=2  |  HEAD=main(4)  |  사용자=Ada Lee
+  병합 부모 (현재, 대상) = 3, 2
+  switch feature               main=4  feature=2  |  HEAD=feature(2)  |  사용자=Ada Lee
+  commit "Continue feature"    main=4  feature=5  |  HEAD=feature(5)  |  사용자=Ada Lee
+  실제 CLI 응답
+  merge feature  →  [main 00000004] Merge branch 'feature'
+  ancestors 00000004  →  Ancestors: 00000003, 00000001, 00000002
+  ancestors 00000005  →  Ancestors: 00000002, 00000001
+  확인  feature는 2에 남아 다음 커밋 5의 부모가 됩니다.
+```
+
+```powershell
+python .\demo.py merge --raw
+```
+
+**전체 CLI 기록에서 발췌**
 
 ```text
 mini-git> merge feature
@@ -3682,11 +4091,32 @@ print(f"{size:>9} {merge_median * 1000:>14.3f} {insertion_median * 1000:>16.3f}"
 
 </details>
 
+**5-3 데모 실행과 실제 화면**
+
 ```powershell
-python .\demo.py benchmark
+python demo.py 5-3
 ```
 
-**실행 결과**
+```text
+=== 5-3 benchmark  보너스 · 정렬 시간 비교 ===
+  질문  입력이 늘 때 두 정렬의 실행 시간은 얼마나 달라지는가?
+mini-git> benchmark 250 1000 2500
+Median of 5 runs per sort (ms)
+     Size     Merge sort   Insertion sort
+      250          0.257            0.912
+     1000          1.319           20.749
+     2500          4.567          134.097
+  이번 측정  입력 250 → 2500개  |  병합 17.8배  삽입 147.0배
+  확인  같은 입력에서 각 5회 측정한 중앙값입니다. 실행마다 달라집니다.
+```
+
+배수는 이번 화면의 2,500개 측정값을 250개 측정값으로 나눈 수입니다. 아래 원본 기록은 다른 실행이므로 시간이 다릅니다.
+
+```powershell
+python .\demo.py benchmark --raw
+```
+
+**CLI 원본 실행 결과**
 
 ```text
 === benchmark  보너스 · 정렬 시간 비교 ===
