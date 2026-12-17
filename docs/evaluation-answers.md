@@ -1960,11 +1960,23 @@ print(list(r.index.by_keyword('merge', g)))
 
 ### 2-4. LOG, PATH, ANCESTORS의 탐색을 어떻게 재사용하는가?
 
-> **발표 답변** — [LOG는 이력의 출력 순서](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95), [PATH는 두 커밋 사이의 최단 경로](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L99), [ANCESTORS는 한 커밋의 모든 조상](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L57-L72)을 구합니다. 세 명령은 같은 연결 정보를 읽습니다. 부모는 생성할 때 확정되므로 [커밋에 고정](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22)하고, 나중에 늘어나는 자식은 [그래프의 별도 목록에 추가](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L36)합니다. 기본 LOG는 자식의 남은 부모 수를 줄이고, ANCESTORS는 부모만 따라갑니다. PATH는 [부모와 자식을 모두 반환하는 이웃 함수](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79)를 거리 계산과 경로 복원에 함께 씁니다.
+> **발표 답변** — 세 명령은 [커밋을 등록할 때 한 번 만들어 둔 부모·자식 연결 정보](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L29-L36)를 같은 `CommitGraph`에서 재사용합니다. 예를 들어 [기본 LOG](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L43-L55)와 [PATH](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79)는 같은 자식 목록을 읽으므로 자식을 찾을 때마다 전체 커밋을 다시 뒤질 필요가 없습니다. 함수도 공유합니다. [PATH](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L86)와 [ANCESTORS](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L57-L61)는 같은 [`get()`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L18-L21)으로 입력한 커밋이 존재하는지 검사합니다. PATH 안에서는 [거리 계산](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L88-L97)과 [경로 복원](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L101-L114)이 모두 `_neighbors()`를 호출합니다. 다만 **세 명령이 하나의 탐색 함수를 돌려 쓰지는 않습니다.** 기본 LOG는 부모가 모두 출력된 커밋을 고르고, PATH는 양방향으로 이동하며, ANCESTORS는 부모만 따라가야 하기 때문입니다.
 
-**코드로 확인하기**
+**명령의 역할** — 기본 LOG는 전체 이력을 부모 우선으로 출력하고, PATH는 두 커밋 사이의 최단 경로를 찾고, ANCESTORS는 한 커밋의 모든 조상을 찾습니다.
 
-[LOG(이력 조회)](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95)는 저장소에 어떤 커밋이 있는지, [PATH(최단 경로 조회)](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L99)는 두 커밋 사이를 가장 적게 이동하는 길이 무엇인지, [ANCESTORS(조상 조회)](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L57-L72)는 한 커밋에서 부모를 따라가면 어떤 이전 커밋을 만나는지 알려 줍니다. 세 명령은 같은 그래프를 읽습니다. **부모는 커밋을 만들 때 이미 정해져 있지만, 자식은 나중에 새 커밋이 생길 때마다 늘어납니다.** 그래서 [부모 해시는 커밋 안에 변경할 수 없는 튜플로 보관](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22)하고 [자식 해시는 그래프의 별도 리스트로 관리합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L14-L16).
+**같은 코드를 실제로 어디서 다시 호출하나요?**
+
+| 재사용 범위 | 호출하는 곳 | 한곳에서 처리하는 규칙 |
+|---|---|---|
+| CLI와 평가 데모 | [CLI의 세 명령](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/cli.py#L106-L129)과 [2-4 데모](https://github.com/hollith7-web/mini-git/blob/3361e53e6b3b78bbda68833d6f40c070c08633dd/review/questions.py#L74-L82) | 둘 다 [`repo.log()`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/repository.py#L88-L95), [`shortest_path()`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L81-L114), [`ancestors()`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L57-L72)를 호출합니다. 데모는 결과를 짧은 번호로 표시하고 탐색은 실제 구현에 맡깁니다. |
+| PATH와 ANCESTORS 사이 | [`self.get(start)`, `self.get(target)`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L83-L84)과 [`self.get(commit_hash)`](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L59) | 없는 ID가 들어오면 두 명령 모두 [`get()`에서 `Unknown commit` 오류](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L18-L21)를 냅니다. 기본 LOG는 입력받는 ID가 없어 이 검사가 필요 없습니다. |
+| PATH 내부의 두 단계 | [94행](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L92-L97)과 [107행](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L104-L109)의 `for neighbor in self._neighbors(current)` | [어디로 한 번에 이동할 수 있는지](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L74-L79)를 한 곳에 정의합니다. 거리를 잴 때 허용한 이동을 경로를 복원할 때도 그대로 사용할 수 있습니다. |
+
+**왜 ANCESTORS에도 `_neighbors()`를 쓰지 않나요?** 1에서 2와 3이 갈라졌다고 가정합니다. PATH는 2에서 1을 거쳐 3으로 가야 합니다. 같은 규칙으로 2의 조상을 찾으면 형제인 3까지 포함됩니다. 그래서 [ANCESTORS는 같은 커밋의 `parents`만 읽습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L63-L72). 이렇게 하면 연결 정보는 공유하면서도 조상의 범위를 정확히 지킬 수 있습니다.
+
+**세 명령이 함께 읽는 연결 정보는 어떻게 만드나요?**
+
+**부모는 커밋을 만들 때 이미 정해져 있지만, 자식은 나중에 새 커밋이 생길 때마다 늘어납니다.** 그래서 [부모 해시는 커밋 안에 변경할 수 없는 튜플로 보관](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/models.py#L13-L22)하고 [자식 해시는 그래프의 별도 리스트로 관리합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L14-L16).
 
 <details>
 <summary>코드 보기 · 커밋에 고정하는 다섯 값 · models.py 13–22행</summary>
@@ -2044,7 +2056,7 @@ def _neighbors(self, commit_hash: str) -> Iterator[str]:
 
 </details>
 
-**ANCESTORS**는 [부모만 따라가고 이미 본 해시는 다시 넣지 않습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L66-L70). 2의 조상을 찾다가 부모 1의 자식까지 따라가면 형제인 3도 조상으로 잘못 포함됩니다. 그래서 PATH의 양방향 이웃 함수를 쓰지 않습니다. [시작 커밋도 결과에서 제외합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L71-L72).
+**ANCESTORS**는 [부모만 따라가고 이미 본 해시는 다시 넣지 않습니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L66-L70). [시작 커밋도 결과에서 제외합니다](https://github.com/hollith7-web/mini-git/blob/36c2ef5d28064d186d32e20258a767ccad0f2c4b/mini_git/graph.py#L71-L72).
 
 <details>
 <summary>코드 보기 · ANCESTORS가 자식까지 따라가지 않는 이유 · graph.py 63–72행</summary>
